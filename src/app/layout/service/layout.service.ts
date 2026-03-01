@@ -15,6 +15,7 @@ interface LayoutState {
     configSidebarVisible?: boolean;
     staticMenuMobileActive?: boolean;
     menuHoverActive?: boolean;
+    loading?: boolean;
 }
 
 interface MenuChangeEvent {
@@ -28,7 +29,8 @@ interface MenuChangeEvent {
 export class LayoutService {
     _config: layoutConfig = {
         preset: 'Aura',
-        primary: 'emerald',
+        primary: 'blue',
+        // primary: 'emerald',
         surface: null,
         darkTheme: false,
         menuMode: 'static'
@@ -39,7 +41,8 @@ export class LayoutService {
         overlayMenuActive: false,
         configSidebarVisible: false,
         staticMenuMobileActive: false,
-        menuHoverActive: false
+        menuHoverActive: false,
+        loading: false
     };
 
     layoutConfig = signal<layoutConfig>(this._config);
@@ -65,6 +68,8 @@ export class LayoutService {
     theme = computed(() => (this.layoutConfig()?.darkTheme ? 'light' : 'dark'));
 
     isSidebarActive = computed(() => this.layoutState().overlayMenuActive || this.layoutState().staticMenuMobileActive);
+
+    isLoading = computed(() => this.layoutState().loading);
 
     isDarkTheme = computed(() => this.layoutConfig().darkTheme);
 

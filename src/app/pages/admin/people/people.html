@@ -1,0 +1,83 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
+<!--        <p-button severity="secondary" label="Delete" icon="pi pi-trash" outlined (onClick)="deleteSelectedProducts()" [disabled]="!selectedProducts || !selectedProducts.length" />-->
+    </ng-template>
+
+<!--    <ng-template #end>-->
+<!--        <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />-->
+<!--    </ng-template>-->
+</p-toolbar>
+
+<p-toast />
+<p-table
+    #dt
+    [value]="people"
+    [rows]="10"
+    [paginator]="true"
+    [globalFilterFields]="['firstName', 'lastName', 'email']"
+    [tableStyle]="{'min-width': '75rem'}"
+    [(selection)]="selectedPeople"
+    [rowHover]="true"
+    dataKey="id"
+    currentPageReportTemplate="{first} à {last} sur {totalRecords} personnes"
+    [showCurrentPageReport]="true"
+    [rowsPerPageOptions]="[10, 25, 50]"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Personnes ({{people.length}})</h5>
+            <p-iconfield>
+                <p-inputicon class="pi pi-search" />
+                <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Chercher..." />
+            </p-iconfield>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+<!--            <th style="width: 3rem">-->
+<!--                <p-tableHeaderCheckbox />-->
+<!--            </th>-->
+            <th>ID</th>
+            <th pSortableColumn="lastName" style="min-width: 16rem">
+                Nom
+                <p-sortIcon field="firstName" />
+            </th>
+            <th pSortableColumn="firstName" style="min-width: 8rem">
+                Prénom
+                <p-sortIcon field="firstName" />
+            </th>
+            <th pSortableColumn="email" style="min-width: 10rem">
+                E-mail
+                <p-sortIcon field="email" />
+            </th>
+            <th pSortableColumn="gender" style="min-width: 10rem">
+                Genre
+                <p-sortIcon field="gender" />
+            </th>
+            <th pSortableColumn="status" style="min-width: 10rem">
+                Statut
+                <p-sortIcon field="status" />
+            </th>
+            <th style="min-width: 12rem"></th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-person>
+        <tr>
+<!--            <td style="width: 3rem">-->
+<!--                <p-tableCheckbox [value]="person" />-->
+<!--            </td>-->
+            <td>{{person.id}}</td>
+            <td>{{person.lastName}}</td>
+            <td>{{person.firstName }}</td>
+            <td>{{person.email}}</td>
+            <td>{{person.gender}}</td>
+            <td>{{person.status}}</td>
+            <td>
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editPerson(person)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deletePerson(person)" />
+            </td>
+        </tr>
+    </ng-template>
+</p-table>
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>

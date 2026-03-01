@@ -1,0 +1,33 @@
+<div class="mb-4 p-8">
+    <p-card header="Vos réservations">
+        @if (validationSuccess) {
+            <!-- Paiement -->
+            <p>Le paiement a &eacute;t&eacute; r&eacute;alis&eacute; avec succ&egrave;s.</p>
+            <p><strong>R&eacute;capitulatif</strong></p>
+            <hr />
+            Ecole : {{cart!.school!.name}}<br />
+            {{cart!.cartItems![0].name}} : {{cart!.cartItems![0].amount}} &euro;<br />
+            @if (cart!.administrationFee && cart!.administrationFee > 0) {
+                Frais d'adh&eacute;sion : {{cart!.administrationFee}} &euro;<br />
+            }
+            Total : {{cart!.amount}} &euro;
+            <hr />
+        } @else if (userState) {
+            <!-- Réservation d'un événement -->
+            @switch (userState) {
+                @case ("REGISTERED") {
+                    <p-message severity="success">Vous avez bien été inscrit.</p-message>
+                }
+                @case ("WAITING_LIST") {
+                    <p-message severity="warn">Vous êtes inscrit en liste d'attente.</p-message>
+                }
+                @case ("AVAILABLE") {
+                    <p-message severity="info">Vous avez été désinscrit.</p-message>
+                }
+                @case ("RESTRICTED") {
+                    <p-message severity="error">Cet événement est réservé.</p-message>
+                }
+            }
+        }
+    </p-card>
+</div>

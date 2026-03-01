@@ -1,0 +1,48 @@
+<!--<div class="card">-->
+    <p-fileupload [multiple]="false" accept="image/*" (onSelect)="onSelectedFiles($event)">
+        <ng-template #header let-files let-chooseCallback="chooseCallback" let-clearCallback="clearCallback" let-uploadCallback="uploadCallback">
+            <div class="flex flex-wrap justify-between items-center flex-1 gap-4">
+                <div class="flex gap-2">
+                    <p-button (onClick)="chooseCallback()" icon="pi pi-images" [rounded]="true" [outlined]="true" />
+<!--                    <p-button (onClick)="uploadEvent(uploadCallback)" icon="pi pi-cloud-upload" [rounded]="true" [outlined]="true" severity="success" [disabled]="!files || files.length === 0" />-->
+                    <p-button (onClick)="onValid()" icon="pi pi-check" [rounded]="true" [outlined]="true" severity="success" [disabled]="!(validatedImage?.value === null && this.croppedImage !== undefined)" />
+                    <p-button (onClick)="onClear(clearCallback)" icon="pi pi-times" [rounded]="true" [outlined]="true" severity="danger" [disabled]="!(validatedImage?.value !== null || this.croppedImage !== undefined)" />
+                </div>
+            </div>
+        </ng-template>
+        <ng-template #content let-files let-uploadedFiles="uploadedFiles" let-removeFileCallback="removeFileCallback" let-removeUploadedFileCallback="removeUploadedFileCallback">
+            <div class="flex flex-col gap-8">
+                @if (validatedImage?.value) {
+                    <p-image [src]="'data:image/png;base64,' + validatedImage?.value" alt="Avatar" width="250" />
+                } @else if (files?.length > 0) {
+                    <div class="flex flex-wrap gap-4">
+                        <div class="p-8 rounded-border flex flex-col border border-surface items-center gap-4">
+                            <image-cropper
+                                [resizeToWidth]="300"
+                                [resizeToHeight]="300"
+                                [imageFile]="files[0]"
+                                [maintainAspectRatio]="true"
+                                [aspectRatio]="1"
+                                format="jpeg"
+                                output="base64"
+                                (imageCropped)="imageCropped($event)"
+                                (imageLoaded)="imageLoaded()"
+                                (cropperReady)="cropperReady()"
+                                (loadImageFailed)="loadImageFailed()">
+                            </image-cropper>
+                        </div>
+                    </div>
+                }
+            </div>
+        </ng-template>
+        <ng-template #file></ng-template>
+        <ng-template #empty>
+            @if (validatedImage?.value === null) {
+                <div class="flex items-center justify-center flex-col">
+                    <i class="pi pi-cloud-upload !border-2 !rounded-full !p-6 !text-4xl !text-muted-color"></i>
+                    <p class="!mt-6 mb-0">Drag and drop files to here to upload.</p>
+                </div>
+            }
+        </ng-template>
+    </p-fileupload>
+<!--</div>-->

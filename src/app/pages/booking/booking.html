@@ -1,0 +1,61 @@
+<div class="bg-surface-0 dark:bg-surface-900">
+    <div id="home" class="landing-wrapper overflow-hidden">
+        <div class="py-6 px-6 mx-0 md:mx-12 lg:mx-20 lg:px-20 flex items-center justify-between relative lg:static">
+            <a class="flex items-center" href="#">
+                @if (school.thumbnail) {
+                    <p-image [src]="'data:image/png;base64,' + school.thumbnail!.data" alt="Logo" width="50" class="mr-3" />
+                }
+<!--            <img class="logo mr-3" [src]="imageData"  alt="Logo"/>-->
+                <span class="text-surface-900 dark:text-surface-0 font-medium text-2xl leading-normal mr-20">{{school.name}}</span>
+            </a>
+
+            <a pButton [text]="true" severity="secondary" [rounded]="true" pRipple class="lg:hidden!" pStyleClass="@next" enterFromClass="hidden" leaveToClass="hidden" [hideOnOutsideClick]="true">
+                <i class="pi pi-bars text-2xl!"></i>
+            </a>
+
+            <div class="items-center bg-surface-0 dark:bg-surface-900 grow justify-between hidden lg:flex absolute lg:static left-0 top-full px-12 lg:px-0 z-20 rounded-border">
+                <div></div>
+<!--            <ul class="list-none p-0 m-0 flex lg:items-center select-none flex-col lg:flex-row cursor-pointer gap-8">-->
+<!--                <li>-->
+<!--                    <a pRipple class="px-0 py-4 text-surface-900 dark:text-surface-0 font-medium text-xl">-->
+<!--                        <span>Home</span>-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--                <li>-->
+<!--                    <a pRipple class="px-0 py-4 text-surface-900 dark:text-surface-0 font-medium text-xl">-->
+<!--                        <span>Features</span>-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--                <li>-->
+<!--                    <a pRipple class="px-0 py-4 text-surface-900 dark:text-surface-0 font-medium text-xl">-->
+<!--                        <span>Highlights</span>-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--                <li>-->
+<!--                    <a pRipple class="px-0 py-4 text-surface-900 dark:text-surface-0 font-medium text-xl">-->
+<!--                        <span>Pricing</span>-->
+<!--                    </a>-->
+<!--                </li>-->
+<!--            </ul>-->
+                <div class="flex border-t lg:border-t-0 border-surface py-4 lg:py-0 mt-4 lg:mt-0 gap-2">
+                    @if (user) {
+                        <button pButton pRipple routerLink="/" [rounded]="true" [text]="true"><span pButtonLabel>Mon espace</span></button>                }
+<!--                <button pButton pRipple label="Login" routerLink="/auth/login" [rounded]="true" [text]="true"></button>-->
+<!--                <button pButton pRipple label="Register" routerLink="/auth/login" [rounded]="true"></button>-->
+                    <app-floating-configurator [float]="false"[hidden]="true" />
+                </div>
+            </div>
+        </div>
+
+<!--        <div class="mx-0 md:mx-12 lg:mx-20">-->
+<!--            <p-stepper [value]="1" class="basis-[50rem]">-->
+<!--                <p-step-list>-->
+<!--                    <p-step [value]="1">Planning</p-step>-->
+<!--                    <p-step [value]="2">Règlement</p-step>-->
+<!--                    <p-step [value]="3">Finalisation</p-step>-->
+<!--                </p-step-list>-->
+<!--            </p-stepper>-->
+<!--        </div>-->
+    </div>
+</div>
+<router-outlet></router-outlet>

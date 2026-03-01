@@ -1,0 +1,9 @@
+<div [class]="'grid grid-cols-12 gap-1 ' + class()">
+    <div class="col-span-2 mt-1">
+        <i [class]="'pi ' + icon() + ' mr-2'" style="font-size: 1.4rem; color: var(--color-primary);"></i>
+    </div>
+    <div class="col-span-10">
+        <ng-content />
+    </div>
+</div>
+

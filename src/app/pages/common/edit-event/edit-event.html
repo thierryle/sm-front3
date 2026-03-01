@@ -1,0 +1,328 @@
+@if (tab() === editTab.Infos) {
+    <form [formGroup]="form">
+        <div class="flex flex-col gap-6 mb-32 mt-2">
+            <!-- Ecole et restriction -->
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-6">
+                    <app-input-frame for="schoolId" label="Ecole" [invalid]="isInvalid(form, 'schoolId')">
+                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
+                    </app-input-frame>
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="restriction" label="Restriction" [invalid]="isInvalid(form, 'restriction')">
+                        <p-select formControlName="restriction" inputId="restriction" [options]="restrictions" [invalid]="isInvalid(form, 'restriction')" optionLabel="label" optionValue="code" fluid />
+                    </app-input-frame>
+                </div>
+            </div>
+
+            <!-- Nom -->
+            <app-input-frame for="name" label="Nom" [invalid]="isInvalid(form, 'name')">
+                <input type="text" pInputText id="name" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
+            </app-input-frame>
+
+            <!-- Salle et adresse -->
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-6">
+                    <app-input-frame for="roomId" label="Salle" [invalid]="isInvalid(form, 'roomId')" [errors]="getError(form, 'roomId')">
+                        <p-select formControlName="roomId" inputId="roomId" [options]="rooms" [invalid]="isInvalid(form, 'roomId')" optionLabel="name" optionValue="id" fluid />
+                    </app-input-frame>
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="address" label="Adresse" [invalid]="isInvalid(form, 'address')">
+                        <input type="text" pInputText id="address" formControlName="address" [invalid]="isInvalid(form, 'address')" fluid />
+                    </app-input-frame>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <app-input-frame for="description" label="Description" [invalid]="isInvalid(form, 'description')">
+<!--                @if (form.get('description')!.value) {-->
+<!--                    <textarea pTextarea placeholder="" id="description" formControlName="description" [invalid]="isInvalid(form, 'description')" fluid></textarea>-->
+<!--                } @else {-->
+<!--                    <textarea pTextarea id="description" formControlName="description" [invalid]="isInvalid(form, 'description')" fluid></textarea>-->
+<!--                }-->
+                <textarea pInputText id="description" formControlName="description" [invalid]="isInvalid(form, 'description')" fluid></textarea>
+
+            </app-input-frame>
+
+            <!-- Date et heure de début -->
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-6">
+                    <p-datepicker dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" pInputMask="99/99/9999"></p-datepicker>
+<!--                    <p-datepicker inputId="startDate" formControlName="startDate" [invalid]="isInvalid(form, 'startDate')" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" pInputMask="99/99/9999" fluid></p-datepicker>-->
+<!--                    <app-input-frame for="startDate" label="Date de début" [invalid]="isInvalid(form, 'startDate')">-->
+<!--                        <p-datepicker iconDisplay="input" [showIcon]="true" inputId="startDate" formControlName="startDate" [invalid]="isInvalid(form, 'startDate')" dateFormat="dd/mm/yy" placeholder="dd/mm/yyyy" pInputMask="99/99/9999" fluid></p-datepicker>-->
+<!--                    </app-input-frame>-->
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="startTime" label="Heure de début" [invalid]="isInvalid(form, 'startTime')">
+                        <input type="time" pInputText id="startTime" formControlName="startTime" [invalid]="isInvalid(form, 'startTime')" fluid />
+<!--                        <p-datepicker iconDisplay="input" [showIcon]="true" [timeOnly]="true" inputId="startTime" formControlName="startTime" [invalid]="isInvalid(form, 'startTime')" fluid>-->
+<!--                            <ng-template #inputicon><i class="pi pi-clock"></i></ng-template>-->
+<!--                        </p-datepicker>-->
+                    </app-input-frame>
+                </div>
+            </div>
+
+            <!-- Date et heure de fin -->
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-6">
+                    <app-input-frame for="endDate" label="Date de fin" [invalid]="isInvalid(form, 'endDate')">
+                        <p-datepicker iconDisplay="input" [showIcon]="true" inputId="endDate" formControlName="endDate" [invalid]="isInvalid(form, 'endDate')" fluid></p-datepicker>
+                    </app-input-frame>
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="endTime" label="Heure de fin" [invalid]="isInvalid(form, 'endTime')">
+                        <p-datepicker iconDisplay="input" [showIcon]="true" [timeOnly]="true" inputId="endTime" formControlName="endTime" [invalid]="isInvalid(form, 'endTime')" fluid>
+                            <ng-template #inputicon><i class="pi pi-clock"></i></ng-template>
+                        </p-datepicker>
+                    </app-input-frame>
+                </div>
+            </div>
+
+<!--            &lt;!&ndash; Adresse des CGV et réglement intérieur &ndash;&gt;-->
+<!--            <div class="grid grid-cols-12 gap-4">-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="cgvAddress" label="Adresse des CGV" [invalid]="isInvalid(form, 'cgvAddress')">-->
+<!--                        <input type="text" pInputText id="cgvAddress" formControlName="cgvAddress" [invalid]="isInvalid(form, 'cgvAddress')" fluid />-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="internalRegulations" label="Adresse du réglement intérieur" [invalid]="isInvalid(form, 'internalRegulations')">-->
+<!--                        <input type="text" pInputText id="internalRegulations" formControlName="internalRegulations" [invalid]="isInvalid(form, 'internalRegulations')" fluid />-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Frais d'adhésion pour les cartes et durée des cartes &ndash;&gt;-->
+<!--            <div class="grid grid-cols-12 gap-4">-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="cardAdministrationFee" label="Frais d'adhésion pour les cartes" [invalid]="isInvalid(form, 'cardAdministrationFee')">-->
+<!--                        <p-inputnumber inputId="cardAdministrationFee" formControlName="cardAdministrationFee" [invalid]="isInvalid(form, 'cardAdministrationFee')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="cardDuration" label="Durée de validité des cartes" [invalid]="isInvalid(form, 'cardDuration')">-->
+<!--                        <p-inputnumber inputId="cardDuration" formControlName="cardDuration" [invalid]="isInvalid(form, 'cardDuration')" mode="decimal" [showButtons]="true" suffix=" mois" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Frais d'adhésion pour les cours réguliers et prix des replays &ndash;&gt;-->
+<!--            <div class="grid grid-cols-12 gap-4">-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="administrationFee" label="Frais d'adhésion pour les cours réguliers" [invalid]="isInvalid(form, 'administrationFee')">-->
+<!--                        <p-inputnumber inputId="administrationFee" formControlName="administrationFee" [invalid]="isInvalid(form, 'administrationFee')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="replayPrice" label="Prix des replays" [invalid]="isInvalid(form, 'replayPrice')">-->
+<!--                        <p-inputnumber inputId="replayPrice" formControlName="replayPrice" [invalid]="isInvalid(form, 'replayPrice')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Dates de réservation &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Dates de réservation</h6>-->
+<!--            <div class="grid grid-cols-12 gap-4">-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="bookingStartDate" label="Date de début de réservation des cours" [invalid]="isInvalid(form, 'bookingStartDate')">-->
+<!--                        <p-datepicker formControlName="bookingStartDate" inputId="bookingStartDate" [invalid]="isInvalid(form, 'bookingStartDate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--                <div class="col-span-6">-->
+<!--                    <app-input-frame for="bookingEndDate" label="Date de fin de réservation des cours" [invalid]="isInvalid(form, 'bookingEndDate')">-->
+<!--                        <p-datepicker formControlName="bookingEndDate" inputId="bookingEndDate" [invalid]="isInvalid(form, 'bookingEndDate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>-->
+<!--                    </app-input-frame>-->
+<!--                </div>-->
+<!--            </div>-->
+
+<!--            &lt;!&ndash; Dates de fermeture &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Dates de fermeture</h6>-->
+<!--            <div formArrayName="closedDates">-->
+<!--                @for (closedDate of closedDates.controls; track closedDate; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-6">-->
+<!--                                <app-input-frame for="date{{i}}" label="Date de fermeture" [invalid]="isClosedDateInvalid('date', i)">-->
+<!--                                    <p-datepicker formControlName="date" inputId="date{{i}}" [invalid]="isClosedDateInvalid('date', i)" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteClosedDate(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter une date de fermeture" (click)="addClosedDate()" />-->
+
+<!--            &lt;!&ndash; Tarifs des cartes &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Tarifs des cartes</h6>-->
+<!--            <div formArrayName="cardPrices">-->
+<!--                @for (cardPrice of cardPrices.controls; track cardPrice; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-4">-->
+<!--                                <app-input-frame for="card-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isCardPriceInvalid('subscriptionType', i)">-->
+<!--                                    <p-select formControlName="subscriptionType" inputId="card-subscription-type{{i}}" [options]="cardSubscriptionTypes" [invalid]="isCardPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="card-number{{i}}" label="Nb de cours" [invalid]="isCardPriceInvalid('number', i)">-->
+<!--                                    <p-inputnumber inputId="card-number{{i}}" formControlName="number" [invalid]="isCardPriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="card-value{{i}}" label="Prix" [invalid]="isCardPriceInvalid('value', i)">-->
+<!--                                    <p-inputnumber inputId="card-value{{i}}" formControlName="value" [invalid]="isCardPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-3">-->
+<!--                                <app-input-frame for="card-name{{i}}" label="Commentaire" [invalid]="isInvalid(form, 'name')">-->
+<!--                                    <input type="text" pInputText id="card-name{{i}}" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteCardPrice(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter un tarif carte" (click)="addCardPrice()" />-->
+
+<!--            &lt;!&ndash; Tarifs des cours d'essai &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Tarifs des cours d'essai</h6>-->
+<!--            <div formArrayName="trialPrices">-->
+<!--                @for (trialPrice of trialPrices.controls; track trialPrice; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-4">-->
+<!--                                <app-input-frame for="trial-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isTrialPriceInvalid('subscriptionType', i)">-->
+<!--                                    <p-select formControlName="subscriptionType" inputId="trial-subscription-type{{i}}" [options]="trialSubscriptionTypes" [invalid]="isTrialPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="trial-number{{i}}" label="Nb de cours" [invalid]="isTrialPriceInvalid('number', i)">-->
+<!--                                    <p-inputnumber inputId="trial-number{{i}}" formControlName="number" [invalid]="isTrialPriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="trial-value{{i}}" label="Prix" [invalid]="isTrialPriceInvalid('value', i)">-->
+<!--                                    <p-inputnumber inputId="trial-value{{i}}" formControlName="value" [invalid]="isTrialPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteTrialPrice(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter un tarif cours d'esai" (click)="addTrialPrice()" />-->
+
+<!--            &lt;!&ndash; Tarifs des cours particuliers &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Tarifs des cours particuliers</h6>-->
+<!--            <div formArrayName="privatePrices">-->
+<!--                @for (privatePrice of privatePrices.controls; track privatePrice; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-4">-->
+<!--                                <app-input-frame for="private-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isPrivatePriceInvalid('subscriptionType', i)">-->
+<!--                                    <p-select formControlName="subscriptionType" inputId="private-subscription-type{{i}}" [options]="privateSubscriptionTypes" [invalid]="isPrivatePriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="private-number{{i}}" label="Nb de cours" [invalid]="isPrivatePriceInvalid('number', i)">-->
+<!--                                    <p-inputnumber inputId="private-number{{i}}" formControlName="number" [invalid]="isPrivatePriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="private-value{{i}}" label="Prix" [invalid]="isPrivatePriceInvalid('value', i)">-->
+<!--                                    <p-inputnumber inputId="private-value{{i}}" formControlName="value" [invalid]="isPrivatePriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-3">-->
+<!--                                <app-input-frame for="private-name{{i}}" label="Commentaire" [invalid]="isInvalid(form, 'name')">-->
+<!--                                    <input type="text" pInputText id="private-name{{i}}" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deletePrivatePrice(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter un tarif cours particulier" (click)="addPrivatePrice()" />-->
+
+<!--            &lt;!&ndash; Tarifs des cours à l'annnée &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Tarifs des cours à l'année</h6>-->
+<!--            <div formArrayName="annualPrices">-->
+<!--                @for (annualPrice of annualPrices.controls; track annualPrice; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-4">-->
+<!--                                <app-input-frame for="annual-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isAnnualPriceInvalid('subscriptionType', i)">-->
+<!--                                    <p-select formControlName="subscriptionType" inputId="annual-subscription-type{{i}}" [options]="annualSubscriptionTypes" [invalid]="isAnnualPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="annual-duration{{i}}" label="Durée des cours" [invalid]="isAnnualPriceInvalid('duration', i)">-->
+<!--                                    <p-inputnumber inputId="annual-duration{{i}}" formControlName="duration" [invalid]="isAnnualPriceInvalid('duration', i)" [showButtons]="true" suffix=" mn" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="annual-rank{{i}}" label="Rang" [invalid]="isAnnualPriceInvalid('rank', i)">-->
+<!--                                    <p-inputnumber inputId="annual-rank{{i}}" formControlName="rank" [invalid]="isAnnualPriceInvalid('rank', i)" [showButtons]="true" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="annual-value{{i}}" label="Prix" [invalid]="isAnnualPriceInvalid('value', i)">-->
+<!--                                    <p-inputnumber inputId="annual-value{{i}}" formControlName="value" [invalid]="isAnnualPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteAnnualPrice(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter un tarif cours à l'année" (click)="addAnnualPrice()" />-->
+
+<!--            &lt;!&ndash; Tarifs adhésion uniquement &ndash;&gt;-->
+<!--            <h6 class="!mb-0 !mt-1">Tarifs adhésion uniquement</h6>-->
+<!--            <div formArrayName="registrationOnlyPrices">-->
+<!--                @for (registrationOnlyPrice of registrationOnlyPrices.controls; track registrationOnlyPrice; let i = $index) {-->
+<!--                    <div [formGroupName]="i">-->
+<!--                        <div class="grid grid-cols-12 gap-4 mb-2">-->
+<!--                            <div class="col-span-4">-->
+<!--                                <app-input-frame for="registration-only-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isRegistrationOnlyPriceInvalid('subscriptionType', i)">-->
+<!--                                    <p-select formControlName="subscriptionType" inputId="registration-only-subscription-type{{i}}" [options]="registrationOnlySubscriptionTypes" [invalid]="isRegistrationOnlyPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-5">-->
+<!--                                <app-input-frame for="registration-only-name{{i}}" label="Nom" [invalid]="isRegistrationOnlyPriceInvalid('name', i)">-->
+<!--                                    <input type="text" pInputText id="registration-only-name{{i}}" formControlName="name" [invalid]="isRegistrationOnlyPriceInvalid('name', i)" fluid />-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-2">-->
+<!--                                <app-input-frame for="registration-only-value{{i}}" label="Prix" [invalid]="isRegistrationOnlyPriceInvalid('value', i)">-->
+<!--                                    <p-inputnumber inputId="registration-only-value{{i}}" formControlName="value" [invalid]="isRegistrationOnlyPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
+<!--                                </app-input-frame>-->
+<!--                            </div>-->
+<!--                            <div class="col-span-1">-->
+<!--                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteRegistrationOnlyPrice(i)" [rounded]="true" [outlined]="true" />-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                }-->
+<!--            </div>-->
+<!--            <p-button label="Ajouter un tarif adhésion uniquement" (click)="addRegistrationOnlyPrice()" />-->
+        </div>
+    </form>
+} @else if (tab() === editTab.Image) {
+    <app-upload-image [imageForm]="imageForm"></app-upload-image>
+}

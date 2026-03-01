@@ -1,25 +1,51 @@
-import { Component } from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MenuItem } from 'primeng/api';
+import {MenuItem, MenuItemCommandEvent} from 'primeng/api';
 import { AppMenuitem } from './app.menuitem';
+import {SecurityService} from "@/security/security-service";
+import {UserPrincipal} from "@/security/user-principal";
 
 @Component({
     selector: 'app-menu',
     standalone: true,
     imports: [CommonModule, AppMenuitem, RouterModule],
     template: `<ul class="layout-menu">
-        <ng-container *ngFor="let item of model; let i = index">
-            <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>
-            <li *ngIf="item.separator" class="menu-separator"></li>
-        </ng-container>
+        @for (item of model; track $index) {
+            @if (!item.separator) {
+                <li app-menuitem [item]="item" [index]="$index" [root]="true"></li>
+            } @else {
+                <li class="menu-separator"></li>
+            }
+        }
+<!--        <ng-container *ngFor="let item of model; let i = index">-->
+<!--            <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>-->
+<!--            <li *ngIf="item.separator" class="menu-separator"></li>-->
+<!--        </ng-container>-->
     </ul> `
 })
-export class AppMenu {
+export class AppMenu implements OnInit {
+    securityService: SecurityService = inject(SecurityService);
     model: MenuItem[] = [];
 
     ngOnInit() {
+        const user: UserPrincipal | null = this.securityService.getStoredUser();
         this.model = [
+            {
+                label: 'Espace admin',
+                items: [
+                    {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']},
+                    {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/admin/schools']}
+                ],
+                visible: user?.hasRole('ADMIN')
+            },
+            {
+                label: 'Espace directeur',
+                items: [
+                    {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/director/events']}
+                ],
+                visible: user?.hasRole('DIRECTOR')
+            },
             {
                 label: 'Home',
                 items: [{ label: 'Dashboard', icon: 'pi pi-fw pi-home', routerLink: ['/'] }]
@@ -72,7 +98,15 @@ export class AppMenu {
                                 label: 'Access Denied',
                                 icon: 'pi pi-fw pi-lock',
                                 routerLink: ['/auth/access']
-                            }
+                            },
+                            {
+                                label: 'Logout',
+                                icon: 'pi pi-fw pi-sign-out',
+                                command: (event: MenuItemCommandEvent) => {
+                                    this.securityService.logout();
+                                },
+                                routerLink: ['/auth/login']
+                            },
                         ]
                     },
                     {

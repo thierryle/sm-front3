@@ -1,0 +1,62 @@
+<div class="grid grid-cols-12 gap-4">
+    <div class="col-span-8">
+        @if (imageData) {
+            <img class="event-img" [src]="imageData" alt="Illustration" width="700" />
+        }
+        <div [innerHTML]="event().description" class="mt-3"></div>
+
+        @switch (event().userState) {
+            @case ("REGISTERED") {
+                <hr />
+                <em>Vous êtes inscrit à cet événement.</em>
+            }
+            @case ("WAITING_LIST") {
+                <hr />
+                <em>Vous êtes en liste d'attente de cet événement.</em>
+            }
+            @case ("COMPLETE") {
+                <hr />
+                <em>Complet.</em>
+            }
+            @case ("RESTRICTED") {
+                <hr />
+                <em>Cet événement est réservé aux adhérents de {{event().school!.name}}.</em>
+            }
+            @case ("RESTRICTED_UNIDENTIFIED") {
+                <hr />
+                <em>Cet événement est réservé aux adhérents de {{event().school!.name}}.</em>
+            }
+        }
+    </div>
+    <div class="col-span-4">
+        <p-card>
+            @if (event().price && event().price! > 0) {
+                <app-icon-frame icon="pi-credit-card" class="mb-3">
+                    {{event().price}} &euro;
+                    @if (event().subscriberPrice && event().subscriberPrice! > 0) {
+                        <br />
+                        <div class="font-medium text-surface-500 text-sm">{{event().subscriberPrice}} &euro; pour les adhérents</div>
+                    }
+                </app-icon-frame>
+            }
+
+            <app-icon-frame icon="pi-map-marker" class="mb-3">
+                <div [innerHTML]="placeDetail()"></div>
+            </app-icon-frame>
+
+            <app-icon-frame icon="pi-calendar" class="mb-3">
+                {{event().startDate | date:'dd/MM/yyyy'}}<br />
+                <div class="font-medium text-surface-500 text-sm">{{event().startDate | date:'HH:mm'}} à {{event().endDate | date:'HH:mm'}}</div>
+            </app-icon-frame>
+
+            @if (event().teachers && event().teachers!.length > 0) {
+                <app-icon-frame icon="pi-user">
+                    <div>{{event().teachers![0].firstName}} {{event().teachers![0].lastName}}</div>
+                    <div class="my-2"><img [src]="teacherImageData()" alt="Organisateur" width="80px"/></div>
+                    <div class="font-medium text-surface-500 text-sm"><i class="pi pi-phone mr-1"></i> {{event().teachers![0].phoneNumber}}</div>
+                </app-icon-frame>
+            }
+        </p-card>
+    </div>
+</div>
+

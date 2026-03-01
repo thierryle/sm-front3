@@ -1,0 +1,47 @@
+<!--<div class="flex flex-col sm:flex-row sm:items-center p-6 gap-4" [ngClass]="{ 'border-t border-surface': i !== 0 }">-->
+<div class="flex flex-col sm:flex-row sm:items-center p-6 gap-4 border-b border-surface">
+    <div class="md:w-40 relative">
+        @if (event().thumbnail) {
+            <img class="block xl:block mx-auto rounded w-full" [src]="image()" [alt]="event().name" />
+        } @else {
+            <div style="width: 65px; height: 36.4px; border: 1px dashed #8f9bb3;" class="mr-3 mt-1">
+            </div>
+        }
+
+        <div class="absolute bg-black/70 rounded-border" [style]="{ left: '4px', top: '4px' }">
+            @if (event().userState === 'COMPLETE') {
+                <p-tag value="COMPLET" severity="danger"></p-tag>
+            }
+            @if (event().userState === 'REGISTERED') {
+                <p-tag [value]="registeredTag()" severity="danger"></p-tag>
+            }
+        </div>
+    </div>
+    <div class="flex flex-col md:flex-row justify-between md:items-center flex-1 gap-6">
+        <div class="flex flex-row md:flex-col justify-between items-start gap-2">
+            <div>
+                <span class="font-medium text-surface-500 dark:text-surface-400 text-sm">{{event().startDate | date:'dd/MM/yyyy'}} de {{event().startDate | date:'HH:mm'}} à {{event().endDate | date:'HH:mm'}}</span>
+                <div class="text-lg font-medium mt-2">{{event().name}}</div>
+            </div>
+            <div class="bg-surface-100 p-1" style="border-radius: 30px">
+                <div class="bg-surface-0 flex items-center gap-2 justify-center py-1 px-2" style="border-radius: 30px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">
+                    <span class="text-surface-900 font-medium text-sm">{{place()}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col md:items-end gap-8">
+            @if (event().price && event().price! > 0) {
+                <span class="text-xl font-semibold">
+                    {{event().price}} &euro;
+                    @if (event().subscriberPrice && event().subscriberPrice! > 0) {
+                        / {{event().subscriberPrice}} &euro; (adh.)
+                    }
+                </span>
+            }
+            <div class="flex flex-row-reverse md:flex-row gap-2">
+<!--                <p-button icon="pi pi-heart" styleClass="h-full" [outlined]="true"></p-button>-->
+                <p-button label="S'inscrire" styleClass="flex-auto md:flex-initial whitespace-nowrap" (onClick)="onEventSelected()"></p-button>
+            </div>
+        </div>
+    </div>
+</div>

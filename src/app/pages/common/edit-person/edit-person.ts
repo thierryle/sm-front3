@@ -1,0 +1,144 @@
+import {Component, effect, inject} from '@angular/core';
+import {FormArray, FormGroup, ReactiveFormsModule} from "@angular/forms";
+import {InputText} from "primeng/inputtext";
+import {Message} from "primeng/message";
+import {Select} from "primeng/select";
+import {
+    ImageControllerService,
+    ImageDetailDto,
+    PersonControllerService,
+    PersonDetailDto,
+    ResetPasswordDto,
+    SchoolDetailDto
+} from "sm-swagger-client";
+import {DatePickerModule} from 'primeng/datepicker';
+import {Button} from "primeng/button";
+import {EMPTY, Observable, tap} from "rxjs";
+import {UploadImage} from "@/pages/common/upload-image/upload-image";
+import {Password} from "primeng/password";
+import {CodeLabel, EditTab, genders, personStatuses, roles, schoolRoles} from "@/services/referentiel-service";
+import {InputFrame} from "@/pages/common/input-frame/input-frame";
+import {map} from "rxjs/operators";
+import {PersonFormService} from "@/pages/service/person-form-service";
+import {BaseEdit} from "@/pages/common/base-edit";
+
+@Component({
+    selector: 'app-edit-person',
+    imports: [
+        ReactiveFormsModule,
+        InputText,
+        Message,
+        Select,
+        DatePickerModule,
+        Button,
+        UploadImage,
+        Password,
+        InputFrame
+    ],
+    templateUrl: './edit-person.html',
+    standalone: true,
+    styleUrl: './edit-person.scss',
+})
+export class EditPerson extends BaseEdit<PersonDetailDto> {
+    personControllerService = inject(PersonControllerService);
+    imageControllerService = inject(ImageControllerService);
+    personFormService = inject(PersonFormService);
+
+    readonly schoolRoles: CodeLabel[] = schoolRoles;
+    readonly roles: CodeLabel[] = roles;
+    readonly genders: CodeLabel[] = genders;
+    readonly personStatuses: CodeLabel[] = personStatuses;
+
+    schools: Array<SchoolDetailDto> = this.dialogConfig.data.schools;
+
+    // Formulaires
+    form: FormGroup = this.personFormService.new(this.object());
+    imageForm: FormGroup = this.personFormService.newImageForm();
+    passwordForm: FormGroup = this.personFormService.newPasswordForm();
+
+    constructor() {
+        super();
+        this.handleValidity();
+    }
+
+    private handleValidity() {
+        this.valid.set(this.form.valid);
+
+        // Choix de l'onglet dans le header
+        effect(() => {
+            switch (this.tab()) {
+                case EditTab.Infos:
+                    this.valid.set(this.form.valid);
+                    break;
+                case EditTab.Image:
+                    this.valid.set(this.imageForm.valid);
+                    break;
+                case EditTab.Password:
+                    this.valid.set(this.passwordForm.valid);
+                    break;
+                default:
+                    break;
+            }
+        });
+
+        this.form.statusChanges.subscribe(status => this.checkStatus(EditTab.Infos, status));
+        this.passwordForm.statusChanges.subscribe(status => this.checkStatus(EditTab.Password, status));
+        this.imageForm.statusChanges.subscribe(status => this.checkStatus(EditTab.Image, status));
+    }
+
+    save(): Observable<any> {
+        switch (this.tab()) {
+            case EditTab.Infos:
+                const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
+                if (this.object() === undefined) {
+                    return this.personControllerService.createPerson(personDetailDto).pipe(
+                        tap(result => {
+                            this.object.set(result);
+                            this.personFormService.updatePersonId(this.form, this.object()!.id);
+                            this.tab.set(EditTab.Image)
+                        }),
+                        map(() => false)
+                    );
+                }
+                return this.personControllerService.updatePerson(personDetailDto);
+            case EditTab.Image:
+                const image: ImageDetailDto = this.personFormService.toImageBean(this.imageForm);
+                if (this.creating) {
+                    // En création, on ne ferme pas immédiatement la modale
+                    return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image).pipe(
+                        tap(result => {
+                            this.object.update(value => ({...value!, thumbnail: image}));
+                            this.tab.set(EditTab.Password);
+                        }),
+                        map(() => false)
+                    );
+                }
+                return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image);
+            case EditTab.Password:
+                const password: ResetPasswordDto = this.personFormService.toPasswordBean(this.passwordForm);
+                return this.personControllerService.resetPassword(this.object()!.id!, password);
+            default:
+                return EMPTY;
+        }
+    }
+
+    get schoolRelations(): FormArray {
+        return this.form.get('schoolRelations') as FormArray;
+    }
+
+    addSchoolRelation() {
+        this.schoolRelations.push(this.personFormService.newSchoolRelationForm());
+    }
+
+    deleteSchoolRelation(index: number) {
+        this.schoolRelations.removeAt(index);
+    }
+
+    isSchoolRelationInvalid(controlName: string, index: number): boolean {
+        const control = this.form.get(`schoolRelations.${index}.${controlName}`);
+        if (!control) {
+            return false;
+        }
+        return control.invalid && (control.touched || this.submitted);
+    }
+}

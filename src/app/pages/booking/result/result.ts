@@ -1,17 +1,19 @@
 import {Component, inject} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {CartDto, EventWithTeachersDto, SessionIdDto, StripeControllerService} from "sm-swagger-client";
 import {Card} from "primeng/card";
-import UserStateEnum = EventWithTeachersDto.UserStateEnum;
-import {Button} from "primeng/button";
 import {Message} from "primeng/message";
+import {ButtonLabel, ButtonModule} from "primeng/button";
+import UserStateEnum = EventWithTeachersDto.UserStateEnum;
 
 @Component({
     selector: 'app-result',
     imports: [
         Card,
-        Button,
-        Message
+        Message,
+        RouterLink,
+        ButtonLabel,
+        ButtonModule
     ],
     templateUrl: './result.html',
     standalone: true,
@@ -22,12 +24,19 @@ export class Result {
     private router = inject(Router);
     private stripeControllerService = inject(StripeControllerService);
 
+    // Resolvers
     cart: CartDto | undefined = this.route.snapshot.data['cart'];
     sessionId: string | undefined = this.route.snapshot.params['sessionId'];
+
+    schoolId: number | undefined;
     validationSuccess: boolean = false;
     userState: UserStateEnum | undefined;
 
     constructor() {
+        this.route.parent!.params.subscribe(params => {
+            this.schoolId = params['schoolId'];
+        });
+
         if (this.sessionId) {
             const sessionIdDto: SessionIdDto = {
                 id: this.sessionId!,

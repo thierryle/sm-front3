@@ -2,10 +2,10 @@ import {inject, Injectable} from '@angular/core';
 import {AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {passwordMatchValidator} from "@/validators/password-match.validator";
 import {
-    EventControllerService, EventWithTeachersDto,
+    EventControllerService, EventOptionDto, EventServDto, EventServTimeDto, EventWithTeachersDto,
     ImageDetailDto,
     PersonControllerService,
-    PersonDetailDto,
+    PersonDetailDto, PersonDto,
     ResetPasswordDto,
     SchoolRelationDto
 } from "sm-swagger-client";
@@ -19,9 +19,16 @@ export class EventFormService {
     formBuilder = inject(FormBuilder);
 
     new(event?: EventWithTeachersDto): FormGroup {
-        // const formArray: FormGroup[] = person?.schoolRelations ? person.schoolRelations.map(schoolRelation => this.newSchoolRelationForm(schoolRelation)) : [];
+        const teacherFormArray: FormGroup[] = event?.teachers ? event.teachers.map(teacher => this.newTeacherForm(teacher)) : [];
+        const optionFormArray: FormGroup[] = event?.options ? event.options.map(option => this.newOptionForm(option)) : [];
+        const serviceFormArray: FormGroup[] = event?.services ? event.services.map(service => this.newServiceForm(service)) : [];
+        const timeFormArray: FormGroup[] = event?.times ? event.times.map(time => this.newTimeForm(time)) : [];
+
         const startDate: Date | undefined = event?.startDate ? new Date(event!.startDate) : undefined;
+        const startTime: string | undefined = startDate ? this.getTime(startDate) : undefined;
+
         const endDate: Date | undefined = event?.endDate ? new Date(event!.endDate) : undefined;
+        const endTime: string | undefined = endDate ? this.getTime(endDate) : undefined;
 
         return this.formBuilder.group({
             id: event?.id,
@@ -32,16 +39,17 @@ export class EventFormService {
             address: event?.address,
             description: [event?.description, Validators.required],
             startDate: [startDate, Validators.required],
-            startTime: [startDate, Validators.required],
+            startTime: [startTime, Validators.required],
             endDate: [endDate, Validators.required],
-            endTime: [endDate, Validators.required]
-            // email: [person?.email, {validators: Validators.email, asyncValidators: this.emailValidator(person?.id), updateOn: 'blur'}],
-            // phoneNumber: [person?.phoneNumber],
-            // address: [person?.address],
-            // birthdate: [person?.birthdate ? new Date(person.birthdate) : null, Validators.required],
-            // role: [person?.role],
-            // status: [person?.status],
-            // schoolRelations: this.formBuilder.array(formArray)
+            endTime: [endTime, Validators.required],
+            price: event?.price,
+            subscriberPrice: event?.subscriberPrice,
+            maxStudents: event?.maxStudents,
+            maxStudentsPerRegistration: event?.maxStudentsPerRegistration,
+            teachers: this.formBuilder.array(teacherFormArray),
+            options: this.formBuilder.array(optionFormArray),
+            services: this.formBuilder.array(serviceFormArray),
+            times: this.formBuilder.array(timeFormArray)
         });
     }
 
@@ -49,12 +57,38 @@ export class EventFormService {
         form.get('schoolId')?.patchValue(schoolId, {onlySelf:true, emitEvent:false});
     }
 
-    // newSchoolRelationForm(schoolRelation?: SchoolRelationDto): FormGroup {
-    //     return this.formBuilder.group({
-    //         schoolId: [schoolRelation?.school?.id, Validators.required],
-    //         role: [schoolRelation?.role, Validators.required]
-    //     });
-    // }
+    updateEndDate(form: FormGroup, endDate: Date) {
+        form.get('endDate')?.patchValue(endDate, {onlySelf:true, emitEvent:false});
+    }
+
+    newTeacherForm(teacher?: PersonDto): FormGroup {
+        return this.formBuilder.group({
+            id: [teacher?.id, Validators.required]
+        });
+    }
+
+    newOptionForm(option?: EventOptionDto): FormGroup {
+        return this.formBuilder.group({
+            id: option?.id,
+            description: [option?.description, Validators.required],
+            price: option?.price
+        });
+    }
+
+    newServiceForm(service?: EventServDto): FormGroup {
+        return this.formBuilder.group({
+            id: service?.id,
+            name: [service?.name, Validators.required],
+            provider: [service?.provider, Validators.required]
+        });
+    }
+
+    newTimeForm(time?: EventServTimeDto): FormGroup {
+        return this.formBuilder.group({
+            id: time?.id,
+            startTime: [time?.startTime, Validators.required]
+        });
+    }
 
     newImageForm(image?: ImageDetailDto): FormGroup {
         return this.formBuilder.group({
@@ -74,17 +108,28 @@ export class EventFormService {
             address: form.get('address')?.value,
             description: form.get('description')?.value,
             startDate: this.getDateAndTime(form.get('startDate')?.value, form.get('startTime')?.value),
-            endDate: this.getDateAndTime(form.get('endDate')?.value, form.get('endTime')?.value)
-            // email: form.get('email')?.value,
-            // phoneNumber: form.get('phoneNumber')?.value,
-            // address: form.get('address')?.value,
-            // birthdate: form.get('birthdate')?.value,
-            // role: form.get('role')?.value,
-            // status: form.get('status')?.value,
-            // schoolRelations: form.get('schoolRelations')?.value.map((schoolRelation: any) => ({
-            //     school: {id: schoolRelation.schoolId},
-            //     role: schoolRelation.role
-            // }))
+            endDate: this.getDateAndTime(form.get('endDate')?.value, form.get('endTime')?.value),
+            price: form.get('price')?.value,
+            subscriberPrice: form.get('subscriberPrice')?.value,
+            maxStudents: form.get('maxStudents')?.value,
+            maxStudentsPerRegistration: form.get('maxStudentsPerRegistration')?.value,
+            teachers: form.get('teachers')?.value.map((teacher: any) => ({
+                id: teacher.id
+            })),
+            options: form.get('options')?.value.map((option: any) => ({
+                id: option.id,
+                description: option.description,
+                price: option.price
+            })),
+            services: form.get('services')?.value.map((service: any) => ({
+                id: service.id,
+                name: service.name,
+                provider: service.provider
+            })),
+            times: form.get('times')?.value.map((time: any) => ({
+                id: time.id,
+                startTime: time.startTime
+            }))
         }
     }
 
@@ -96,11 +141,17 @@ export class EventFormService {
         }
     }
 
-    private getDateAndTime(date: Date, time: Date): string {
+    private getDateAndTime(date: Date, time: string): string {
+        const tokens: number[] = time.split(':').map(token => +token);
+
         const result = new Date();
         result.setUTCFullYear(date.getFullYear());
         result.setUTCMonth(date.getMonth(), date.getDate());
-        result.setUTCHours(time.getHours(), time.getMinutes(), 0);
+        result.setUTCHours(tokens[0], tokens[1], 0);
         return result.toISOString();
+    }
+
+    private getTime(date: Date): string {
+        return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
     }
 }

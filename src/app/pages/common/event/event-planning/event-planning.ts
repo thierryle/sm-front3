@@ -1,21 +1,18 @@
 import {Component, computed, inject, input, signal} from '@angular/core';
-import {EventWithTeachersDto, PersonDto} from "sm-swagger-client";
-import {Button} from "primeng/button";
-import {DatePipe, NgClass} from "@angular/common";
-import {Tag} from "primeng/tag";
-import {Image} from "primeng/image";
-import {EventItem} from "@/pages/common/event-item/event-item";
+import {EventWithTeachersDto, PersonDto, SessionIdDto, StripeControllerService} from "sm-swagger-client";
+import {EventItem} from "@/pages/common/event/event-item/event-item";
 import {CardModule} from 'primeng/card';
 import {FormsModule} from "@angular/forms";
 import {SelectModule} from "primeng/select";
 import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Subject} from "rxjs";
-import {EventDetail} from "@/pages/common/event-detail/event-detail";
-import {FooterEventDetail} from "@/pages/common/footer-event-detail/footer-event-detail";
+import {EventDetail} from "@/pages/common/event/event-detail/event-detail";
+import {FooterEventDetail} from "@/pages/common/event/footer-event-detail/footer-event-detail";
 import {EventAction} from "@/pages/common/event-action";
 import {Router} from "@angular/router";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
+import {SecurityService} from "@/security/security-service";
 
 interface Teacher {
     id: number;
@@ -25,11 +22,6 @@ interface Teacher {
 @Component({
     selector: 'app-event-planning',
     imports: [
-        Button,
-        Tag,
-        NgClass,
-        Image,
-        DatePipe,
         EventItem,
         CardModule,
         SelectModule,
@@ -44,6 +36,9 @@ interface Teacher {
 export class EventPlanning {
     router = inject(Router);
     dialogService = inject(DialogService);
+    stripeControllerService = inject(StripeControllerService);
+    securityService = inject(SecurityService);
+    user = this.securityService.getStoredUser();
 
     events = input.required<Array<EventWithTeachersDto>>();
     filteredEvents = computed(() => this.selectedTeacher() === -1 ? this.events()
@@ -65,12 +60,13 @@ export class EventPlanning {
     selectedTeacher = signal<number>(-1);
 
     onEventSelected(event: EventWithTeachersDto) {
-        const eventDialogRef: DynamicDialogRef = this.dialogService.open(EventDetail, {
+        const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EventDetail, {
             header: event.name,
             data: {
                 event: signal<EventWithTeachersDto>(event),
                 submit: new Subject<EventAction | null>(),
-                valid: signal<boolean>(true)
+                valid: signal<boolean>(true),
+                hasServices: signal<boolean>(false)
             },
             focusOnShow: false,
             width: '820px',
@@ -84,11 +80,28 @@ export class EventPlanning {
             }
         });
 
-        eventDialogRef.onClose.subscribe((userState: UserStateEnum | undefined) => {
-            if (userState) {
-                console.log('Navigate, userState : ' + userState);
-                this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: userState}});
+        eventDialogRef?.onClose.subscribe((eventAction: EventAction | undefined) => {
+            console.log('eventAction', eventAction);
+            if (eventAction) {
+                if (eventAction.userState) {
+                    this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: eventAction.userState}});
+                } else if (eventAction.cart) {
+                    if (this.user) {
+                        this.stripeControllerService.createSession(eventAction.cart).subscribe((sessionIdDto: SessionIdDto) => {
+                            console.log('URL Stripe : ' + sessionIdDto.url);
+                            window.location.href = sessionIdDto.url!;
+                        });
+                    } else {
+                        this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {cart: eventAction.cart}});
+                    }
+                }
             }
         });
+
+        // eventDialogRef?.onClose.subscribe((userState: UserStateEnum | undefined) => {
+        //     if (userState) {
+        //         this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: userState}});
+        //     }
+        // });
     }
 }

@@ -58,14 +58,15 @@ export namespace EventWithTeachersDto {
         School: 'SCHOOL' as RestrictionEnum,
         Public: 'PUBLIC' as RestrictionEnum
     };
-    export type UserStateEnum = 'REGISTERED' | 'WAITING_LIST' | 'COMPLETE' | 'AVAILABLE' | 'RESTRICTED' | 'RESTRICTED_UNIDENTIFIED';
+    export type UserStateEnum = 'REGISTERED' | 'WAITING_LIST' | 'COMPLETE' | 'AVAILABLE' | 'RESTRICTED' | 'RESTRICTED_UNIDENTIFIED' | 'REGISTERED_SERVICE';
     export const UserStateEnum = {
         Registered: 'REGISTERED' as UserStateEnum,
         WaitingList: 'WAITING_LIST' as UserStateEnum,
         Complete: 'COMPLETE' as UserStateEnum,
         Available: 'AVAILABLE' as UserStateEnum,
         Restricted: 'RESTRICTED' as UserStateEnum,
-        RestrictedUnidentified: 'RESTRICTED_UNIDENTIFIED' as UserStateEnum
+        RestrictedUnidentified: 'RESTRICTED_UNIDENTIFIED' as UserStateEnum,
+        RegisteredService: 'REGISTERED_SERVICE' as UserStateEnum
     };
 }
 

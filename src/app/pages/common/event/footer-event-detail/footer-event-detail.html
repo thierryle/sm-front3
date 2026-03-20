@@ -1,0 +1,36 @@
+<div class="flex justify-end gap-2">
+    <p-button label="Annuler" severity="secondary" (click)="close()" />
+    @switch (event().userState) {
+        @case ("REGISTERED") {
+            @if (hasServices()) {
+                <p-button label="S'inscrire" (click)="book()" [disabled]="!valid()" />
+                @if (possibleNbStudents() && possibleNbStudents()!.length > 1) {
+                    <p-select [(ngModel)]="selectedNbStudents" inputId="selectedNbStudents" [options]="possibleNbStudents()" optionLabel="label" optionValue="value" />
+                    <p-select [(ngModel)]="selectedOption" inputId="selectedOption" [options]="options" optionLabel="label" optionValue="value" placeholder="Option"  />
+                }
+            } @else {
+                <p-button label="Se désinscrire" (click)="unsubscribe()" />
+            }
+        }
+        @case ("WAITING_LIST") {
+            @if (event().registered!.length! < event().maxStudents!) {
+                <p-button label="S'inscrire en liste principale" (click)="book()" />
+            }
+        }
+        @case ("COMPLETE") {
+            <p-button label="S'inscrire sur la liste d'attente" (click)="waitingList()" />
+        }
+        @case ("RESTRICTED") {
+        }
+        <!-- L'événement est AVAILABLE ou RESTRICTED_UNIDENTIFIED : dans le doute, on le laisse tenter une inscription -->
+        @default {
+            <p-button label="S'inscrire" (click)="book()" [disabled]="!valid()" />
+            @if (possibleNbStudents() && possibleNbStudents()!.length > 1) {
+                <p-select [(ngModel)]="selectedNbStudents" inputId="selectedNbStudents" [options]="possibleNbStudents()" optionLabel="label" optionValue="value" />
+            }
+            @if (options && options.length > 0) {
+                <p-select [(ngModel)]="selectedOption" inputId="selectedOption" [options]="options" optionLabel="label" optionValue="value" placeholder="Option" [showClear]="true" />
+            }
+        }
+    }
+</div>

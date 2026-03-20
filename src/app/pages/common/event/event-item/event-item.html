@@ -1,5 +1,6 @@
 <!--<div class="flex flex-col sm:flex-row sm:items-center p-6 gap-4" [ngClass]="{ 'border-t border-surface': i !== 0 }">-->
 <div class="flex flex-col sm:flex-row sm:items-center p-6 gap-4 border-b border-surface">
+    <!-- Image et statut -->
     <div class="md:w-40 relative">
         @if (event().thumbnail) {
             <img class="block xl:block mx-auto rounded w-full" [src]="image()" [alt]="event().name" />
@@ -13,34 +14,52 @@
                 <p-tag value="COMPLET" severity="danger"></p-tag>
             }
             @if (event().userState === 'REGISTERED') {
-                <p-tag [value]="registeredTag()" severity="danger"></p-tag>
+                <p-tag [value]="'INSCRIT' + (event().nbStudentsForUser && event().nbStudentsForUser! > 1 ? ' (' + this.event().nbStudentsForUser + ')' : '')" severity="danger"></p-tag>
+<!--                <p-tag [value]="registeredTag()" severity="danger"></p-tag>-->
             }
         </div>
     </div>
     <div class="flex flex-col md:flex-row justify-between md:items-center flex-1 gap-6">
+        <!-- Date, nom et lieu -->
         <div class="flex flex-row md:flex-col justify-between items-start gap-2">
             <div>
-                <span class="font-medium text-surface-500 dark:text-surface-400 text-sm">{{event().startDate | date:'dd/MM/yyyy'}} de {{event().startDate | date:'HH:mm'}} à {{event().endDate | date:'HH:mm'}}</span>
-                <div class="text-lg font-medium mt-2">{{event().name}}</div>
+                <span class="font-medium text-surface-500 dark:text-surface-400 text-sm">{{event().startDate | date:'dd/MM/yyyy'}} - {{event().startDate | date:'HH:mm'}} à {{event().endDate | date:'HH:mm'}}</span>
+                <div class="text-xl font-semibold mt-2">{{event().name}}</div>
+<!--                <div class="text-lg font-medium mt-2">{{event().name}}</div>-->
             </div>
             <div class="bg-surface-100 p-1" style="border-radius: 30px">
                 <div class="bg-surface-0 flex items-center gap-2 justify-center py-1 px-2" style="border-radius: 30px; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">
-                    <span class="text-surface-900 font-medium text-sm">{{place()}}</span>
+<!--                    <span class="text-surface-900 font-medium text-sm">{{place()}}</span>-->
+                    <span class="text-surface-900 font-medium text-sm">
+                        @if (displaySchool()) {
+                            {{event().school!.name}} -
+                        }
+                        @if (event().room) {
+                            @if (event().room!.address?.startsWith('http')) {
+                                Zoom
+                            } @else {
+                                {{event().room!.name}}
+                            }
+                        } @else {
+                            {{event().address}}
+                        }
+                    </span>
                 </div>
             </div>
         </div>
+        <!-- Prix et bouton d'inscription -->
         <div class="flex flex-col md:items-end gap-8">
             @if (event().price && event().price! > 0) {
-                <span class="text-xl font-semibold">
+                <span class="text-lg font-medium">
                     {{event().price}} &euro;
                     @if (event().subscriberPrice && event().subscriberPrice! > 0) {
-                        / {{event().subscriberPrice}} &euro; (adh.)
+                        / {{event().subscriberPrice}} &euro; (adhérent)
                     }
                 </span>
             }
             <div class="flex flex-row-reverse md:flex-row gap-2">
 <!--                <p-button icon="pi pi-heart" styleClass="h-full" [outlined]="true"></p-button>-->
-                <p-button label="S'inscrire" styleClass="flex-auto md:flex-initial whitespace-nowrap" (onClick)="onEventSelected()"></p-button>
+                <p-button label="Voir le détail" styleClass="flex-auto md:flex-initial whitespace-nowrap" (onClick)="onEventSelected()"></p-button>
             </div>
         </div>
     </div>

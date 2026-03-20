@@ -1,5 +1,6 @@
-<div class="mb-4 p-8">
-    <p-card header="Vos réservations">
+<div class="pt-8 px-64">
+    <p-card>
+        <ng-template #subtitle>Vos réservations</ng-template>
         @if (validationSuccess) {
             <!-- Paiement -->
             <p>Le paiement a &eacute;t&eacute; r&eacute;alis&eacute; avec succ&egrave;s.</p>
@@ -11,13 +12,15 @@
                 Frais d'adh&eacute;sion : {{cart!.administrationFee}} &euro;<br />
             }
             Total : {{cart!.amount}} &euro;
-            <hr />
         } @else if (userState) {
             <!-- Réservation d'un événement -->
             @switch (userState) {
                 @case ("REGISTERED") {
                     <p-message severity="success">Vous avez bien été inscrit.</p-message>
                 }
+<!--                @case ("REGISTERED_SERVICE") {-->
+<!--                    <p-message severity="success">Vous avez bien été inscrit.</p-message>-->
+<!--                }-->
                 @case ("WAITING_LIST") {
                     <p-message severity="warn">Vous êtes inscrit en liste d'attente.</p-message>
                 }
@@ -29,5 +32,15 @@
                 }
             }
         }
+        <ng-template #footer>
+            <div class="flex gap-4 mt-1">
+<!--                <p-button label="Save" class="w-full" styleClass="w-full" />-->
+                @if (schoolId) {
+                    <a [routerLink]="['/booking', schoolId, 'planning']" pButton>
+                        <span pButtonLabel>Faire une autre réservation</span>
+                    </a>
+                }
+            </div>
+        </ng-template>
     </p-card>
 </div>

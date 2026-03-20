@@ -19,6 +19,7 @@ import {FormGroup} from "@angular/forms";
 })
 export class UploadImage {
     imageForm = input<FormGroup>();
+    ratio = input<number>(1);
 
     croppedImage: string | undefined;
 

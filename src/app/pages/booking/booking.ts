@@ -8,7 +8,6 @@ import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
 import {SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {Image} from "primeng/image";
-import {Step, StepList, Stepper} from "primeng/stepper";
 
 @Component({
     selector: 'app-booking',
@@ -20,10 +19,7 @@ import {Step, StepList, Stepper} from "primeng/stepper";
         StyleClass,
         AppFloatingConfigurator,
         ButtonLabel,
-        Image,
-        Stepper,
-        StepList,
-        Step
+        Image
     ],
     templateUrl: './booking.html',
     standalone: true,

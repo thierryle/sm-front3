@@ -18,4 +18,5 @@ export class InputFrame {
     label = input<string>();
     invalid = input<boolean>();
     errors = input<ValidationErrors | null>();
+    class = input<string>();
 }

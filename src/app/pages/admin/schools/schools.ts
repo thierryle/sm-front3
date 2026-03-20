@@ -14,10 +14,10 @@ import {SchoolControllerService, SchoolDetailDto} from "sm-swagger-client";
 import {IconField} from "primeng/iconfield";
 import {Toolbar} from "primeng/toolbar";
 import {SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
-import {EditSchool} from "@/pages/common/edit-school/edit-school";
+import {EditSchool} from "@/pages/common/school/edit-school/edit-school";
 import {Subject} from "rxjs";
 import {EditTab, SIZE_MD} from "@/services/referentiel-service";
-import {HeaderSchool} from "@/pages/common/header-school/header-school";
+import {HeaderSchool} from "@/pages/common/school/header-school/header-school";
 import {Footer} from "@/pages/common/footer/footer";
 
 @Component({
@@ -49,7 +49,7 @@ export class Schools {
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
 
     onCreate() {
-        const schoolDialogRef: DynamicDialogRef = this.dialogService.open(EditSchool, {
+        const schoolDialogRef: DynamicDialogRef | null = this.dialogService.open(EditSchool, {
             data: {
                 object: signal<SchoolWithPricesAndClosedDatesDto | undefined>(undefined),
                 submit: new Subject<boolean>(),
@@ -64,7 +64,7 @@ export class Schools {
             }
         });
 
-        schoolDialogRef.onClose.subscribe((updated: boolean) => {
+        schoolDialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
                 this.schoolControllerService.findSchools().subscribe(updated => {
@@ -80,7 +80,7 @@ export class Schools {
 
     editSchool(school: SchoolDetailDto) {
         this.schoolControllerService.findSchoolById(school.id!).subscribe((result: SchoolWithPricesAndClosedDatesDto) => {
-            const schoolDialogRef: DynamicDialogRef = this.dialogService.open(EditSchool, {
+            const schoolDialogRef: DynamicDialogRef | null = this.dialogService.open(EditSchool, {
                 data: {
                     object: signal<SchoolWithPricesAndClosedDatesDto | undefined>(result),
                     submit: new Subject<boolean>(),
@@ -95,7 +95,7 @@ export class Schools {
                 }
             });
 
-            schoolDialogRef.onClose.subscribe((updated: boolean) => {
+            schoolDialogRef?.onClose.subscribe((updated: boolean) => {
                 if (updated) {
                     this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
                     this.schoolControllerService.findSchools().subscribe(updated => {

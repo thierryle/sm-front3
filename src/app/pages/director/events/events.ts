@@ -7,7 +7,7 @@ import {Subject} from "rxjs";
 import {EditTab, SIZE_MD} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";
 import {Table, TableModule} from "primeng/table";
-import {HeaderEvent} from "@/pages/common/header-event/header-event";
+import {HeaderEvent} from "@/pages/common/event/header-event/header-event";
 import {Button} from "primeng/button";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {IconField} from "primeng/iconfield";
@@ -16,7 +16,7 @@ import {InputText} from "primeng/inputtext";
 import {Toast} from "primeng/toast";
 import {Toolbar} from "primeng/toolbar";
 import {DatePipe} from "@angular/common";
-import {EditEvent} from "@/pages/common/edit-event/edit-event";
+import {EditEvent} from "@/pages/common/event/edit-event/edit-event";
 import {DialogModule} from "primeng/dialog";
 
 @Component({
@@ -50,7 +50,7 @@ export class Events {
     schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
 
     onCreate() {
-        const eventDialogRef: DynamicDialogRef = this.dialogService.open(EditEvent, {
+        const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EditEvent, {
             data: {
                 object: signal<EventWithTeachersDto | undefined>(undefined),
                 schools: this.schools,
@@ -66,7 +66,7 @@ export class Events {
             }
         });
 
-        eventDialogRef.onClose.subscribe((updated: boolean) => {
+        eventDialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
                 this.eventControllerService.findEventsAsRole('DIRECTOR').subscribe(updated => {
@@ -82,7 +82,7 @@ export class Events {
 
     editEvent(event: EventWithTeachersDto) {
         this.eventControllerService.findEventByIdWithTeachers(event.id!).subscribe((result: EventWithTeachersDto) => {
-            const eventDialogRef: DynamicDialogRef = this.dialogService.open(EditEvent, {
+            const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EditEvent, {
                 data: {
                     object: signal<EventWithTeachersDto | undefined>(result),
                     schools: this.schools,
@@ -98,7 +98,7 @@ export class Events {
                 }
             });
 
-            eventDialogRef.onClose.subscribe((updated: boolean) => {
+            eventDialogRef?.onClose.subscribe((updated: boolean) => {
                 if (updated) {
                     this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
                     this.eventControllerService.findEventsAsRole('DIRECTOR').subscribe(updated => {

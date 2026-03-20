@@ -8,8 +8,8 @@ import {Table, TableModule} from "primeng/table";
 import {ToolbarModule} from "primeng/toolbar";
 import {PersonControllerService, PersonDetailDto, PersonDto, SchoolDetailDto} from "sm-swagger-client";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
-import {HeaderPerson} from "@/pages/common/header-person/header-person";
-import {EditPerson} from "@/pages/common/edit-person/edit-person";
+import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
+import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {ToastModule} from "primeng/toast";
 import {Subject} from "rxjs";
@@ -51,7 +51,7 @@ export class People {
     selectedPeople: PersonDto[] | null = null;
 
     onCreate() {
-        const personDialogRef: DynamicDialogRef = this.dialogService.open(EditPerson, {
+        const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
             data: {
                 object: signal<PersonDetailDto | undefined>(undefined),
                 schools: this.schools,
@@ -70,7 +70,7 @@ export class People {
             }
         });
 
-        personDialogRef.onClose.subscribe((updated: boolean) => {
+        personDialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
                 this.personControllerService.findPeopleByCriteria().subscribe(updated => {
@@ -86,7 +86,7 @@ export class People {
 
     editPerson(person: PersonDto) {
         this.personControllerService.findPersonById(person.id!).subscribe((result: PersonDetailDto) => {
-            const personDialogRef: DynamicDialogRef = this.dialogService.open(EditPerson, {
+            const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
                 data: {
                     object: signal<PersonDetailDto | undefined>(result),
                     schools: this.schools,
@@ -102,7 +102,7 @@ export class People {
                 }
             });
 
-            personDialogRef.onClose.subscribe((updated: boolean) => {
+            personDialogRef?.onClose.subscribe((updated: boolean) => {
                 if (updated) {
                     this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
                     this.personControllerService.findPeopleByCriteria().subscribe(updated => {

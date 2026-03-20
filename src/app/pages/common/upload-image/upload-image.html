@@ -22,7 +22,7 @@
                                 [resizeToHeight]="300"
                                 [imageFile]="files[0]"
                                 [maintainAspectRatio]="true"
-                                [aspectRatio]="1"
+                                [aspectRatio]="ratio()"
                                 format="jpeg"
                                 output="base64"
                                 (imageCropped)="imageCropped($event)"

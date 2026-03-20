@@ -1,9 +1,10 @@
 import {Component, inject} from '@angular/core';
-import {EventWithTeachersDto} from "sm-swagger-client";
+import {DanceClassWithTeachersDto, EventWithTeachersDto} from "sm-swagger-client";
 import {ActivatedRoute} from "@angular/router";
-import {EventPlanning} from "@/pages/common/event-planning/event-planning";
+import {EventPlanning} from "@/pages/common/event/event-planning/event-planning";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
 import {CardModule} from "primeng/card";
+import {DanceClassPlanning} from "@/pages/common/dance-class/dance-class-planning/dance-class-planning";
 
 @Component({
     selector: 'app-planning',
@@ -14,7 +15,8 @@ import {CardModule} from "primeng/card";
         TabPanel,
         TabPanels,
         Tabs,
-        CardModule
+        CardModule,
+        DanceClassPlanning
     ],
     templateUrl: './planning.html',
     standalone: true,
@@ -23,5 +25,5 @@ import {CardModule} from "primeng/card";
 export class Planning {
     route = inject(ActivatedRoute);
     events: Array<EventWithTeachersDto> = this.route.snapshot.data['events'];
-
+    danceClasses: Array<DanceClassWithTeachersDto> = this.route.snapshot.data['danceClasses'];
 }

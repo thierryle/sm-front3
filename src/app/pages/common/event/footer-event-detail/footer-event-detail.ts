@@ -4,7 +4,6 @@ import {ActionEnum, EditTab} from "@/services/referentiel-service";
 import {Subject} from "rxjs";
 import {Button} from "primeng/button";
 import {EventControllerService, EventOptionDto, EventWithTeachersDto} from "sm-swagger-client";
-import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {Select} from "primeng/select";
 import {EventAction} from "@/pages/common/event-action";
@@ -13,7 +12,6 @@ import {EventAction} from "@/pages/common/event-action";
     selector: 'app-footer-event-detail',
     imports: [
         Button,
-        InputFrame,
         ReactiveFormsModule,
         Select,
         FormsModule
@@ -28,6 +26,7 @@ export class FooterEventDetail {
 
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.event;
     valid: WritableSignal<EditTab> = this.dialogConfig.data.valid;
+    hasServices: WritableSignal<boolean> = this.dialogConfig.data.hasServices;
     submit: Subject<EventAction | null> = this.dialogConfig.data.submit;
     selectedNbStudents: number = 1;
     selectedOption: number | undefined;
@@ -55,10 +54,11 @@ export class FooterEventDetail {
 
     constructor() {
         this.eventControllerService.findOptionsByEventId(this.event().id!).subscribe((options: Array<EventOptionDto>) => {
-            this.options = [
-                {label: 'sans option'},
-                ...options.map(option => ({label: `${option.description}  - ${option.price} €`, value: option.id!}))
-            ];
+            this.options = options.map(option => ({label: `${option.description}  - ${option.price} €`, value: option.id!}));
+            // this.options = [
+            //     {label: 'sans option'},
+            //     ...options.map(option => ({label: `${option.description}  - ${option.price} €`, value: option.id!}))
+            // ];
         });
     }
 
@@ -67,14 +67,14 @@ export class FooterEventDetail {
     }
 
     book() {
-        this.submit.next(new EventAction(ActionEnum.BOOK, this.selectedNbStudents, this.selectedOption));
+        this.submit.next(new EventAction(ActionEnum.Book, this.selectedNbStudents, this.selectedOption));
     }
 
     waitingList() {
-        this.submit.next(new EventAction(ActionEnum.WAITING_LIST));
+        this.submit.next(new EventAction(ActionEnum.WaitingList));
     }
 
     unsubscribe() {
-        this.submit.next(new EventAction(ActionEnum.UNSUBSCRIBE));
+        this.submit.next(new EventAction(ActionEnum.Unsubscribe));
     }
 }

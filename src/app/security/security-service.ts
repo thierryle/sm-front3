@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {AuthControllerService, LoginDto, TokenDto} from 'sm-swagger-client';
 import {UserPrincipal} from "@/security/user-principal";
-import {BehaviorSubject, catchError, Observable, of} from "rxjs";
+import {catchError, Observable, of} from "rxjs";
 import {HttpErrorResponse, HttpResponse} from "@angular/common/http";
 import {map} from "rxjs/operators";
 import {AuthResult} from "@/security/auth-result";

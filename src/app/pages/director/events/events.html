@@ -34,9 +34,9 @@
                 Ecole
                 <p-sortIcon field="school" />
             </th>
-            <th pSortableColumn="description" style="min-width: 16rem">
-                Description
-                <p-sortIcon field="description" />
+            <th pSortableColumn="name" style="min-width: 16rem">
+                Nom
+                <p-sortIcon field="name" />
             </th>
             <th pSortableColumn="date" style="min-width: 10rem">
                 Date
@@ -49,7 +49,7 @@
         <tr>
             <td>{{event.id}}</td>
             <td>{{event.school.name}}</td>
-            <td>{{event.description}}</td>
+            <td>{{event.name}}</td>
             <td>{{event.startDate | date:'dd/MM/yyyy'}}</td>
             <td>
                 <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editEvent(event)" />

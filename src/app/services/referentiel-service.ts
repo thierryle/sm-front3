@@ -12,9 +12,15 @@ export enum EditTab {
 }
 
 export enum ActionEnum {
-    BOOK,
-    WAITING_LIST,
-    UNSUBSCRIBE
+    Book,
+    WaitingList,
+    Unsubscribe
+}
+
+export enum ConnexionEnum {
+    Login,
+    Register,
+    Password
 }
 
 export const SIZE_MD = '720px';
@@ -76,6 +82,15 @@ export const registrationOnlySubscriptionTypes: CodeLabel[] = [
 export const restrictions: CodeLabel[] = [
     {code: 'PUBLIC', label: 'Public'},
     {code: 'SCHOOL', label: 'Réservé à l\'école'}
+];
+
+export const daysOfWeek: CodeLabel[] = [
+    {code: 'MONDAY', label: 'Lundi'},
+    {code: 'TUESDAY', label: 'Mardi'},
+    {code: 'WEDNESDAY', label: 'Mercredi'},
+    {code: 'THURSDAY', label: 'Jeudi'},
+    {code: 'FRIDAY', label: 'Vendredi'},
+    {code: 'SATURDAY', label: 'Samedi'},
 ];
 
 @Injectable({

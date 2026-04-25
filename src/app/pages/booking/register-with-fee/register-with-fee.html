@@ -1,0 +1,83 @@
+<app-gradient-card title="Inscription chez {{school.name}}">
+    @if (renewForm) {
+        <form [formGroup]="renewForm" (ngSubmit)="renew()" style="min-width: 420px">
+            @if (!person!.address) {
+                <p>Veuillez saisir votre adresse.</p>
+                <app-input-frame for="address" label="Adresse" [invalid]="isInvalid(renewForm, 'address')" class="mt-8">
+                    <input type="text" pInputText id="renew-address" formControlName="address" [invalid]="isInvalid(renewForm, 'address')" class="w-full md:w-120" />
+                </app-input-frame>
+            }
+
+            <!-- Tarifs -->
+            <h6 class="mb-0!">Tarif</h6>
+            <div class="flex flex-col gap-4 mt-4">
+                @for (price of prices; track price.id) {
+                    <div class="field-checkbox">
+                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice"></p-radiobutton>
+                        <label for="price-{{price.id}}" class="ml-2">{{price.name}} : {{price.value}} &euro;</label>
+                    </div>
+                }
+            </div>
+
+            <p-button type="submit" label="Valider" styleClass="w-full mt-8" [disabled]="!this.renewForm!.valid || submitted"></p-button>
+        </form>
+    } @else if (registerForm) {
+        <form [formGroup]="registerForm" (ngSubmit)="register()">
+            <app-input-frame for="lastName" label="Nom" [invalid]="isInvalid(registerForm, 'lastName')" [errors]="getError(registerForm, 'lastName')">
+                <input type="text" pInputText id="lastName" formControlName="lastName" [invalid]="isInvalid(registerForm, 'lastName')" class="w-full md:w-120" />
+            </app-input-frame>
+            <app-input-frame for="firstName" label="Prénom" [invalid]="isInvalid(registerForm, 'firstName')" [errors]="getError(registerForm, 'firstName')" class="mt-8">
+                <input type="text" pInputText id="firstName" formControlName="firstName" [invalid]="isInvalid(registerForm, 'firstName')" class="w-full md:w-120" />
+            </app-input-frame>
+            <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(registerForm, 'email')" [errors]="getError(registerForm, 'email')" class="mt-8">
+                <input type="text" pInputText id="register-email" formControlName="email" [invalid]="isInvalid(registerForm, 'email')" class="w-full md:w-120" />
+            </app-input-frame>
+            <app-input-frame for="password" label="Mot de passe" [invalid]="isInvalid(registerForm, 'password')" class="mt-8">
+                <p-password formControlName="password" [invalid]="isInvalid(registerForm, 'password')" inputId="password" [toggleMask]="true" [fluid]="true" [feedback]="false"></p-password>
+            </app-input-frame>
+            <app-input-frame for="confirmPassword" label="Confirmation du mot de passe" [invalid]="isInvalid(registerForm, 'confirmPassword')" class="mt-8">
+                <p-password formControlName="confirmPassword" [invalid]="isInvalid(registerForm, 'confirmPassword')" inputId="confirmPassword" [toggleMask]="true" [fluid]="true" [feedback]="false"></p-password>
+            </app-input-frame>
+            @if (registerForm.hasError('passwordMismatch')) {
+                <p-message severity="error" size="small" variant="simple" styleClass="mt-4">Les mots de passe ne correspondent pas.</p-message>
+            }
+
+            <div class="grid grid-cols-12 gap-4 mt-8">
+                <div class="col-span-6">
+                    <app-input-frame for="gender" label="Genre" [invalid]="isInvalid(registerForm, 'gender')">
+                        <p-select formControlName="gender" inputId="gender" [options]="genders" [invalid]="isInvalid(registerForm, 'gender')" optionLabel="label" optionValue="code" fluid />
+                    </app-input-frame>
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="birthdate" label="Date de naissance" [invalid]="isInvalid(registerForm, 'birthdate')">
+                        <p-datepicker formControlName="birthdate" inputId="birthdate" [invalid]="isInvalid(registerForm, 'birthdate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
+                    </app-input-frame>
+                </div>
+            </div>
+
+            <app-input-frame for="phoneNumber" label="Téléphone" [invalid]="isInvalid(registerForm, 'phoneNumber')" class="mt-8">
+                <input type="text" pInputText id="phoneNumber" formControlName="phoneNumber" [invalid]="isInvalid(registerForm, 'phoneNumber')" class="w-full md:w-120" />
+            </app-input-frame>
+            <app-input-frame for="address" label="Adresse" [invalid]="isInvalid(registerForm, 'address')" class="mt-8">
+                <input type="text" pInputText id="address" formControlName="address" [invalid]="isInvalid(registerForm, 'address')" class="w-full md:w-120" />
+            </app-input-frame>
+
+            <!-- Tarifs -->
+            <h6 class="mb-0!">Tarif</h6>
+            <div class="flex flex-col gap-4 mt-4">
+                @for (price of prices; track price.id) {
+                    <div class="field-checkbox">
+                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice"></p-radiobutton>
+                        <label for="price-{{price.id}}" class="ml-2">{{price.name}} : {{price.value}} &euro;</label>
+                    </div>
+                }
+            </div>
+
+            @if (authError) {
+                <p-message severity="error" styleClass="mt-4">Une erreur s'est produite pendant l'inscription. Veuillez réessayer ultérieurement.</p-message>
+            }
+
+            <p-button type="submit" label="Valider" styleClass="w-full mt-8" [disabled]="!this.registerForm!.valid || submitted"></p-button>
+        </form>
+    }
+</app-gradient-card>

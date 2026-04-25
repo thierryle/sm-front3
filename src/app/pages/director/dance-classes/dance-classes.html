@@ -1,0 +1,41 @@
+<p-toolbar class="mb-6">
+    <ng-template #start>
+        <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
+    </ng-template>
+    <ng-template #end>
+        <p-select inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid />
+    </ng-template>
+</p-toolbar>
+
+<p-table #dt [value]="danceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Cours ({{danceClasses.length}})</h5>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th>ID</th>
+            <th pSortableColumn="name" style="min-width: 16rem">
+                Nom
+                <p-sortIcon field="name" />
+            </th>
+            <th pSortableColumn="level" style="min-width: 16rem">
+                Niveau
+                <p-sortIcon field="level" />
+            </th>
+            <th style="min-width: 12rem"></th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-danceClass>
+        <tr>
+            <td>{{danceClass.id}}</td>
+            <td>{{danceClass.name}}</td>
+            <td>{{danceClass.level}}</td>
+            <td>
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editDanceClass(danceClass)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteDanceClass(danceClass)" />
+            </td>
+        </tr>
+    </ng-template>
+</p-table>

@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import {Component, inject} from '@angular/core';
 import { MenuItem } from 'primeng/api';
-import { RouterModule } from '@angular/router';
+import {Router, RouterModule} from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { StyleClassModule } from 'primeng/styleclass';
 import { AppConfigurator } from './app.configurator';
 import { LayoutService } from '../service/layout.service';
+import {Divider} from "primeng/divider";
+import {SecurityService} from "@/security/security-service";
 
 @Component({
     selector: 'app-topbar',
@@ -72,21 +74,46 @@ import { LayoutService } from '../service/layout.service';
                         <i class="pi pi-inbox"></i>
                         <span>Messages</span>
                     </button>
-                    <button type="button" class="layout-topbar-action">
-                        <i class="pi pi-user"></i>
-                        <span>Profile</span>
-                    </button>
+<!--                    <button type="button" class="layout-topbar-action">-->
+<!--                        <i class="pi pi-user"></i>-->
+<!--                        <span>Profile</span>-->
+<!--                    </button>-->
+                    <div class="relative">
+                        <button
+                            class="layout-topbar-action layout-topbar-action-highlight"
+                            pStyleClass="@next"
+                            enterFromClass="hidden"
+                            enterActiveClass="animate-scalein"
+                            leaveToClass="hidden"
+                            leaveActiveClass="animate-fadeout"
+                            [hideOnOutsideClick]="true"
+                        >
+                            <i class="pi pi-user"></i>
+                            <span>Profile</span>
+                        </button>
+                        <div class="hidden absolute top-13 right-0 w-72 p-2 bg-surface-0 dark:bg-surface-900 border border-surface rounded-border origin-top shadow-[0px_3px_5px_rgba(0,0,0,0.02),0px_0px_2px_rgba(0,0,0,0.05),0px_1px_4px_rgba(0,0,0,0.08)]">
+                            <div><a class="link" [routerLink]="['/profile']" pStyleClass="@grandparent" toggleClass="hidden">Profil</a></div>
+                            <div><a class="link" (click)="logout()">Déconnexion</a></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>`
 })
 export class AppTopbar {
+    securityService = inject(SecurityService);
+    router = inject(Router);
     items!: MenuItem[];
 
     constructor(public layoutService: LayoutService) {}
 
     toggleDarkMode() {
         this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));
+    }
+
+    logout() {
+        this.securityService.logout();
+        this.router.navigate(['/auth/login']);
     }
 }

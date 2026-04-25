@@ -21,7 +21,7 @@ export abstract class BaseEdit<T> {
 
     // Onglet courant
     editTab: typeof EditTab = EditTab;
-    tab: WritableSignal<EditTab> = this.dialogConfig.data.tab;
+    tab: WritableSignal<EditTab | undefined> = this.dialogConfig.data.tab;
 
     submitted: boolean = false;
 
@@ -31,8 +31,8 @@ export abstract class BaseEdit<T> {
         submit.subscribe((save: boolean) => {
             if (save) {
                 this.submitted = true;
-                this.save().subscribe((result) => {
-                    if (result === false) {
+                this.save().subscribe((close) => {
+                    if (!close) {
                         this.submitted = false;
                     } else {
                         this.dialogRef.close(true);
@@ -52,7 +52,10 @@ export abstract class BaseEdit<T> {
 
     // abstract initForm(): FormGroup;
 
-    abstract save(): Observable<any>;
+    /**
+     * Le retour indique s'il faut fermer la modal.
+     */
+    abstract save(): Observable<boolean>;
 
     isInvalid(form: FormGroup, controlName: string): boolean {
         const control = form.get(controlName);

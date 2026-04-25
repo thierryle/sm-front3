@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, Validators} from "@angular/forms";
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {passwordMatchValidator} from "@/validators/password-match.validator";
 import {
     ImageDetailDto,
@@ -8,8 +8,7 @@ import {
     ResetPasswordDto,
     SchoolRelationDto
 } from "sm-swagger-client";
-import {map} from "rxjs/operators";
-import {of} from "rxjs";
+import {existingEmailValidator} from "@/validators/existing-email.validator";
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +26,8 @@ export class PersonFormService {
             lastName: [person?.lastName, Validators.required],
             gender: [person?.gender, Validators.required],
             // email: [person?.email, Validators.email, existingEmailValidator(person?.id)],
-            email: [person?.email, {validators: Validators.email, asyncValidators: this.emailValidator(person?.id), updateOn: 'blur'}],
+            // email: [person?.email, {validators: Validators.email, asyncValidators: this.emailValidator(person?.id), updateOn: 'blur'}],
+            email: [person?.email, {validators: Validators.email, asyncValidators: existingEmailValidator(this.personControllerService, person?.id), updateOn: 'blur'}],
             phoneNumber: [person?.phoneNumber],
             address: [person?.address],
             birthdate: [person?.birthdate ? new Date(person.birthdate) : null, Validators.required],
@@ -43,28 +43,28 @@ export class PersonFormService {
 
     updatePersonId(form: FormGroup, personId: number | undefined) {
         form.get('id')?.patchValue(personId, {onlySelf:true, emitEvent:false});
-        form.get('email')?.setAsyncValidators(this.emailValidator(personId));
+        form.get('email')?.setAsyncValidators(existingEmailValidator(this.personControllerService, personId));
     }
 
-    emailValidator(personId: number | undefined): AsyncValidatorFn {
-        return (control: AbstractControl) => {
-            if (!control.value || !(control.value as string).includes('@') || control.pristine) {
-                return of(null);
-            }
-            return this.personControllerService.findPersonIdByEmail(control.value).pipe(
-                map((foundPersonId: number) => {
-                    if (foundPersonId) {
-                        // Adresse e-mail trouvée : appartient-elle à la personne en cours de modification ?
-                        if (personId && foundPersonId === personId) {
-                            return null;
-                        }
-                        return {"emailExists": true};
-                    }
-                    return null;
-                })
-            );
-        }
-    }
+    // emailValidator(personId: number | undefined): AsyncValidatorFn {
+    //     return (control: AbstractControl) => {
+    //         if (!control.value || !(control.value as string).includes('@') || control.pristine) {
+    //             return of(null);
+    //         }
+    //         return this.personControllerService.findPersonIdByEmail(control.value).pipe(
+    //             map((foundPersonId: number) => {
+    //                 if (foundPersonId) {
+    //                     // Adresse e-mail trouvée : appartient-elle à la personne en cours de modification ?
+    //                     if (personId && foundPersonId === personId) {
+    //                         return null;
+    //                     }
+    //                     return {"emailExists": true};
+    //                 }
+    //                 return null;
+    //             })
+    //         );
+    //     }
+    // }
 
     newSchoolRelationForm(schoolRelation?: SchoolRelationDto): FormGroup {
         return this.formBuilder.group({

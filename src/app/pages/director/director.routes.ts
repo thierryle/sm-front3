@@ -2,6 +2,8 @@ import {Routes} from '@angular/router';
 import {Events} from "@/pages/director/events/events";
 import {eventsAsRoleResolver} from "@/pages/resolvers/events-as-role-resolver";
 import {schoolsAsRoleResolver} from "@/pages/resolvers/schools-as-role-resolver";
+import {DanceClasses} from "@/pages/director/dance-classes/dance-classes";
+import {danceClassesAsRoleResolver} from "@/pages/resolvers/dance-classes-as-role-resolver";
 
 export default [
     {
@@ -9,6 +11,16 @@ export default [
         component: Events,
         resolve: {
             events: eventsAsRoleResolver,
+            schools: schoolsAsRoleResolver
+        },
+        data: {role: 'DIRECTOR'}
+    },
+    {
+
+        path: 'dance-classes',
+        component: DanceClasses,
+        resolve: {
+            danceClasses: danceClassesAsRoleResolver,
             schools: schoolsAsRoleResolver
         },
         data: {role: 'DIRECTOR'}

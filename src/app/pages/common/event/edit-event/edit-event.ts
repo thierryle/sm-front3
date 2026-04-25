@@ -12,7 +12,7 @@ import {
     RoomDto,
     SchoolDetailDto
 } from "sm-swagger-client";
-import {EMPTY, Observable, tap} from "rxjs";
+import {EMPTY, Observable, of, tap} from "rxjs";
 import {CodeLabel, EditTab, restrictions} from "@/services/referentiel-service";
 import {EventFormService} from "@/pages/service/event-form-service";
 import {FormArray, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
@@ -113,13 +113,15 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
                         map(() => false)
                     );
                 }
-                return this.eventControllerService.updateEvent(eventDto);
-                // return EMPTY;
+                return this.eventControllerService.updateEvent(eventDto).pipe(
+                    map(() => false)
+                );
             case EditTab.Image:
                 const image: ImageDetailDto = this.eventFormService.toImageBean(this.imageForm);
-                return this.imageControllerService.setEventImage(this.object()!.id!, image);
+                return this.imageControllerService.setEventImage(this.object()!.id!, image).pipe(
+                );
             default:
-                return EMPTY;
+                return of(false);
         }
     }
 

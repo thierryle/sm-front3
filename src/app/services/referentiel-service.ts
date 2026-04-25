@@ -20,6 +20,7 @@ export enum ActionEnum {
 export enum ConnexionEnum {
     Login,
     Register,
+    Otp,
     Password
 }
 
@@ -91,6 +92,7 @@ export const daysOfWeek: CodeLabel[] = [
     {code: 'THURSDAY', label: 'Jeudi'},
     {code: 'FRIDAY', label: 'Vendredi'},
     {code: 'SATURDAY', label: 'Samedi'},
+    {code: 'SUNDAY', label: 'Dimanche'}
 ];
 
 @Injectable({

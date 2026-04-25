@@ -9,12 +9,21 @@
                 <p-tabpanels>
                     <p-tabpanel value="0">
                         <p class="m-0 px-16">
-                            <app-dance-class-planning [danceClasses]="danceClasses"></app-dance-class-planning>
+                            <app-dance-class-planning [user]="user" [school]="school" [danceClasses]="danceClasses"></app-dance-class-planning>
                         </p>
                     </p-tabpanel>
                     <p-tabpanel value="1">
                         <p class="m-0 px-16">
-                            <app-event-planning [events]="events"></app-event-planning>
+                            @if (hasRegistrationOnlyPrices) {
+                                <div class="text-right mb-2">
+                                    @if (nbDaysLeft && nbDaysLeft <= 30 && nbDaysLeft > 0) {
+                                        Votre adhésion expire bientôt. Vous pouvez renouveler votre adhésion <a class="text-primary" [routerLink]="['../register-with-fee']">en cliquant ici</a>
+                                    } @else if (!nbDaysLeft || nbDaysLeft <= 0) {
+                                        Pour adhérer à l'association et bénéficier du tarif adhérent, <a class="text-primary" [routerLink]="['../register-with-fee']">cliquez ici</a>
+                                    }
+                                </div>
+                            }
+                            <app-event-planning [user]="user" [events]="events"></app-event-planning>
                         </p>
                     </p-tabpanel>
                 </p-tabpanels>

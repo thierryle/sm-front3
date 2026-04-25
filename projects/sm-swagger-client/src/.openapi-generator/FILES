@@ -79,6 +79,7 @@ model/commentWithNominationDto.ts
 model/contactDto.ts
 model/danceClassAndPriceDto.ts
 model/danceClassDto.ts
+model/danceClassPricesDto.ts
 model/danceClassStatsDto.ts
 model/danceClassWithStudentsDto.ts
 model/danceClassWithTeachersDto.ts

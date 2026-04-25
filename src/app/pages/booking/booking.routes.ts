@@ -7,13 +7,18 @@ import {Result} from "@/pages/booking/result/result";
 import {cartResolver} from "@/pages/resolvers/cart-resolver";
 import {danceClassesOfSchoolResolver} from "@/pages/resolvers/dance-classes-of-school-resolver";
 import {Connexion} from "@/pages/booking/connexion/connexion";
+import {RegisterWithFee} from "@/pages/booking/register-with-fee/register-with-fee";
+import {userResolver} from "@/pages/resolvers/user-resolver";
+import {nbDaysLeftResolver} from "@/pages/resolvers/nb-days-left-resolver";
+import {Subscription} from "@/pages/booking/subscription/subscription";
 
 export default [
     {
         path: ':schoolId',
         component: Booking,
         resolve: {
-            school: schoolResolver
+            school: schoolResolver,
+            user: userResolver
         },
         children: [
             {
@@ -22,19 +27,30 @@ export default [
                 resolve: {
                     danceClasses: danceClassesOfSchoolResolver,
                     events: futureEventOfSchoolsResolver,
-                    // nbDaysLeft: NbDaysLeftResolver,
+                    nbDaysLeft: nbDaysLeftResolver,
                     // privateSessions: PrivateSessionsOfSchoolResolver
                 }
-            }, {
+            },
+            {
                 path: 'connexion',
                 component: Connexion
-            }, {
+            },
+            {
+                path: 'subscription',
+                component: Subscription
+            },
+            {
+                path: 'register-with-fee',
+                component: RegisterWithFee
+            },
+            {
                 path: 'result/:cartId/:sessionId',
                 component: Result,
                 resolve: {
                     cart: cartResolver
                 }
-            }, {
+            },
+            {
                 path: 'result',
                 component: Result
             }

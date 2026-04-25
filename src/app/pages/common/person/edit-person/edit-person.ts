@@ -13,7 +13,7 @@ import {
 } from "sm-swagger-client";
 import {DatePickerModule} from 'primeng/datepicker';
 import {Button} from "primeng/button";
-import {EMPTY, Observable, tap} from "rxjs";
+import {EMPTY, Observable, of, tap} from "rxjs";
 import {UploadImage} from "@/pages/common/upload-image/upload-image";
 import {Password} from "primeng/password";
 import {CodeLabel, EditTab, genders, personStatuses, roles, schoolRoles} from "@/services/referentiel-service";
@@ -86,7 +86,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
         this.imageForm.statusChanges.subscribe(status => this.checkStatus(EditTab.Image, status));
     }
 
-    save(): Observable<any> {
+    save(): Observable<boolean> {
         switch (this.tab()) {
             case EditTab.Infos:
                 const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
@@ -100,7 +100,9 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                         map(() => false)
                     );
                 }
-                return this.personControllerService.updatePerson(personDetailDto);
+                return this.personControllerService.updatePerson(personDetailDto).pipe(
+                    map(() => false)
+                );
             case EditTab.Image:
                 const image: ImageDetailDto = this.personFormService.toImageBean(this.imageForm);
                 if (this.creating) {
@@ -113,12 +115,16 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                         map(() => false)
                     );
                 }
-                return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image);
+                return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image).pipe(
+                    map(() => false)
+                );
             case EditTab.Password:
                 const password: ResetPasswordDto = this.personFormService.toPasswordBean(this.passwordForm);
-                return this.personControllerService.resetPassword(this.object()!.id!, password);
+                return this.personControllerService.resetPassword(this.object()!.id!, password).pipe(
+                    map(() => false)
+                );
             default:
-                return EMPTY;
+                return of(false);
         }
     }
 

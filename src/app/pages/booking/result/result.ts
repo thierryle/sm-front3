@@ -1,6 +1,6 @@
 import {Component, inject} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {CartDto, EventWithTeachersDto, SessionIdDto, StripeControllerService} from "sm-swagger-client";
+import {BookResultDto, CartDto, EventWithTeachersDto, SessionIdDto, StripeControllerService} from "sm-swagger-client";
 import {Card} from "primeng/card";
 import {Message} from "primeng/message";
 import {ButtonLabel, ButtonModule} from "primeng/button";
@@ -31,6 +31,7 @@ export class Result {
     schoolId: number | undefined;
     validationSuccess: boolean = false;
     userState: UserStateEnum | undefined;
+    bookResult: BookResultDto | undefined;
 
     constructor() {
         this.route.parent!.params.subscribe(params => {
@@ -38,6 +39,7 @@ export class Result {
         });
 
         if (this.sessionId) {
+            // On vient du paiement Stripe
             const sessionIdDto: SessionIdDto = {
                 id: this.sessionId!,
                 cartId: this.cart!.id
@@ -47,7 +49,9 @@ export class Result {
                 this.validationSuccess = true;
             });
         } else {
-            this.userState = this.router.getCurrentNavigation()?.extras?.state?.['userState'];
+            // On vient de la réservation d'événement ou d'un cours
+            this.userState = this.router.currentNavigation()?.extras?.state?.['userState'];
+            this.bookResult = this.router.currentNavigation()?.extras?.state?.['bookResult'];
         }
     }
 }

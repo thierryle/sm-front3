@@ -37,7 +37,7 @@
                         <td>
                             @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(room.name!); track danceClass.id) {
                                 <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
-<!--                                {{display(danceClass)}}-->
+                                <p-button label="Réserver" [text]="true" [rounded]="true" styleClass="ml-2" (click)="book(danceClass)" />
                                 <!-- <button *ngIf="danceClass.bookable" nbButton type="button" appearance="ghost" [status]="cardAccent" size="tiny" (click)="book(danceClass)" [shape]="shape">R&eacute;server</button>-->
                                 <br />
                             }

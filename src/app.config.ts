@@ -14,6 +14,10 @@ import {ApiModule, Configuration, ConfigurationParameters} from 'sm-swagger-clie
 import {backendInterceptor} from "@/services/backend-interceptor";
 import {authInterceptor} from "@/services/auth-interceptor";
 import {fr} from "primelocale/fr.json"
+import {registerLocaleData} from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+
+registerLocaleData(localeFr, 'fr-FR');
 
 const apiConfigFactory: () => Configuration = () => {
     const params: ConfigurationParameters = {

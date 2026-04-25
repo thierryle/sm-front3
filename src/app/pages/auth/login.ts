@@ -9,6 +9,7 @@ import {RippleModule} from 'primeng/ripple';
 import {AppFloatingConfigurator} from '@/layout/component/app.floatingconfigurator';
 import {Message} from "primeng/message";
 import {SecurityService} from "@/security/security-service";
+import {LoginDto} from "sm-swagger-client";
 
 @Component({
     selector: 'app-login',
@@ -32,7 +33,7 @@ export class Login {
         this.formSubmitted = true;
         this.authError = false;
         if (this.loginForm.valid) {
-            this.securityService.authenticate(this.loginForm.get('email')?.value, this.loginForm.get('password')?.value).subscribe(result => {
+            this.securityService.authenticate(this.toLoginBean()).subscribe(result => {
                 this.formSubmitted = false;
                 if (result.success) {
                     this.router.navigate(['']);
@@ -42,6 +43,13 @@ export class Login {
                 // this.loginForm.reset();
             });
         }
+    }
+
+    private toLoginBean(): LoginDto {
+        return {
+            email: this.loginForm.get('email')!.value,
+            password: this.loginForm.get('password')!.value
+        };
     }
 
     isInvalid(controlName: string) {

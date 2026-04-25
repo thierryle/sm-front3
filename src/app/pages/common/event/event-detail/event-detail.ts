@@ -21,6 +21,7 @@ import {ActionEnum} from "@/services/referentiel-service";
 import {Checkbox, CheckboxChangeEvent} from "primeng/checkbox";
 import {Router} from "@angular/router";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
+import {UserPrincipal} from "@/security/user-principal";
 
 @Component({
     selector: 'app-event-detail',
@@ -50,6 +51,7 @@ export class EventDetail {
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.event;
     valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
     hasServices: WritableSignal<boolean> = this.dialogConfig.data.hasServices;
+    user: WritableSignal<UserPrincipal | null> = this.dialogConfig.data.user;
 
     imageData: string | undefined;
     serviceForm: FormGroup | undefined;
@@ -73,17 +75,29 @@ export class EventDetail {
                         });
                         break;
                     case ActionEnum.WaitingList:
-                        this.eventControllerService.bookEvent(param).subscribe((userState: string) => {
-                            eventAction.userState = userState as UserStateEnum;
-                            this.dialogRef.close(eventAction);
-                        });
-                        break;
-                    case ActionEnum.Book:
-                        if (!this.event().price || this.event().price === 0) {
+                        if (this.user()) {
                             this.eventControllerService.bookEvent(param).subscribe((userState: string) => {
                                 eventAction.userState = userState as UserStateEnum;
                                 this.dialogRef.close(eventAction);
                             });
+                        } else {
+                            eventAction.event = param;
+                            this.dialogRef.close(eventAction);
+                        }
+                        break;
+                    case ActionEnum.Book:
+                        if (!this.event().price || this.event().price === 0) {
+                            // Evénement gratuit
+                            if (this.user()) {
+                                this.eventControllerService.bookEvent(param).subscribe((userState: string) => {
+                                    eventAction.userState = userState as UserStateEnum;
+                                    this.dialogRef.close(eventAction);
+                                });
+                            } else {
+                                // Utilisateur pas connecté : on va sur l'écran de connexion en transmettant l'événement sélectionné
+                                eventAction.event = param;
+                                this.dialogRef.close(eventAction);
+                            }
                         } else {
                             // Evénement payant
                             if (!this.event().school || !this.event().school!.stripePublicKey) {

@@ -1,16 +1,13 @@
 import {inject, Injectable} from '@angular/core';
-import {AbstractControl, AsyncValidatorFn, FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {passwordMatchValidator} from "@/validators/password-match.validator";
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {
-    EventControllerService, EventOptionDto, EventServDto, EventServTimeDto, EventWithTeachersDto,
+    EventOptionDto,
+    EventServDto,
+    EventServTimeDto,
+    EventWithTeachersDto,
     ImageDetailDto,
-    PersonControllerService,
-    PersonDetailDto, PersonDto,
-    ResetPasswordDto,
-    SchoolRelationDto
+    PersonDto
 } from "sm-swagger-client";
-import {map} from "rxjs/operators";
-import {of} from "rxjs";
 
 @Injectable({
   providedIn: 'root'

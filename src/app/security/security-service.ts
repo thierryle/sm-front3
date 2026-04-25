@@ -1,5 +1,5 @@
 import {inject, Injectable} from '@angular/core';
-import {AuthControllerService, LoginDto, TokenDto} from 'sm-swagger-client';
+import {AuthControllerService, LoginDto, PersonDto, RegisterDto, TokenDto} from 'sm-swagger-client';
 import {UserPrincipal} from "@/security/user-principal";
 import {catchError, Observable, of} from "rxjs";
 import {HttpErrorResponse, HttpResponse} from "@angular/common/http";
@@ -14,9 +14,20 @@ export class SecurityService {
     // user: BehaviorSubject<UserPrincipal | null> = new BehaviorSubject<UserPrincipal | null>(null);
     authControllerService: AuthControllerService = inject(AuthControllerService);
 
-    authenticate(email: string, password: string): Observable<AuthResult> {
-        const loginDto: LoginDto = {email: email, password: password};
+    authenticate(loginDto: LoginDto): Observable<AuthResult> {
         return this.authControllerService.login(loginDto, 'response').pipe(
+            map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
+            catchError(error => of(this.handleErrorResponse(error))));
+    }
+
+    register(registerDto: RegisterDto): Observable<AuthResult> {
+        return this.authControllerService.register(registerDto, 'response').pipe(
+            map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
+            catchError(error => of(this.handleErrorResponse(error))));
+    }
+
+    confirmOtp(tokenDto: TokenDto): Observable<AuthResult> {
+        return this.authControllerService.confirmSimpleRegistration(tokenDto, 'response').pipe(
             map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
             catchError(error => of(this.handleErrorResponse(error))));
     }
@@ -35,9 +46,11 @@ export class SecurityService {
         }
         // const decoded: string = jwtDecode(response.body.token);
         const userPrincipal: UserPrincipal = UserPrincipal.fromToken(response.body.token);
-        localStorage.setItem(this.key, JSON.stringify(userPrincipal));
-        // this.user.next(userPrincipal);
-        return new AuthResult(true, response.status);
+        if (userPrincipal.status === PersonDto.StatusEnum.Active) {
+            localStorage.setItem(this.key, JSON.stringify(userPrincipal));
+            return new AuthResult(true, response.status);
+        }
+        return new AuthResult(false, response.status, 'Personne non-active');
     }
 
     logout() {
@@ -72,4 +85,6 @@ export class SecurityService {
         }
         return null;
     }
+
+
 }

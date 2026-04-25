@@ -26,7 +26,6 @@
                     <app-input-frame for="roomId" label="Salle" [invalid]="isInvalid(form, 'roomId')" [errors]="getError(form, 'roomId')">
                         <p-select formControlName="roomId" inputId="roomId" [options]="rooms" [invalid]="isInvalid(form, 'roomId')" optionLabel="name" optionValue="id" [showClear]="true" fluid />
                     </app-input-frame>
-                    val : {{form.get('roomId')?.value}}
                 </div>
                 <div class="col-span-6">
                     <app-input-frame for="address" label="Adresse" [invalid]="isInvalid(form, 'address')">

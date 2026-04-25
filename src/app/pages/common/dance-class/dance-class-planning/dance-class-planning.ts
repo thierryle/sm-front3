@@ -1,9 +1,18 @@
-import {Component, effect, input} from '@angular/core';
-import {DanceClassWithTeachersDto, RoomDto} from "sm-swagger-client";
-import {CodeLabel, daysOfWeek} from "@/services/referentiel-service";
+import {Component, effect, inject, input, signal} from '@angular/core';
+import {DanceClassWithTeachersDto, RoomDto, SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
+import {CodeLabel, daysOfWeek, SIZE_MD} from "@/services/referentiel-service";
 import {LocalTime} from "@/pages/common/local-time";
 import {TableModule} from "primeng/table";
 import {DanceClassItem} from "@/pages/common/dance-class/dance-class-item/dance-class-item";
+import {Button, ButtonDirective, ButtonLabel} from "primeng/button";
+import {Ripple} from "primeng/ripple";
+import {Router, RouterLink} from "@angular/router";
+import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
+import {Subject} from "rxjs";
+import {Footer} from "@/pages/common/footer/footer";
+import {DatesSelect} from "@/pages/common/dates-select/dates-select";
+import {UserPrincipal} from "@/security/user-principal";
+import {BookAction} from "@/pages/common/book-action";
 
 interface DanceClassesOfADay {
     day: CodeLabel;
@@ -14,14 +23,20 @@ interface DanceClassesOfADay {
     selector: 'app-dance-class-planning',
     imports: [
         TableModule,
-        DanceClassItem
+        DanceClassItem,
+        Button
     ],
+    providers: [DialogService],
     templateUrl: './dance-class-planning.html',
     standalone: true,
     styleUrl: './dance-class-planning.scss'
 })
 export class DanceClassPlanning {
+    router = inject(Router);
+    dialogService = inject(DialogService);
+    user = input<UserPrincipal | null>(null);
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
+    school = input.required<SchoolWithPricesAndClosedDatesDto>();
 
     readonly refDaysOfWeek: CodeLabel[] = daysOfWeek;
 
@@ -105,14 +120,36 @@ export class DanceClassPlanning {
         });
     }
 
-    display(danceClass: DanceClassWithTeachersDto): string {
-        const localTime = new LocalTime(danceClass.startTime!);
-        const startTime: string = localTime.toString();
-        localTime.addMinutes(danceClass.duration!);
-        const endTime: string = localTime.toString();
-        // const teachers: string = danceClass.teachers?.map(person => (person.firstName + ' ' + person.lastName)).join(', ') || '';
-        const level: string = danceClass.level ? ' ' + danceClass.level : '';
-        return startTime + '-' + endTime + ' : ' + danceClass.name + level;
-        // return startTime + '-' + endTime + ' : ' + danceClass.name + level  + ' (' + teachers + ')';
+    book(danceClass: DanceClassWithTeachersDto) {
+        const datesDialogRef: DynamicDialogRef | null = this.dialogService.open(DatesSelect, {
+            data: {
+                danceClass: signal<DanceClassWithTeachersDto>(danceClass),
+                submit: new Subject<boolean>(),
+                valid: signal<boolean>(false),
+                user: signal<UserPrincipal | null>(this.user())
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            templates: {
+                footer: Footer
+            }
+        });
+
+        datesDialogRef?.onClose.subscribe((bookAction: BookAction) => {
+            if (bookAction) {
+                if (bookAction.bookResult) {
+                    // La réservation a été faite
+                    this.router.navigate(['booking', this.school().id, 'result'], {state: {bookResult: bookAction.bookResult}});
+                } else if (bookAction.bookList) {
+                    if (this.user()) {
+                        // L'utilisateur est connecté mais n'a pas assez de crédit
+                        this.router.navigate(['booking', this.school().id, 'subscription'], {state: {bookList: bookAction.bookList}});
+                    } else {
+                        // Utilisateur non-connecté
+                        this.router.navigate(['booking', this.school().id, 'connexion'], {state: {bookList: bookAction.bookList}});
+                    }
+                }
+            }
+        });
     }
 }

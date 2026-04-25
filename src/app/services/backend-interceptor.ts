@@ -26,7 +26,7 @@ export const backendInterceptor: HttpInterceptorFn = (req, next) => {
                     // Server-side error
                     errorMessage = `Error Code: ${error.status}\nMessage: ${error.message}`;
                 }
-                router.navigate(['common/error', {errorMessage: errorMessage}]);
+                router.navigate(['error'], {state: {errorMessage: errorMessage}});
             }
             return throwError(() => error);
         }),

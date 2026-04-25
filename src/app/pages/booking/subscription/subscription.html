@@ -1,0 +1,23 @@
+<div class="pt-8 px-64">
+    <p-card header="Abonnement">
+        <div class="px-64 py-4">
+            <form [formGroup]="form" (ngSubmit)="validate()">
+                @if (!bookList) {
+                    <app-input-frame for="danceClass" label="Cours" [invalid]="isInvalid(form, 'danceClass')" class="mb-4">
+                        <p-select formControlName="danceClass" inputId="danceClass" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClass')" optionLabel="name" optionValue="id" fluid (onChange)="onDanceClassChange($event.value)" )/>
+                    </app-input-frame>
+                }
+                @if (prices) {
+                    <app-input-frame for="price" label="Abonnement" [invalid]="isInvalid(form, 'price')">
+                        <p-select formControlName="price" inputId="price" [options]="prices" [invalid]="isInvalid(form, 'price')" optionLabel="name" optionValue="id" fluid />
+                    </app-input-frame>
+                }
+                @if (danceClassPrices && danceClassPrices!.administrationFee && danceClassPrices!.administrationFee! > 0) {
+                    <p>+ Frais d'adhésion : {{danceClassPrices!.administrationFee}} &euro;</p>
+                }
+
+                <p-button type="submit" label="Valider" styleClass="w-full mt-8"></p-button>
+            </form>
+        </div>
+    </p-card>
+</div>

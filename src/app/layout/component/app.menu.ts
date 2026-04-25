@@ -42,7 +42,15 @@ export class AppMenu implements OnInit {
             {
                 label: 'Espace directeur',
                 items: [
+                    {label: 'Cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/director/dance-classes']},
                     {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/director/events']}
+                ],
+                visible: user?.hasRole('DIRECTOR')
+            },
+            {
+                label: 'Espace élève',
+                items: [
+                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/student/bookings']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },

@@ -8,6 +8,8 @@ import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
 import {SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {Image} from "primeng/image";
+import {LayoutService} from "@/layout/service/layout.service";
+import {ProgressSpinner} from "primeng/progressspinner";
 
 @Component({
     selector: 'app-booking',
@@ -19,7 +21,8 @@ import {Image} from "primeng/image";
         StyleClass,
         AppFloatingConfigurator,
         ButtonLabel,
-        Image
+        Image,
+        ProgressSpinner
     ],
     templateUrl: './booking.html',
     standalone: true,
@@ -28,7 +31,8 @@ import {Image} from "primeng/image";
 export class Booking {
     securityService: SecurityService = inject(SecurityService);
     route: ActivatedRoute = inject(ActivatedRoute);
+    layoutService: LayoutService = inject(LayoutService);
 
-    user: UserPrincipal | null = this.securityService.getStoredUser();
+    user: UserPrincipal | null = this.route.snapshot.data['user'];
     school: SchoolWithPricesAndClosedDatesDto = this.route.snapshot.data['school'];
 }

@@ -36,6 +36,7 @@ export * from './commentWithNominationDto';
 export * from './contactDto';
 export * from './danceClassAndPriceDto';
 export * from './danceClassDto';
+export * from './danceClassPricesDto';
 export * from './danceClassStatsDto';
 export * from './danceClassWithStudentsDto';
 export * from './danceClassWithTeachersDto';

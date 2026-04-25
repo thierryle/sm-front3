@@ -6,6 +6,8 @@ import { Landing } from '@/pages/landing/landing';
 import { Notfound } from '@/pages/notfound/notfound';
 import {authGuard} from "@/security/auth-guard";
 import {roleGuard} from "@/security/role-guard";
+import {Error} from "@/pages/common/error/error";
+import {Profile} from "@/pages/profile/profile";
 
 export const appRoutes: Routes = [
     {
@@ -28,6 +30,16 @@ export const appRoutes: Routes = [
                 canActivate: [roleGuard],
                 data: {role: 'DIRECTOR'},
                 loadChildren: () => import('./app/pages/director/director.routes')
+            },
+            {
+                path: 'student',
+                canActivate: [roleGuard],
+                data: {role: 'STUDENT'},
+                loadChildren: () => import('./app/pages/student/student.routes')
+            },
+            {
+                path: 'profile',
+                component: Profile
             }
         ]
     },
@@ -38,5 +50,6 @@ export const appRoutes: Routes = [
         path: 'booking',
         loadChildren: () => import('./app/pages/booking/booking.routes')
     },
+    { path: 'error', component: Error },
     { path: '**', redirectTo: '/notfound' }
 ];

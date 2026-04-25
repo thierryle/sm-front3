@@ -13,6 +13,7 @@ import {EventAction} from "@/pages/common/event-action";
 import {Router} from "@angular/router";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
 import {SecurityService} from "@/security/security-service";
+import {UserPrincipal} from "@/security/user-principal";
 
 interface Teacher {
     id: number;
@@ -38,8 +39,9 @@ export class EventPlanning {
     dialogService = inject(DialogService);
     stripeControllerService = inject(StripeControllerService);
     securityService = inject(SecurityService);
-    user = this.securityService.getStoredUser();
+    // user: UserPrincipal | null = this.securityService.getStoredUser();
 
+    user = input<UserPrincipal | null>(null);
     events = input.required<Array<EventWithTeachersDto>>();
     filteredEvents = computed(() => this.selectedTeacher() === -1 ? this.events()
         : this.events().filter(event => event.teachers && event.teachers!.find(teacher => teacher.id === this.selectedTeacher())));
@@ -66,7 +68,8 @@ export class EventPlanning {
                 event: signal<EventWithTeachersDto>(event),
                 submit: new Subject<EventAction | null>(),
                 valid: signal<boolean>(true),
-                hasServices: signal<boolean>(false)
+                hasServices: signal<boolean>(false),
+                user: signal<UserPrincipal | null>(this.user())
             },
             focusOnShow: false,
             width: '820px',
@@ -81,12 +84,13 @@ export class EventPlanning {
         });
 
         eventDialogRef?.onClose.subscribe((eventAction: EventAction | undefined) => {
-            console.log('eventAction', eventAction);
             if (eventAction) {
                 if (eventAction.userState) {
+                    // La réservation a été faite
                     this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: eventAction.userState}});
                 } else if (eventAction.cart) {
-                    if (this.user) {
+                    // Le paiement a été préparée
+                    if (this.user()) {
                         this.stripeControllerService.createSession(eventAction.cart).subscribe((sessionIdDto: SessionIdDto) => {
                             console.log('URL Stripe : ' + sessionIdDto.url);
                             window.location.href = sessionIdDto.url!;
@@ -94,6 +98,9 @@ export class EventPlanning {
                     } else {
                         this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {cart: eventAction.cart}});
                     }
+                } else if (eventAction.event) {
+                    // Utilisateur pas connecté
+                    this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {event: eventAction.event}});
                 }
             }
         });

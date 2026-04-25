@@ -1,6 +1,6 @@
 <app-gradient-card title="Identification">
     @if (action === connexionEnum.Login) {
-        <form [formGroup]="loginForm" (ngSubmit)="login()">
+        <form [formGroup]="loginForm" (ngSubmit)="login()" animate.enter="enter-animation">
             <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(loginForm, 'email')" [errors]="getError(loginForm, 'email')">
                 <input type="text" pInputText id="email" formControlName="email" [invalid]="isInvalid(loginForm, 'email')" class="w-full md:w-120" />
             </app-input-frame>
@@ -13,15 +13,17 @@
 
             <div class="flex items-center justify-between mt-6 mb-8 gap-8">
                 <p-button type="button" label="Créer un compte" link (onClick)="action = connexionEnum.Register" />
-<!--                <a routerLink="/" class="text-primary">Créer un compte</a>-->
                 <a routerLink="/" class="text-primary">Mot de passe oublié ?</a>
                 <!--            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Mot de passe oublié ?</span>-->
             </div>
             <p-button type="submit" label="Connexion" styleClass="w-full"></p-button>
         </form>
     } @else if (action === connexionEnum.Register) {
-        <form [formGroup]="registerForm" (ngSubmit)="register()">
-            <app-input-frame for="firstName" label="Prénom" [invalid]="isInvalid(registerForm, 'firstName')" [errors]="getError(registerForm, 'firstName')">
+        <form [formGroup]="registerForm" (ngSubmit)="register()" animate.enter="enter-animation">
+            <app-input-frame for="lastName" label="Nom" [invalid]="isInvalid(registerForm, 'lastName')" [errors]="getError(registerForm, 'lastName')">
+                <input type="text" pInputText id="lastName" formControlName="lastName" [invalid]="isInvalid(registerForm, 'lastName')" class="w-full md:w-120" />
+            </app-input-frame>
+            <app-input-frame for="firstName" label="Prénom" [invalid]="isInvalid(registerForm, 'firstName')" [errors]="getError(registerForm, 'firstName')" class="mt-8">
                 <input type="text" pInputText id="firstName" formControlName="firstName" [invalid]="isInvalid(registerForm, 'firstName')" class="w-full md:w-120" />
             </app-input-frame>
             <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(registerForm, 'email')" [errors]="getError(registerForm, 'email')" class="mt-8">
@@ -30,43 +32,50 @@
             <app-input-frame for="password" label="Mot de passe" [invalid]="isInvalid(registerForm, 'password')" class="mt-8">
                 <p-password formControlName="password" [invalid]="isInvalid(registerForm, 'password')" inputId="password" [toggleMask]="true" [fluid]="true" [feedback]="false"></p-password>
             </app-input-frame>
-            @if (authError) {
-                <p-message severity="error" styleClass="mt-4">E-mail ou mot de passe incorrect</p-message>
+            <app-input-frame for="confirmPassword" label="Confirmation du mot de passe" [invalid]="isInvalid(registerForm, 'confirmPassword')" class="mt-8">
+                <p-password formControlName="confirmPassword" [invalid]="isInvalid(registerForm, 'confirmPassword')" inputId="confirmPassword" [toggleMask]="true" [fluid]="true" [feedback]="false"></p-password>
+            </app-input-frame>
+            @if (registerForm.hasError('passwordMismatch')) {
+                <p-message severity="error" size="small" variant="simple" styleClass="mt-4">Les mots de passe ne correspondent pas.</p-message>
             }
-            <p-button type="submit" label="Inscription" styleClass="w-full mt-8"></p-button>
+
+            <div class="grid grid-cols-12 gap-4 mt-8">
+                <div class="col-span-6">
+                    <app-input-frame for="gender" label="Genre" [invalid]="isInvalid(registerForm, 'gender')">
+                        <p-select formControlName="gender" inputId="gender" [options]="genders" [invalid]="isInvalid(registerForm, 'gender')" optionLabel="label" optionValue="code" fluid />
+                    </app-input-frame>
+                </div>
+                <div class="col-span-6">
+                    <app-input-frame for="birthdate" label="Date de naissance" [invalid]="isInvalid(registerForm, 'birthdate')">
+                        <p-datepicker formControlName="birthdate" inputId="birthdate" [invalid]="isInvalid(registerForm, 'birthdate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
+                    </app-input-frame>
+                </div>
+            </div>
+
+            <app-input-frame for="phoneNumber" label="Téléphone" [invalid]="isInvalid(registerForm, 'phoneNumber')" class="mt-8">
+                <input type="text" pInputText id="phoneNumber" formControlName="phoneNumber" [invalid]="isInvalid(registerForm, 'phoneNumber')" class="w-full md:w-120" />
+            </app-input-frame>
+
+            @if (authError) {
+                <p-message severity="error" styleClass="mt-4">Une erreur s'est produite pendant l'inscription. Veuillez réessayer ultérieurement.</p-message>
+            }
+
+            <div class="flex items-center justify-between mt-6 mb-8 gap-8">
+                <p-button type="button" label="Déjà un compte ?" link (onClick)="action = connexionEnum.Login" />
+            </div>
+            <p-button type="submit" label="Inscription" styleClass="w-full"></p-button>
+        </form>
+    } @else if (action === connexionEnum.Otp) {
+        <p>Veuillez saisir le code de validation qui vous a été envoyé par e-mail</p>
+        <form [formGroup]="otpForm" (ngSubmit)="confirmOtp()" animate.enter="enter-animation">
+            <app-input-frame for="otp" label="OTP" [invalid]="isInvalid(otpForm, 'otp')">
+                <input type="text" pInputText id="otp" formControlName="otp" [invalid]="isInvalid(otpForm, 'otp')" class="w-full md:w-120" />
+            </app-input-frame>
+
+            @if (authError) {
+                <p-message severity="error" styleClass="mt-4">Code de validation incorrect</p-message>
+            }
+            <p-button type="submit" label="Valider" styleClass="w-full mt-8"></p-button>
         </form>
     }
-
 </app-gradient-card>
-
-<!--<div class="flex justify-center min-h-screen min-w-screen overflow-hidden mt-12">-->
-<!--    <div class="flex justify-center">-->
-<!--        <div style="border-radius: 56px; padding: 0.3rem; background: linear-gradient(180deg, var(&#45;&#45;primary-color) 10%, rgba(33, 150, 243, 0) 30%)">-->
-<!--            <div class="w-full bg-surface-0 dark:bg-surface-900 py-20 px-8 sm:px-20" style="border-radius: 53px">-->
-<!--                <div class="text-center mb-8">-->
-<!--                    <div class="text-surface-900 dark:text-surface-0 text-3xl font-medium mb-4">Identification</div>-->
-<!--                </div>-->
-
-<!--                &lt;!&ndash; Formulaire &ndash;&gt;-->
-<!--                <div>-->
-<!--                    <form [formGroup]="loginForm" (ngSubmit)="login()">-->
-<!--                        <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(loginForm, 'email')" [errors]="getError(loginForm, 'email')" >-->
-<!--                            <input type="text" pInputText id="email" formControlName="email" [invalid]="isInvalid(loginForm, 'email')" class="w-full md:w-120" />-->
-<!--                        </app-input-frame>-->
-<!--                        <app-input-frame for="password" label="Mot de passe" [invalid]="isInvalid(loginForm, 'password')">-->
-<!--                            <p-password formControlName="password" [invalid]="isInvalid(loginForm, 'password')" inputId="password" [toggleMask]="true" [fluid]="true" [feedback]="false" class="mt-8"></p-password>-->
-<!--                        </app-input-frame>-->
-<!--                        @if (authError) {-->
-<!--                            <p-message severity="error" styleClass="mt-4">E-mail ou mot de passe incorrect</p-message>-->
-<!--                        }-->
-
-<!--                        <div class="flex items-center justify-between mt-6 mb-8 gap-8">-->
-<!--                            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Mot de passe oublié ?</span>-->
-<!--                        </div>-->
-<!--                        <p-button type="submit" label="Connexion" styleClass="w-full"></p-button>-->
-<!--                    </form>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--        </div>-->
-<!--    </div>-->
-<!--</div>-->

@@ -48,8 +48,6 @@ export class People {
     people: Array<PersonDto> = this.route.snapshot.data['people'];
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
 
-    selectedPeople: PersonDto[] | null = null;
-
     onCreate() {
         const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
             data: {
@@ -57,7 +55,8 @@ export class People {
                 schools: this.schools,
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false),
-                tab: signal<EditTab>(EditTab.Infos)
+                tab: signal<EditTab>(EditTab.Infos),
+                role: signal<string>('ADMIN')
             },
             focusOnShow: false,
             width: SIZE_MD,
@@ -92,7 +91,8 @@ export class People {
                     schools: this.schools,
                     submit: new Subject<boolean>(),
                     valid: signal<boolean>(false),
-                    tab: signal<EditTab>(EditTab.Infos)
+                    tab: signal<EditTab>(EditTab.Infos),
+                    role: signal<string>('ADMIN')
                 },
                 focusOnShow: false,
                 width: SIZE_MD,

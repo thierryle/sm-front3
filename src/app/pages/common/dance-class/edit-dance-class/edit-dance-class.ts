@@ -21,7 +21,7 @@ import {InputMask} from "primeng/inputmask";
 import {InputNumber} from "primeng/inputnumber";
 import {InputText} from "primeng/inputtext";
 import {Select} from "primeng/select";
-import {CodeLabel, daysOfWeek, personStatuses} from "@/services/referentiel-service";
+import {CodeLabel, daysOfWeek} from "@/services/referentiel-service";
 import {Checkbox} from "primeng/checkbox";
 
 @Component({
@@ -120,6 +120,4 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
         }
         return control.invalid && (control.touched || this.submitted);
     }
-
-    protected readonly personStatuses = personStatuses;
 }

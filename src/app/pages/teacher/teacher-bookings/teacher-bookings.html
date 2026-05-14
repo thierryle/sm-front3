@@ -1,0 +1,66 @@
+<p-tabs value="0">
+    <p-tablist>
+        @for (tabInfo of tabsInfos; track tabInfo.index) {
+            <p-tab value="{{tabInfo.index}}">{{tabInfo.title}}</p-tab>
+        }
+    </p-tablist>
+    <p-tabpanels>
+        @for (tabInfo of tabsInfos; track tabInfo.index) {
+            <p-tabpanel value="{{tabInfo.index}}">
+                <p class="m-0 px-4">
+                    @switch (tabInfo.code) {
+                        @case ('CLASS_INSTANCE') {
+                            @for (classInstance of teacherBookingInfo.classInstances; track classInstance.id) {
+                                <p-card header="{{classInstance.danceClass! | nameLevel}} du {{classInstance.date | date:'dd/MM/yyyy'}}" class="mb-2">
+                                    <div class="mb-2 font-medium text-surface-500 text-sm">
+                                        @if (classInstance.danceClass!.room) {
+                                            {{classInstance.danceClass!.room!.name}} -
+                                        }
+                                        {{classInstance.danceClass!.startTime}}
+                                    </div>
+                                    <ul style="list-style-type: disc; padding-inline-start: 40px;">
+                                        @for (presence of classInstance.presences; track presence) {
+                                            <li>{{presence.person!.firstName}} {{presence.person!.lastName}}</li>
+                                        }
+                                    </ul>
+                                    <div class="mt-2">
+                                        Total : {{classInstance.presences?.length}}
+                                    </div>
+                                    <div class="mt-2">
+                                        <p-button label="Annuler ce cours" [text]="true" [rounded]="true" size="small" (click)="cancelClassInstance(classInstance)" />
+                                        <p-button label="Ajouter un élève" [text]="true" [rounded]="true" size="small" styleClass="ml-2" (click)="addStudent(classInstance)" />
+                                    </div>
+                                </p-card>
+                            }
+                        }
+                        @case ('EVENT') {
+                            @for (event of teacherBookingInfo.events; track event.id) {
+                                <p-card header="{{event.name}} du {{event.startDate | date:'dd/MM/yyyy'}}" class="mb-2">
+                                    <div class="mb-2 font-medium text-surface-500 text-sm">
+                                        @if (event.room) {
+                                            @if (event.room!.address?.startsWith('http')) {
+                                                Zoom
+                                            } @else {
+                                                {{event.room!.name}}
+                                            }
+                                        } @else {
+                                            {{event.address}}
+                                        }
+                                    </div>
+                                    <ul style="list-style-type: disc; padding-inline-start: 40px;">
+                                        @for (registration of event.registrations; track registration) {
+                                            <li>{{registration.person!.firstName}} {{registration.person!.lastName}}</li>
+                                        }
+                                    </ul>
+                                    <div class="mt-2">
+                                        Total : {{event.registrations?.length}}
+                                    </div>
+                                </p-card>
+                            }
+                        }
+                    }
+                </p>
+            </p-tabpanel>
+        }
+    </p-tabpanels>
+</p-tabs>

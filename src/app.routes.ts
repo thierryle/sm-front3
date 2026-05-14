@@ -32,6 +32,12 @@ export const appRoutes: Routes = [
                 loadChildren: () => import('./app/pages/director/director.routes')
             },
             {
+                path: 'teacher',
+                canActivate: [roleGuard],
+                data: {role: 'TEACHER'},
+                loadChildren: () => import('./app/pages/teacher/teacher.routes')
+            },
+            {
                 path: 'student',
                 canActivate: [roleGuard],
                 data: {role: 'STUDENT'},

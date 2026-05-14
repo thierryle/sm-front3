@@ -180,7 +180,6 @@ export class Subscription {
     }
 
     onDanceClassChange(danceClassId: number) {
-        console.log('danceClass : ' , danceClassId);
         this.danceClassControllerService.getDanceClassAdministrationFee(danceClassId).subscribe((result: DanceClassPricesDto) => {
             this.prices = result.prices!.map(price => ({
                 id: price.id,

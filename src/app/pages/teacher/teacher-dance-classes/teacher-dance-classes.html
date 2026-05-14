@@ -1,0 +1,97 @@
+<p-toolbar class="mb-6">
+    <ng-template #start>
+        <div class="flex flex-wrap gap-4 my-2">
+            <div class="flex items-center">
+                <p-radiobutton name="viewMode" value="LIST" [(ngModel)]="viewMode" inputId="view-mode-list"></p-radiobutton>
+                <label for="view-mode-list" class="ml-2">Liste</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton name="viewMode" value="PLANNING" [(ngModel)]="viewMode" inputId="view-mode-planning"></p-radiobutton>
+                <label for="view-mode-planning" class="ml-2">Planning</label>
+            </div>
+        </div>
+    </ng-template>
+</p-toolbar>
+
+<p-toast />
+
+@if (viewMode === 'LIST') {
+    <p-table #dt [value]="danceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Cours ({{danceClasses.length}})</h5>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th pSortableColumn="schoolName" style="min-width: 12rem">
+                    Ecole
+                    <p-sortIcon field="schoolName" />
+                </th>
+                <th pSortableColumn="name" style="min-width: 16rem">
+                    Nom
+                    <p-sortIcon field="name" />
+                </th>
+                <th pSortableColumn="level" style="min-width: 12rem">
+                    Niveau
+                    <p-sortIcon field="level" />
+                </th>
+                <th pSortableColumn="dayOfWeek" style="min-width: 12rem">
+                    Jour
+                    <p-sortIcon field="dayOfWeek" />
+                </th>
+                <th pSortableColumn="startTime" style="min-width: 10rem">
+                    Heure
+                    <p-sortIcon field="startTime" />
+                </th>
+                <th pSortableColumn="duration" style="min-width: 10rem">
+                    Durée
+                    <p-sortIcon field="duration" />
+                </th>
+                <th style="min-width: 10rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-danceClass>
+            <tr>
+                <td>{{danceClass.schoolName}}</td>
+                <td>{{danceClass.name}}</td>
+                <td>{{danceClass.level}}</td>
+                <td>{{danceClass.dayOfWeek}}</td>
+                <td>{{danceClass.startTime}}</td>
+                <td>{{danceClass.duration}}</td>
+                <td>
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteDanceClass(danceClass)" />
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+} @else {
+    @if (danceClassesByDay) {
+        <p-table [value]="danceClassesByDay" stripedRows [tableStyle]="{'min-width': '50rem'}">
+            <ng-template #header>
+                <tr>
+                    <th></th>
+                    @for (schoolName of schoolsNames; track schoolName) {
+                        <th>{{schoolName}}</th>
+                    }
+                </tr>
+            </ng-template>
+            <ng-template #body let-danceClassesOfADay>
+                <tr>
+                    <th>{{danceClassesOfADay.dayOfWeek}}</th>
+                    @for (schoolName of schoolsNames; track schoolName; let i = $index) {
+                        <td>
+                            @for (danceClass of danceClassesOfADay.danceClassesBySchool.get(schoolName); track danceClass.id) {
+                                {{danceClass.startTime}} : {{danceClass.name}} {{danceClass.level}}
+                                <br />
+                            }
+                        </td>
+                    }
+                </tr>
+            </ng-template>
+        </p-table>
+    }
+
+}
+
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>

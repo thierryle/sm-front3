@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {passwordMatchValidator} from "@/validators/password-match.validator";
 import {
+    DanceClassDto,
     ImageDetailDto,
     PersonControllerService,
     PersonDetailDto,
@@ -9,6 +10,7 @@ import {
     SchoolRelationDto
 } from "sm-swagger-client";
 import {existingEmailValidator} from "@/validators/existing-email.validator";
+import {PersonDetailAndDanceClassesDto} from "../../../../projects/sm-swagger-client/src";
 
 @Injectable({
   providedIn: 'root'
@@ -33,7 +35,8 @@ export class PersonFormService {
             birthdate: [person?.birthdate ? new Date(person.birthdate) : null, Validators.required],
             role: [person?.role],
             status: [person?.status],
-            schoolRelations: this.formBuilder.array(formArray)
+            schoolRelations: this.formBuilder.array(formArray),
+            danceClasses: this.formBuilder.array([])
         });
     }
 
@@ -88,6 +91,12 @@ export class PersonFormService {
         });
     }
 
+    newDanceClassForm(danceClass?: DanceClassDto): FormGroup {
+        return this.formBuilder.group({
+            danceClassId: [danceClass?.id, Validators.required]
+        });
+    }
+
     toBean(form: FormGroup): PersonDetailDto {
         return {
             id: form.get('id')?.value,
@@ -105,6 +114,21 @@ export class PersonFormService {
                 role: schoolRelation.role
             }))
         }
+    }
+
+    // toDanceClassesBean(form: FormGroup): Array<DanceClassDto> {
+    //     return form.get('danceClasses')?.value.map((danceClass: any) => ({
+    //         id: danceClass.danceClassId
+    //     }));
+    // }
+
+    toBeanWithDanceClasses(form: FormGroup): PersonDetailAndDanceClassesDto {
+        return {
+            person: this.toBean(form),
+            danceClasses: form.get('danceClasses')?.value.map((danceClass: any) => ({
+                id: danceClass.danceClassId
+            }))
+        };
     }
 
     toPasswordBean(form: FormGroup): ResetPasswordDto {

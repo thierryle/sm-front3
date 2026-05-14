@@ -1,0 +1,7 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mb-32 mt-2">
+        <app-input-frame for="schoolId" label="Structure" [invalid]="isInvalid(form, 'schoolId')">
+            <p-select formControlName="schoolId" inputId="schoolId" [options]="schools()" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid />
+        </app-input-frame>
+    </div>
+</form>

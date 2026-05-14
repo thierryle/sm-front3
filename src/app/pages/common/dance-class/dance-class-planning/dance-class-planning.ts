@@ -4,9 +4,8 @@ import {CodeLabel, daysOfWeek, SIZE_MD} from "@/services/referentiel-service";
 import {LocalTime} from "@/pages/common/local-time";
 import {TableModule} from "primeng/table";
 import {DanceClassItem} from "@/pages/common/dance-class/dance-class-item/dance-class-item";
-import {Button, ButtonDirective, ButtonLabel} from "primeng/button";
-import {Ripple} from "primeng/ripple";
-import {Router, RouterLink} from "@angular/router";
+import {Button} from "primeng/button";
+import {Router} from "@angular/router";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Subject} from "rxjs";
 import {Footer} from "@/pages/common/footer/footer";
@@ -14,6 +13,7 @@ import {DatesSelect} from "@/pages/common/dates-select/dates-select";
 import {UserPrincipal} from "@/security/user-principal";
 import {BookAction} from "@/pages/common/book-action";
 
+// Une ligne du planning
 interface DanceClassesOfADay {
     day: CodeLabel;
     danceClassesByRoom: Map<string, Array<DanceClassWithTeachersDto>>;
@@ -84,15 +84,6 @@ export class DanceClassPlanning {
             }
             return 1;
         });
-        // this.rooms.unshift({id: -2, name: ''})
-
-        // Jours de la semaine
-        // this.daysOfWeek = [];
-        // this.refDaysOfWeek.forEach((dayOfWeek: CodeLabel) => {
-        //     if (danceClasses.some((danceClass: DanceClassWithTeachersDto) => danceClass.dayOfWeek === dayOfWeek.code)) {
-        //         this.daysOfWeek!.push(dayOfWeek);
-        //     }
-        // });
 
         this.danceClassesByDay = [];
         this.refDaysOfWeek.forEach((dayOfWeek: CodeLabel) => {
@@ -122,6 +113,7 @@ export class DanceClassPlanning {
 
     book(danceClass: DanceClassWithTeachersDto) {
         const datesDialogRef: DynamicDialogRef | null = this.dialogService.open(DatesSelect, {
+            header: `Réservation du cours de ${danceClass.name}`,
             data: {
                 danceClass: signal<DanceClassWithTeachersDto>(danceClass),
                 submit: new Subject<boolean>(),
@@ -130,6 +122,7 @@ export class DanceClassPlanning {
             },
             focusOnShow: false,
             width: SIZE_MD,
+            // height: '90%',
             templates: {
                 footer: Footer
             }

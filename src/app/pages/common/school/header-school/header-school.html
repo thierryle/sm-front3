@@ -16,7 +16,9 @@
         <div class="flex items-center gap-2">
             <p-button label="Infos" text plain (click)="onTabSelect(editTab.Infos)" />
             <p-button label="Logo" text plain [disabled]="!school()" (click)="onTabSelect(editTab.Image)" />
-            <p-button label="Stripe" text plain [disabled]="!school()" (click)="onTabSelect(editTab.Password)" />
+            @if (role() === 'ADMIN') {
+                <p-button label="Stripe" text plain [disabled]="!school()" (click)="onTabSelect(editTab.Password)" />
+            }
         </div>
     </ng-template>
 </p-toolbar>

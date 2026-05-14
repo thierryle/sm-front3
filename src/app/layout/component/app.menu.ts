@@ -18,10 +18,6 @@ import {UserPrincipal} from "@/security/user-principal";
                 <li class="menu-separator"></li>
             }
         }
-<!--        <ng-container *ngFor="let item of model; let i = index">-->
-<!--            <li app-menuitem *ngIf="!item.separator" [item]="item" [index]="i" [root]="true"></li>-->
-<!--            <li *ngIf="item.separator" class="menu-separator"></li>-->
-<!--        </ng-container>-->
     </ul> `
 })
 export class AppMenu implements OnInit {
@@ -34,23 +30,34 @@ export class AppMenu implements OnInit {
             {
                 label: 'Espace admin',
                 items: [
-                    {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']},
-                    {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/admin/schools']}
+                    {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/admin/schools']},
+                    {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']}
                 ],
                 visible: user?.hasRole('ADMIN')
             },
             {
                 label: 'Espace directeur',
                 items: [
+                    {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/director/schools']},
+                    {label: 'Adhérents', icon: 'pi pi-fw pi-users', routerLink: ['/director/members']},
                     {label: 'Cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/director/dance-classes']},
                     {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/director/events']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },
             {
+                label: 'Espace professeur',
+                items: [
+                    {label: 'Mes cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/teacher/dance-classes']},
+                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/teacher/bookings']}
+                ],
+                visible: user?.hasRole('DIRECTOR')
+            },
+            {
                 label: 'Espace élève',
                 items: [
-                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/student/bookings']}
+                    {label: 'Mes réservations', icon: 'pi pi-fw pi-book', routerLink: ['/student/bookings']},
+                    {label: 'Mes abonnements', icon: 'pi pi-fw pi-credit-card', routerLink: ['/student/subscriptions']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },

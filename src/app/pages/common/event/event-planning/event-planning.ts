@@ -11,7 +11,6 @@ import {EventDetail} from "@/pages/common/event/event-detail/event-detail";
 import {FooterEventDetail} from "@/pages/common/event/footer-event-detail/footer-event-detail";
 import {EventAction} from "@/pages/common/event-action";
 import {Router} from "@angular/router";
-import UserStateEnum = EventWithTeachersDto.UserStateEnum;
 import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
 

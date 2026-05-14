@@ -54,7 +54,8 @@ export class Schools {
                 object: signal<SchoolWithPricesAndClosedDatesDto | undefined>(undefined),
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false),
-                tab: signal<EditTab>(EditTab.Infos)
+                tab: signal<EditTab>(EditTab.Infos),
+                role: signal<string>('ADMIN')
             },
             focusOnShow: false,
             width: SIZE_MD,
@@ -85,7 +86,8 @@ export class Schools {
                     object: signal<SchoolWithPricesAndClosedDatesDto | undefined>(result),
                     submit: new Subject<boolean>(),
                     valid: signal<boolean>(false),
-                    tab: signal<EditTab>(EditTab.Infos)
+                    tab: signal<EditTab>(EditTab.Infos),
+                    role: signal<string>('ADMIN')
                 },
                 focusOnShow: false,
                 width: SIZE_MD,

@@ -25,6 +25,7 @@ export enum ConnexionEnum {
 }
 
 export const SIZE_MD = '720px';
+export const SIZE_LG = '800px';
 
 export const genders: CodeLabel[] = [
     {code: 'M', label: 'Garçon'},
@@ -93,6 +94,11 @@ export const daysOfWeek: CodeLabel[] = [
     {code: 'FRIDAY', label: 'Vendredi'},
     {code: 'SATURDAY', label: 'Samedi'},
     {code: 'SUNDAY', label: 'Dimanche'}
+];
+
+export const registrationStatuses: CodeLabel[] = [
+    { code: 'CONFIRMED', label: 'Confirmé' },
+    { code: 'PENDING', label: 'En attente' }
 ];
 
 @Injectable({

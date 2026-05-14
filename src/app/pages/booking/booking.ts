@@ -18,7 +18,6 @@ import {ProgressSpinner} from "primeng/progressspinner";
         ButtonDirective,
         Ripple,
         RouterLink,
-        StyleClass,
         AppFloatingConfigurator,
         ButtonLabel,
         Image,

@@ -4,7 +4,7 @@ import {EventControllerService, EventWithTeachersDto, SchoolWithPricesDto} from 
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {Subject} from "rxjs";
-import {EditTab, SIZE_MD} from "@/services/referentiel-service";
+import {EditTab, SIZE_LG, SIZE_MD} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";
 import {Table, TableModule} from "primeng/table";
 import {HeaderEvent} from "@/pages/common/event/header-event/header-event";
@@ -18,6 +18,7 @@ import {Toolbar} from "primeng/toolbar";
 import {DatePipe} from "@angular/common";
 import {EditEvent} from "@/pages/common/event/edit-event/edit-event";
 import {DialogModule} from "primeng/dialog";
+import {EventRegistrations} from "@/pages/common/event/event-registrations/event-registrations";
 
 @Component({
     selector: 'app-events',
@@ -80,7 +81,7 @@ export class Events {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
-    editEvent(event: EventWithTeachersDto) {
+    onEditEvent(event: EventWithTeachersDto) {
         this.eventControllerService.findEventByIdWithTeachers(event.id!).subscribe((result: EventWithTeachersDto) => {
             const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EditEvent, {
                 data: {
@@ -109,7 +110,7 @@ export class Events {
         });
     }
 
-    deleteEvent(event: EventWithTeachersDto) {
+    onDeleteEvent(event: EventWithTeachersDto) {
         this.confirmationService.confirm({
             message: `Etes-vous sûr de vouloir supprimer ${event.name} ?`,
             header: 'Suppression',
@@ -122,6 +123,20 @@ export class Events {
                     });
                 });
             }
+        });
+    }
+
+    onViewRegistrations(event: EventWithTeachersDto) {
+        const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EventRegistrations, {
+            header: `Réservations de l'événement ${event.name}`,
+            data: {
+                object: signal<EventWithTeachersDto>(event),
+                submit: new Subject<boolean>(),
+                valid: signal<boolean>(false)
+            },
+            focusOnShow: false,
+            width: SIZE_LG,
+            closable: true
         });
     }
 }

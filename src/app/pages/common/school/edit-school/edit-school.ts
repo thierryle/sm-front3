@@ -106,7 +106,9 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
                         map(() => false)
                     );
                 }
-                return this.schoolControllerService.updateSchool(schoolDto);
+                return this.schoolControllerService.updateSchool(schoolDto).pipe(
+                    map(() => true)
+                );
             case EditTab.Image:
                 const image: ImageDetailDto = this.schoolFormService.toImageBean(this.imageForm);
                 if (this.creating) {
@@ -119,10 +121,14 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
                         map(() => false)
                     );
                 }
-                return this.imageControllerService.setSchoolLogo(this.object()!.id!, image);
+                return this.imageControllerService.setSchoolLogo(this.object()!.id!, image).pipe(
+                    map(() => true)
+                );
             case EditTab.Password:
                 const stripe: StripeKeysDto = this.schoolFormService.toStripeBean(this.stripeForm);
-                return this.schoolControllerService.updateStripe(this.object()!.id!, stripe);
+                return this.schoolControllerService.updateStripe(this.object()!.id!, stripe).pipe(
+                    map(() => true)
+                );
             default:
                 return EMPTY;
         }

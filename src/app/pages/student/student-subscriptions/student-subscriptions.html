@@ -1,0 +1,82 @@
+<p-toolbar styleClass="mb-6">
+    <ng-template #start>
+        <p-button label="Acheter une carte" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onBuyCard()" />
+        <p-button label="Adhérer à une structure" icon="pi pi-plus" severity="secondary" (onClick)="onSubscribe()" />
+    </ng-template>
+
+</p-toolbar>
+
+<p-table
+    #dt
+    [value]="subscriptions"
+    [tableStyle]="{'min-width': '75rem'}"
+    [rowHover]="true"
+    dataKey="id"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Cartes</h5>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="school.name" style="min-width: 16rem">
+                Ecole
+                <p-sortIcon field="school.name" />
+            </th>
+            <th pSortableColumn="type" style="min-width: 16rem">
+                Type d'abonnement
+                <p-sortIcon field="type" />
+            </th>
+            <th pSortableColumn="number" style="min-width: 10rem">
+                Nombre
+                <p-sortIcon field="number" />
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-subscription>
+        <tr>
+            <td>{{subscription.school.name}}</td>
+            <td>{{subscription.type | subscriptionType}}</td>
+            <td>{{subscription.number}}</td>
+        </tr>
+    </ng-template>
+</p-table>
+
+<p-table
+    #dt
+    [value]="registrationsOnly"
+    [tableStyle]="{'min-width': '75rem'}"
+    [rowHover]="true"
+    dataKey="id"
+    class="mt-4"
+>
+    <ng-template #caption>
+        <div class="flex items-center justify-between">
+            <h5 class="m-0">Adhésions</h5>
+        </div>
+    </ng-template>
+    <ng-template #header>
+        <tr>
+            <th pSortableColumn="school.name" style="min-width: 16rem">
+                Ecole
+                <p-sortIcon field="school.name" />
+            </th>
+            <th pSortableColumn="lastSubscriptionDate" style="min-width: 16rem">
+                Date d'adhésion
+                <p-sortIcon field="lastSubscriptionDate" />
+            </th>
+            <th pSortableColumn="status" style="min-width: 10rem">
+                Statut
+                <p-sortIcon field="status" />
+            </th>
+        </tr>
+    </ng-template>
+    <ng-template #body let-registrationOnly>
+        <tr>
+            <td>{{registrationOnly.school.name}}</td>
+            <td>{{registrationOnly.lastSubscriptionDate | date:'dd/MM/yyyy'}}</td>
+            <td>{{registrationOnly.status}}</td>
+        </tr>
+    </ng-template>
+</p-table>

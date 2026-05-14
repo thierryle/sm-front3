@@ -3,11 +3,12 @@
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
     <ng-template #end>
-        <p-select inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid />
+        <p-select [(ngModel)]="selectedSchoolId" inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
     </ng-template>
 </p-toolbar>
 
-<p-table #dt [value]="danceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+<p-toast />
+<p-table #dt [value]="filteredDanceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
     <ng-template #caption>
         <div class="flex items-center justify-between">
             <h5 class="m-0">Cours ({{danceClasses.length}})</h5>
@@ -15,7 +16,6 @@
     </ng-template>
     <ng-template #header>
         <tr>
-            <th>ID</th>
             <th pSortableColumn="name" style="min-width: 16rem">
                 Nom
                 <p-sortIcon field="name" />
@@ -29,7 +29,6 @@
     </ng-template>
     <ng-template #body let-danceClass>
         <tr>
-            <td>{{danceClass.id}}</td>
             <td>{{danceClass.name}}</td>
             <td>{{danceClass.level}}</td>
             <td>
@@ -39,3 +38,4 @@
         </tr>
     </ng-template>
 </p-table>
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>

@@ -23,6 +23,9 @@ export abstract class BaseEdit<T> {
     editTab: typeof EditTab = EditTab;
     tab: WritableSignal<EditTab | undefined> = this.dialogConfig.data.tab;
 
+    // Rôle
+    role: WritableSignal<string | undefined> = this.dialogConfig.data.role;
+
     submitted: boolean = false;
 
     protected constructor() {
@@ -41,7 +44,7 @@ export abstract class BaseEdit<T> {
             } else {
                 this.dialogRef.close(false);
             }
-        })
+        });
     }
 
     protected checkStatus(tab: EditTab, status: FormControlStatus): void {

@@ -24,6 +24,7 @@ export class HeaderSchool {
 
     tab: WritableSignal<EditTab> = this.dialogConfig.data.tab;
     school: WritableSignal<SchoolWithPricesAndClosedDatesDto | undefined> = this.dialogConfig.data.object;
+    role: WritableSignal<string | undefined> = this.dialogConfig.data.role;
     imageData = computed(() => this.school()?.thumbnail ? 'data:image/png;base64,' + this.school()!.thumbnail!.data : undefined);
     initial = computed(() => this.school()?.name?.at(0) || '');
     name = computed(() => this.school()?.name || '');

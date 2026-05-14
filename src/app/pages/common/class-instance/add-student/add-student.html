@@ -1,0 +1,15 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mt-2 mb-32">
+        <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(form, 'danceClassId')">
+            <p-select formControlName="danceClassId" inputId="danceClassId" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClassId')" optionLabel="name" optionValue="id" fluid (onChange)="findFutureDates()" />
+        </app-input-frame>
+
+        <app-input-frame for="date" label="Dates" [invalid]="isInvalid(form, 'date')">
+            <p-select formControlName="date" inputId="date" [options]="danceClassDates" [invalid]="isInvalid(form, 'date')" optionLabel="label" optionValue="value" fluid />
+        </app-input-frame>
+
+        @if (filteredStudents) {
+            <p-autoComplete formControlName="studentId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'studentId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name", optionValue="id" />
+        }
+    </div>
+</form>

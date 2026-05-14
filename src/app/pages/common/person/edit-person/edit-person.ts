@@ -4,16 +4,19 @@ import {InputText} from "primeng/inputtext";
 import {Message} from "primeng/message";
 import {Select} from "primeng/select";
 import {
+    DanceClassControllerService,
+    DanceClassDto,
     ImageControllerService,
     ImageDetailDto,
     PersonControllerService,
+    PersonDetailAndDanceClassesDto,
     PersonDetailDto,
     ResetPasswordDto,
     SchoolDetailDto
 } from "sm-swagger-client";
 import {DatePickerModule} from 'primeng/datepicker';
 import {Button} from "primeng/button";
-import {EMPTY, Observable, of, tap} from "rxjs";
+import {Observable, of, tap} from "rxjs";
 import {UploadImage} from "@/pages/common/upload-image/upload-image";
 import {Password} from "primeng/password";
 import {CodeLabel, EditTab, genders, personStatuses, roles, schoolRoles} from "@/services/referentiel-service";
@@ -42,6 +45,7 @@ import {BaseEdit} from "@/pages/common/base-edit";
 export class EditPerson extends BaseEdit<PersonDetailDto> {
     personControllerService = inject(PersonControllerService);
     imageControllerService = inject(ImageControllerService);
+    danceClassControllerService = inject(DanceClassControllerService);
     personFormService = inject(PersonFormService);
 
     readonly schoolRoles: CodeLabel[] = schoolRoles;
@@ -50,6 +54,8 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     readonly personStatuses: CodeLabel[] = personStatuses;
 
     schools: Array<SchoolDetailDto> = this.dialogConfig.data.schools;
+    allDanceClasses: Array<DanceClassDto> | undefined;
+    personDanceClasses: Array<DanceClassDto> | undefined;
 
     // Formulaires
     form: FormGroup = this.personFormService.new(this.object());
@@ -59,6 +65,18 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     constructor() {
         super();
         this.handleValidity();
+
+        if (this.role() === 'DIRECTOR') {
+            this.danceClassControllerService.findDanceClassesInPerimeter().subscribe(result => {
+                this.allDanceClasses = result;
+            });
+            if (this.object()) {
+                this.danceClassControllerService.findDanceClassesByStudentInPerimeter(this.object()!.id!).subscribe(result => {
+                    this.personDanceClasses = result;
+                    this.personDanceClasses?.forEach(personDanceClass => this.addDanceClass(personDanceClass));
+                });
+            }
+        }
     }
 
     private handleValidity() {
@@ -91,7 +109,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
             case EditTab.Infos:
                 const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
                 if (this.object() === undefined) {
-                    return this.personControllerService.createPerson(personDetailDto).pipe(
+                    return this.createPerson().pipe(
                         tap(result => {
                             this.object.set(result);
                             this.personFormService.updatePersonId(this.form, this.object()!.id);
@@ -100,8 +118,8 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                         map(() => false)
                     );
                 }
-                return this.personControllerService.updatePerson(personDetailDto).pipe(
-                    map(() => false)
+                return this.updatePerson().pipe(
+                    map(() => true)
                 );
             case EditTab.Image:
                 const image: ImageDetailDto = this.personFormService.toImageBean(this.imageForm);
@@ -112,20 +130,38 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                             this.object.update(value => ({...value!, thumbnail: image}));
                             this.tab.set(EditTab.Password);
                         }),
-                        map(() => false)
+                        map(() => true)
                     );
                 }
                 return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image).pipe(
-                    map(() => false)
+                    map(() => true)
                 );
             case EditTab.Password:
                 const password: ResetPasswordDto = this.personFormService.toPasswordBean(this.passwordForm);
                 return this.personControllerService.resetPassword(this.object()!.id!, password).pipe(
-                    map(() => false)
+                    map(() => true)
                 );
             default:
                 return of(false);
         }
+    }
+
+    private createPerson(): Observable<PersonDetailDto> {
+        if (this.role() === 'ADMIN') {
+            const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
+            return this.personControllerService.createPerson(personDetailDto);
+        }
+        const personDetailAndDanceClassesDto: PersonDetailAndDanceClassesDto = this.personFormService.toBeanWithDanceClasses(this.form);
+        return this.personControllerService.createPersonWithDanceClasses(personDetailAndDanceClassesDto);
+    }
+
+    private updatePerson(): Observable<PersonDetailDto> {
+        if (this.role() === 'ADMIN') {
+            const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
+            return this.personControllerService.updatePerson(personDetailDto);
+        }
+        const personDetailAndDanceClassesDto: PersonDetailAndDanceClassesDto = this.personFormService.toBeanWithDanceClasses(this.form);
+        return this.personControllerService.updatePersonWithDanceClasses(personDetailAndDanceClassesDto);
     }
 
     get schoolRelations(): FormArray {
@@ -142,6 +178,26 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
 
     isSchoolRelationInvalid(controlName: string, index: number): boolean {
         const control = this.form.get(`schoolRelations.${index}.${controlName}`);
+        if (!control) {
+            return false;
+        }
+        return control.invalid && (control.touched || this.submitted);
+    }
+
+    get danceClasses(): FormArray {
+        return this.form.get('danceClasses') as FormArray;
+    }
+
+    addDanceClass(danceClass?: DanceClassDto) {
+        this.danceClasses.push(this.personFormService.newDanceClassForm(danceClass));
+    }
+
+    deleteDanceClass(index: number) {
+        this.danceClasses.removeAt(index);
+    }
+
+    isDanceClassInvalid(controlName: string, index: number): boolean {
+        const control = this.form.get(`danceClasses.${index}.${controlName}`);
         if (!control) {
             return false;
         }

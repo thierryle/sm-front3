@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import {Component, computed, effect, inject, OnInit} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import {MenuItem, MenuItemCommandEvent} from 'primeng/api';
@@ -24,14 +24,27 @@ export class AppMenu implements OnInit {
     securityService: SecurityService = inject(SecurityService);
     model: MenuItem[] = [];
 
+    constructor() {
+        effect(() => {
+            console.log('viewAs', this.securityService.viewAsMode());
+            this.buildModel();
+        });
+    }
+
     ngOnInit() {
+        this.buildModel();
+    }
+
+    private buildModel() {
         const user: UserPrincipal | null = this.securityService.getStoredUser();
         this.model = [
             {
                 label: 'Espace admin',
                 items: [
                     {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/admin/schools']},
-                    {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']}
+                    {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']},
+                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/admin/bookings']},
+                    {label: 'Paniers', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/admin/carts']}
                 ],
                 visible: user?.hasRole('ADMIN')
             },
@@ -40,8 +53,13 @@ export class AppMenu implements OnInit {
                 items: [
                     {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/director/schools']},
                     {label: 'Adhérents', icon: 'pi pi-fw pi-users', routerLink: ['/director/members']},
+                    {label: 'Contacts', icon: 'pi pi-fw pi-user-plus', routerLink: ['/director/contacts']},
+                    {label: 'Salles', icon: 'pi pi-fw pi-map-marker', routerLink: ['/director/rooms']},
                     {label: 'Cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/director/dance-classes']},
-                    {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/director/events']}
+                    {label: 'Abonnements', icon: 'pi pi-fw pi-file', routerLink: ['/director/subscriptions']},
+                    {label: 'Achats', icon: 'pi pi-fw pi-credit-card', routerLink: ['/director/carts']},
+                    {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/director/events']},
+                    {label: 'Expirations', icon: 'pi pi-fw pi-clock', routerLink: ['/director/expirations']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },
@@ -49,6 +67,7 @@ export class AppMenu implements OnInit {
                 label: 'Espace professeur',
                 items: [
                     {label: 'Mes cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/teacher/dance-classes']},
+                    {label: 'Mes élèves', icon: 'pi pi-fw pi-users', routerLink: ['/teacher/students']},
                     {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/teacher/bookings']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
@@ -57,7 +76,9 @@ export class AppMenu implements OnInit {
                 label: 'Espace élève',
                 items: [
                     {label: 'Mes réservations', icon: 'pi pi-fw pi-book', routerLink: ['/student/bookings']},
-                    {label: 'Mes abonnements', icon: 'pi pi-fw pi-credit-card', routerLink: ['/student/subscriptions']}
+                    {label: 'Mes abonnements', icon: 'pi pi-fw pi-credit-card', routerLink: ['/student/subscriptions']},
+                    {label: 'Mes cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/student/dance-classes']},
+                    {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/student/events']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },

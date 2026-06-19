@@ -1,0 +1,19 @@
+<p-card header="Mes cours">
+    <p class="m-0">
+        @if (userAndDanceClasses) {
+            <ul style="list-style-type: square; padding-inline-start: 40px;">
+                @for (danceClass of userAndDanceClasses.danceClasses; track danceClass.id) {
+                    <li>{{danceClass | danceClass:'complete'}}</li>
+<!--                    {{displayDanceClass(danceClass)}}-->
+                }
+            </ul>
+        }
+
+<!--        <div *ngFor="let childAndDanceClasses of childrenAndDanceClasses">-->
+<!--            <h6>{{childAndDanceClasses.person.firstName}} {{childAndDanceClasses.person.lastName}}</h6>-->
+<!--            <ul>-->
+<!--                <li *ngFor="let danceClass of childAndDanceClasses.danceClasses">{{displayDanceClass(danceClass)}}</li>-->
+<!--            </ul>-->
+<!--        </div>-->
+    </p>
+</p-card>

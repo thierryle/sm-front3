@@ -1,0 +1,53 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mb-32 mt-2">
+        <!-- Prénom et  nom -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="firstName" label="Prénom" [invalid]="isInvalid(form, 'firstName')">
+                    <input type="text" pInputText id="firstName" formControlName="firstName" [invalid]="isInvalid(form, 'firstName')" fluid />
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="lastName" label="Nom" [invalid]="isInvalid(form, 'lastName')">
+                    <input type="text" pInputText id="lastName" formControlName="lastName" [invalid]="isInvalid(form, 'lastName')" fluid />
+                </app-input-frame>
+            </div>
+        </div>
+
+        <!-- Genre et date de naissance -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="gender" label="Genre" [invalid]="isInvalid(form, 'gender')">
+                    <p-select formControlName="gender" inputId="gender" [options]="genders" [invalid]="isInvalid(form, 'gender')" optionLabel="label" optionValue="code" fluid />
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="birthdate" label="Date de naissance" [invalid]="isInvalid(form, 'birthdate')">
+                    <p-datepicker formControlName="birthdate" inputId="birthdate" [invalid]="isInvalid(form, 'birthdate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
+                </app-input-frame>
+            </div>
+        </div>
+
+        <!-- E-mail et téléphone -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="email" label="E-mail" [invalid]="isInvalid(form, 'email')" [errors]="getError(form, 'email')">
+                    <input type="text" pInputText id="email" formControlName="email" [invalid]="isInvalid(form, 'email')" fluid />
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="phoneNumber" label="Téléphone" [invalid]="isInvalid(form, 'phoneNumber')">
+                    <input type="text" pInputText id="phoneNumber" formControlName="phoneNumber" [invalid]="isInvalid(form, 'phoneNumber')" fluid />
+                </app-input-frame>
+            </div>
+        </div>
+
+        <app-input-frame for="address" label="Adresse" [invalid]="isInvalid(form, 'address')">
+            <input type="text" pInputText id="address" formControlName="address" [invalid]="isInvalid(form, 'address')" fluid />
+        </app-input-frame>
+
+        <app-input-frame for="info" label="Info" [invalid]="isInvalid(form, 'info')">
+            <textarea pInputText id="Info" formControlName="Info" [invalid]="isInvalid(form, 'Info')" fluid></textarea>
+        </app-input-frame>
+    </div>
+</form>

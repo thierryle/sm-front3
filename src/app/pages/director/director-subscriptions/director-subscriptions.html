@@ -1,0 +1,55 @@
+<p-toast />
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
+<p-toolbar class="mb-6">
+    <ng-template #start>
+        <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
+    </ng-template>
+    <ng-template #end>
+        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools" optionLabel="name" fluid (onChange)="onSchoolChange($event.value)" />
+    </ng-template>
+</p-toolbar>
+
+@if (subscriptions) {
+    <p-table #dt [value]="subscriptions" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Abonnements ({{subscriptions.length}})</h5>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th pSortableColumn="person.firstName" style="min-width: 16rem">
+                    Elève
+                    <p-sortIcon field="person.firstName" />
+                </th>
+                <th pSortableColumn="type" style="min-width: 16rem">
+                    Type d'abonnement
+                    <p-sortIcon field="type" />
+                </th>
+                <th pSortableColumn="number" style="min-width: 16rem">
+                    Nombre de cours
+                    <p-sortIcon field="number" />
+                </th>
+                <th pSortableColumn="endDate" style="min-width: 16rem">
+                    Date limite
+                    <p-sortIcon field="endDate" />
+                </th>
+                <th style="min-width: 12rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-subscription>
+            <tr>
+                <td>{{subscription.person.firstName}} {{subscription.person.lastName}}</td>
+                <td>{{subscription.type | subscriptionType}}</td>
+                <td>{{subscription.number}}</td>
+                <td>{{subscription.endDate | date:'dd/MM/yyyy'}}</td>
+                <td>
+                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEdit(subscription)" />
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(subscription)" />
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+}
+

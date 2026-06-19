@@ -54,7 +54,7 @@ export class FooterEventDetail {
 
     constructor() {
         this.eventControllerService.findOptionsByEventId(this.event().id!).subscribe((options: Array<EventOptionDto>) => {
-            this.options = options.map(option => ({label: `${option.description}  - ${option.price} €`, value: option.id!}));
+            this.options = options.map(option => ({label: option.description + (option.price ? (' - ' + option.price + ' €') : ''), value: option.id!}));
             // this.options = [
             //     {label: 'sans option'},
             //     ...options.map(option => ({label: `${option.description}  - ${option.price} €`, value: option.id!}))

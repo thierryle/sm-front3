@@ -1,0 +1,26 @@
+<p-card header="Achats">
+    <p class="m-0">
+        <p-select class="mb-4" [(ngModel)]="selectedYear" inputId="selectedYear" [options]="years" (onChange)="onYearChange($event.value)" />
+
+        @for (cartPeriod of cartPeriods; track cartPeriod) {
+            <h6>{{cartPeriod.label}}</h6>
+            <!--    <ul class="p-0 mx-0 mt-0 mb-6 list-none">-->
+            <ul style="list-style-type: square; padding-inline-start: 40px;">
+                @for (cart of cartPeriod.carts; track cart.id) {
+                    <li>
+                        {{cart.person!.firstName}} {{cart.person!.lastName}} le {{cart.date | date:'dd/MM/yyyy'}} :
+                        @if (cart.cartItems && cart.cartItems.length > 0) {
+                            {{cart.cartItems[0].name}} {{cart.cartItems[0].amount}} &euro;
+                        } @else {
+                            @if (cart.type === 'REGISTRATION_ONLY') {
+                                Inscription annuelle
+                            }
+                            {{cart.amount}} &euro;
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </p>
+</p-card>
+

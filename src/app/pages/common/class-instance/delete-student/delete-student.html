@@ -1,0 +1,11 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mt-2">
+        Voulez-vous supprimer {{student().firstName}} {{student().lastName}} du cours de {{classInstance().danceClass!.name}} ?
+
+        <div>
+            <p-checkbox inputId="refund" formControlName="refund" [binary]="true" />
+            <label for="refund" class="ml-2">Rembourser l'élève</label>
+        </div>
+    </div>
+</form>
+

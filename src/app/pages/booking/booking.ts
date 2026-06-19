@@ -28,7 +28,7 @@ import {ProgressSpinner} from "primeng/progressspinner";
     styleUrl: './booking.scss'
 })
 export class Booking {
-    securityService: SecurityService = inject(SecurityService);
+    // securityService: SecurityService = inject(SecurityService);
     route: ActivatedRoute = inject(ActivatedRoute);
     layoutService: LayoutService = inject(LayoutService);
 

@@ -1,13 +1,15 @@
-<p-toolbar styleClass="mb-6">
+<p-toast />
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
+<p-toolbar class="mb-6">
     <ng-template #start>
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
 </p-toolbar>
 
-<p-toast />
 <p-table
     #dt
-    [value]="people"
+    [value]="objects"
     [rows]="10"
     [paginator]="true"
     [globalFilterFields]="['firstName', 'lastName', 'email']"
@@ -20,7 +22,7 @@
 >
     <ng-template #caption>
         <div class="flex items-center justify-between">
-            <h5 class="m-0">Personnes ({{people.length}})</h5>
+            <h5 class="m-0">Personnes ({{objects.length}})</h5>
             <p-iconfield>
                 <p-inputicon class="pi pi-search" />
                 <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Chercher..." />
@@ -55,10 +57,9 @@
             <td>{{person.email}}</td>
             <td>{{person.gender}}</td>
             <td>
-                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editPerson(person)" />
-                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deletePerson(person)" />
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEdit(person)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(person)" />
             </td>
         </tr>
     </ng-template>
 </p-table>
-<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>

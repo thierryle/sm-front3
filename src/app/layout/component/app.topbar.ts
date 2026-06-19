@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject} from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import {Router, RouterModule} from '@angular/router';
 import { CommonModule } from '@angular/common';
@@ -7,11 +7,12 @@ import { AppConfigurator } from './app.configurator';
 import { LayoutService } from '../service/layout.service';
 import {Divider} from "primeng/divider";
 import {SecurityService} from "@/security/security-service";
+import {Button} from "primeng/button";
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator],
+    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, Button],
     template: ` <div class="layout-topbar">
         <div class="layout-topbar-logo-container">
             <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
@@ -41,6 +42,9 @@ import {SecurityService} from "@/security/security-service";
 
         <div class="layout-topbar-actions">
             <div class="layout-config-menu">
+                @if (viewAsMode()) {
+                    <p-button label="Stop view as" variant="outlined" severity="danger" (click)="stopViewAs()" />
+                }
                 <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">
                     <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
                 </button>
@@ -105,6 +109,7 @@ export class AppTopbar {
     securityService = inject(SecurityService);
     router = inject(Router);
     items!: MenuItem[];
+    viewAsMode = computed(() => this.securityService.viewAsMode());
 
     constructor(public layoutService: LayoutService) {}
 
@@ -115,5 +120,9 @@ export class AppTopbar {
     logout() {
         this.securityService.logout();
         this.router.navigate(['/auth/login']);
+    }
+
+    stopViewAs() {
+        this.securityService.stopViewAs();
     }
 }

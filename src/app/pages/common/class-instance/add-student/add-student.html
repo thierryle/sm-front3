@@ -9,7 +9,13 @@
         </app-input-frame>
 
         @if (filteredStudents) {
-            <p-autoComplete formControlName="studentId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'studentId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name", optionValue="id" />
+            <p-autoComplete formControlName="studentId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'studentId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name" optionValue="id" />
         }
+
+        <div>
+            <p-checkbox inputId="charge" formControlName="charge" [binary]="true" />
+            <label for="charge" class="ml-2">Débiter l'abonnement de l'élève</label>
+        </div>
     </div>
 </form>
+

@@ -1,3 +1,5 @@
+<p-toast />
+
 @if (teachers().length > 2) {
     <app-input-frame for="role" label="Organisateur">
         <p-select [options]="teachers()" [(ngModel)]="selectedTeacher" optionLabel="name" optionValue="id" class="w-full md:w-56" />

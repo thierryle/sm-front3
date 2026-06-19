@@ -3,6 +3,8 @@ import {TeacherDanceClasses} from "@/pages/teacher/teacher-dance-classes/teacher
 import {danceClassesAsRoleResolver} from "@/pages/resolvers/dance-classes-as-role-resolver";
 import {TeacherBookings} from "@/pages/teacher/teacher-bookings/teacher-bookings";
 import {teacherBookingInfoResolver} from "@/pages/resolvers/teacher-booking-info-resolver";
+import {Students} from "@/pages/teacher/students/students";
+import {danceClassesAsTeacherResolver} from "@/pages/resolvers/dance-classes-as-teacher-resolver";
 
 export default [
     {
@@ -19,5 +21,15 @@ export default [
         resolve: {
             teacherBookingInfo: teacherBookingInfoResolver
         }
+    },
+    {
+        path: 'students',
+        component: Students,
+        resolve: {
+            objects: danceClassesAsTeacherResolver
+            // objects: studentsResolver,
+            // danceClasses: danceClassesAsRoleResolver
+        },
+        data: {role: 'TEACHER'}
     }
 ] as Routes;

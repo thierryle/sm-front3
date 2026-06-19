@@ -70,16 +70,13 @@ export class DanceClasses {
 
         danceClassDialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
-                this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
-                this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
-                    this.danceClasses = updated;
-                });
+                this.refresh();
             }
         });
     }
 
     editDanceClass(danceClass: DanceClassWithTeachersDto) {
-        const danceClassDialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
             header: 'Modification',
             data: {
                 object: signal<DanceClassWithTeachersDto | undefined>(danceClass),
@@ -94,12 +91,10 @@ export class DanceClasses {
             }
         });
 
-        danceClassDialogRef?.onClose.subscribe((updated: boolean) => {
+        dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
-                this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
-                    this.danceClasses = updated;
-                });
+                this.refresh();
             }
         });
     }
@@ -112,9 +107,7 @@ export class DanceClasses {
             accept: () => {
                 this.danceClassControllerService.deleteDanceClassById(danceClass.id!).subscribe(() => {
                     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                    this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
-                        this.danceClasses = updated;
-                    });
+                    this.refresh();
                 });
             }
         });
@@ -122,5 +115,11 @@ export class DanceClasses {
 
     onSchoolChange(schoolId: number) {
         this.filteredDanceClasses = this.danceClasses.filter(danceClass => danceClass.school!.id === schoolId);
+    }
+
+    private refresh() {
+        this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
+            this.danceClasses = updated;
+        });
     }
 }

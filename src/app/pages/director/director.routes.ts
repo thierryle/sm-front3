@@ -7,6 +7,17 @@ import {danceClassesAsRoleResolver} from "@/pages/resolvers/dance-classes-as-rol
 import {DirectorSchools} from "@/pages/director/director-schools/director-schools";
 import {Members} from "@/pages/director/members/members";
 import {peopleAsRoleResolver} from "@/pages/resolvers/people-as-role-resolver";
+import {Rooms} from "@/pages/director/rooms/rooms";
+import {roomsAsRoleResolver} from "@/pages/resolvers/rooms-as-role-resolver";
+import {DirectorSubscriptions} from "@/pages/director/director-subscriptions/director-subscriptions";
+import {Contacts} from "@/pages/director/contacts/contacts";
+import {contactsAsRoleResolver} from "@/pages/resolvers/contacts-as-role-resolver";
+import {cartsAsRoleResolver} from "@/pages/resolvers/carts-as-role-resolver";
+import {DirectorCarts} from "@/pages/director/director-carts/director-carts";
+import {
+    schoolsWithRegistrationsOnlyOrCardResolver
+} from "@/pages/resolvers/schools-with-registrations-only-or-card-resolver";
+import {Expirations} from "@/pages/director/expirations/expirations";
 
 export default [
     {
@@ -21,7 +32,16 @@ export default [
         path: 'members',
         component: Members,
         resolve: {
-            members: peopleAsRoleResolver,
+            objects: peopleAsRoleResolver,
+            schools: schoolsAsRoleResolver
+        },
+        data: {role: 'DIRECTOR'}
+    },
+    {
+        path: 'contacts',
+        component: Contacts,
+        resolve: {
+            objects: contactsAsRoleResolver,
             schools: schoolsAsRoleResolver
         },
         data: {role: 'DIRECTOR'}
@@ -36,7 +56,6 @@ export default [
         data: {role: 'DIRECTOR'}
     },
     {
-
         path: 'dance-classes',
         component: DanceClasses,
         resolve: {
@@ -44,5 +63,37 @@ export default [
             schools: schoolsAsRoleResolver
         },
         data: {role: 'DIRECTOR'}
+    },
+    {
+        path: 'rooms',
+        component: Rooms,
+        resolve: {
+            objects: roomsAsRoleResolver,
+            schools: schoolsAsRoleResolver
+        },
+        data: {role: 'DIRECTOR'}
+    },
+    {
+        path: 'subscriptions',
+        component: DirectorSubscriptions,
+        resolve: {
+            schools: schoolsAsRoleResolver
+        },
+        data: {role: 'DIRECTOR'}
+    },
+    {
+        path: 'carts',
+        component: DirectorCarts,
+        resolve: {
+            objects: cartsAsRoleResolver
+        },
+        data: {role: 'DIRECTOR'}
+    },
+    {
+        path: 'expirations',
+        component: Expirations,
+        resolve: {
+            schools: schoolsWithRegistrationsOnlyOrCardResolver
+        }
     }
 ] as Routes;

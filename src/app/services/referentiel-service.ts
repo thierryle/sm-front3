@@ -5,6 +5,12 @@ export interface CodeLabel {
     label: string;
 }
 
+export interface TabInfo {
+    code: string;
+    title: string;
+    index: number;
+}
+
 export enum EditTab {
     Infos,
     Image,
@@ -79,6 +85,13 @@ export const annualSubscriptionTypes: CodeLabel[] = [
 
 export const registrationOnlySubscriptionTypes: CodeLabel[] = [
     {code: 'REGISTRATION_ONLY', label: 'Adhésion uniquement'}
+];
+
+export const subscriptionTypes: CodeLabel[] = [
+    ...cardSubscriptionTypes,
+    ...annualSubscriptionTypes,
+    ...trialSubscriptionTypes,
+    ...privateSubscriptionTypes
 ];
 
 export const restrictions: CodeLabel[] = [

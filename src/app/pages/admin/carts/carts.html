@@ -1,0 +1,27 @@
+<p-card header="Achats">
+    <p class="m-0">
+        <p-select class="mb-4" [(ngModel)]="selectedYear" inputId="selectedYear" [options]="cartYears.years" (onChange)="reload()" />
+        <p-select class="ml-4" [(ngModel)]="selectedSchool" inputId="selectedSchool" [options]="schoolsWithCarts" optionLabel="name" />
+
+        @if (selectedSchool) {
+            @for (cart of selectedSchool!.carts; track cart.id) {
+                <h6>{{cart.person!.firstName}} {{cart.person!.lastName}} le {{cart.date | date:'dd/MM/yyyy'}}</h6>
+                @if (cart.cartItems && cart.cartItems.length > 0) {
+                    <ul style="list-style-type: square; padding-inline-start: 40px;">
+                        @for (item of cart.cartItems; track item.id) {
+                            @if (item.amount && item.amount > 0) {
+                                <li>
+                                    @if (cart.type === typeEnum.RegistrationOnly) {
+                                        Inscription annuelle
+                                    }
+                                    {{item.name}} ({{item.amount}} &euro;)
+                                </li>
+                            }
+                        }
+                    </ul>
+                }
+            }
+        }
+    </p>
+</p-card>
+

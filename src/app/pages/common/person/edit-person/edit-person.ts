@@ -107,7 +107,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     save(): Observable<boolean> {
         switch (this.tab()) {
             case EditTab.Infos:
-                const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
+                // const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
                 if (this.object() === undefined) {
                     return this.createPerson().pipe(
                         tap(result => {
@@ -130,7 +130,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                             this.object.update(value => ({...value!, thumbnail: image}));
                             this.tab.set(EditTab.Password);
                         }),
-                        map(() => true)
+                        map(() => false)
                     );
                 }
                 return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image).pipe(

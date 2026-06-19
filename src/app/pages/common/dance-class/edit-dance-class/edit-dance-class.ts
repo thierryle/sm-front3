@@ -76,7 +76,7 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
     save(): Observable<boolean> {
         const danceClassDto: DanceClassWithTeachersDto = this.danceClassFormService.toBean(this.form);
         if (this.object() === undefined) {
-            return this.danceClassControllerService.createDanceClass(Observable).pipe(
+            return this.danceClassControllerService.createDanceClass(danceClassDto).pipe(
                 map(() => true)
             );
         }

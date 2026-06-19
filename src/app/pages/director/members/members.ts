@@ -1,5 +1,4 @@
 import {Component, inject, signal} from '@angular/core';
-import {ActivatedRoute} from "@angular/router";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
@@ -18,6 +17,7 @@ import {DialogModule} from "primeng/dialog";
 import {IconFieldModule} from "primeng/iconfield";
 import {ConfirmDialogModule} from "primeng/confirmdialog";
 import {PersonControllerService, PersonDetailDto, SchoolWithPricesDto} from "sm-swagger-client";
+import {BaseList} from "@/pages/common/base-list";
 
 @Component({
     selector: 'app-members',
@@ -38,18 +38,13 @@ import {PersonControllerService, PersonDetailDto, SchoolWithPricesDto} from "sm-
     styleUrl: './members.scss',
     standalone: true
 })
-export class Members {
-    route = inject(ActivatedRoute);
+export class Members extends BaseList<PersonDetailDto> {
     personControllerService = inject(PersonControllerService);
-    dialogService = inject(DialogService);
-    messageService = inject(MessageService);
-    confirmationService = inject(ConfirmationService);
 
-    people: Array<PersonDetailDto> = this.route.snapshot.data['members'];
     schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
 
     onCreate() {
-        const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
             data: {
                 object: signal<PersonDetailDto | undefined>(undefined),
                 schools: this.schools,
@@ -66,12 +61,10 @@ export class Members {
             }
         });
 
-        personDialogRef?.onClose.subscribe((updated: boolean) => {
+        dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
-                this.personControllerService.findPeopleAsRole('DIRECTOR').subscribe(updated => {
-                    this.people = updated;
-                });
+                this.refresh();
             }
         });
     }
@@ -80,8 +73,8 @@ export class Members {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
-    editPerson(person: PersonDetailDto) {
-        const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
+    onEdit(person: PersonDetailDto) {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
             data: {
                 object: signal<PersonDetailDto | undefined>(person),
                 schools: this.schools,
@@ -98,29 +91,31 @@ export class Members {
             }
         });
 
-        personDialogRef?.onClose.subscribe((updated: boolean) => {
+        dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
-                this.personControllerService.findPeopleAsRole('DIRECTOR').subscribe(updated => {
-                    this.people = updated;
-                });
+                this.refresh();
             }
         });
     }
 
-    deletePerson(person: PersonDetailDto) {
+    onDelete(person: PersonDetailDto) {
         this.confirmationService.confirm({
             message: `Etes-vous sûr de vouloir supprimer ${person.firstName} ${person.lastName} ?`,
             header: 'Suppression',
             icon: 'pi pi-exclamation-triangle',
             accept: () => {
-                // this.personControllerService.deletePersonById(person.id!).subscribe(() => {
-                //     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                //     this.personControllerService.findPeopleByCriteria().subscribe(updated => {
-                //         this.people = updated;
-                //     });
-                // });
+                this.personControllerService.deletePersonById(person.id!).subscribe(() => {
+                    this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
+                    this.refresh();
+                });
             }
+        });
+    }
+
+    private refresh() {
+        this.personControllerService.findPeopleByCriteria().subscribe(updated => {
+            this.objects = updated;
         });
     }
 }

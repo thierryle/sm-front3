@@ -1,0 +1,13 @@
+<h6>Achats</h6>
+<ul style="list-style-type: square; padding-inline-start: 40px;">
+    @for (stat of purchaseStats; track stat) {
+        <li>{{stat.date | date:'dd/MM/yyyy'}} : {{stat.amount}} &euro; ({{stat.statType}})</li>
+    }
+</ul>
+
+<h6>Réservations</h6>
+<ul style="list-style-type: square; padding-inline-start: 40px;">
+    @for (stat of bookingStats; track stat) {
+        <li>{{stat.date | date:'dd/MM/yyyy'}} : ({{stat.statType}})</li>
+    }
+</ul>

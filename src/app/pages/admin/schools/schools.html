@@ -7,7 +7,7 @@
 <p-toast />
 <p-table
     #dt
-    [value]="schools"
+    [value]="objects"
     [rows]="10"
     [paginator]="true"
     [globalFilterFields]="['name', 'address', 'email']"
@@ -20,7 +20,7 @@
 >
     <ng-template #caption>
         <div class="flex items-center justify-between">
-            <h5 class="m-0">Ecoles ({{schools.length}})</h5>
+            <h5 class="m-0">Ecoles ({{objects.length}})</h5>
             <p-iconfield>
                 <p-inputicon class="pi pi-search" />
                 <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Chercher..." />
@@ -52,8 +52,9 @@
             <td>{{school.address }}</td>
             <td>{{school.email}}</td>
             <td>
-                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editSchool(school)" />
-                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteSchool(school)" />
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEditSchool(school)" />
+                <p-button icon="pi pi-chart-bar" class="mr-2" [rounded]="true" [outlined]="true" (click)="onSchoolStats(school)" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDeleteSchool(school)" />
             </td>
         </tr>
     </ng-template>

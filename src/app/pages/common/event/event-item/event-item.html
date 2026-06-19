@@ -41,7 +41,7 @@
                                 {{event().room!.name}}
                             }
                         } @else {
-                            {{event().address}}
+                            {{event() | event:'place'}}
                         }
                     </span>
                 </div>

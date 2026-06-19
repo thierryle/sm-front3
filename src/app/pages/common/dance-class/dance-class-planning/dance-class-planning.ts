@@ -38,8 +38,6 @@ export class DanceClassPlanning {
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     school = input.required<SchoolWithPricesAndClosedDatesDto>();
 
-    readonly refDaysOfWeek: CodeLabel[] = daysOfWeek;
-
     rooms: RoomDto[] | undefined;
     // daysOfWeek: CodeLabel[] | undefined;
     // danceClassToBook: DanceClass;
@@ -86,7 +84,7 @@ export class DanceClassPlanning {
         });
 
         this.danceClassesByDay = [];
-        this.refDaysOfWeek.forEach((dayOfWeek: CodeLabel) => {
+        daysOfWeek.forEach((dayOfWeek: CodeLabel) => {
             const danceClassesOfADay = danceClasses.filter((danceClass: DanceClassWithTeachersDto) => danceClass.dayOfWeek === dayOfWeek.code);
             if (danceClassesOfADay.length > 0) {
                 const danceClassesByRoom: Map<string, Array<DanceClassWithTeachersDto>> = new Map();

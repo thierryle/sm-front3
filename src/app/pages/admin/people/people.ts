@@ -1,5 +1,4 @@
 import {Component, inject, signal} from '@angular/core';
-import {ActivatedRoute} from "@angular/router";
 import {ButtonModule} from "primeng/button";
 import {ConfirmDialogModule} from "primeng/confirmdialog";
 import {CommonModule} from "@angular/common";
@@ -18,6 +17,9 @@ import {EditTab, SIZE_MD} from "@/services/referentiel-service";
 import {DialogModule} from "primeng/dialog";
 import {InputTextModule} from "primeng/inputtext";
 import {InputIconModule} from "primeng/inputicon";
+import {BaseList} from "@/pages/common/base-list";
+import {PersonStats} from "@/pages/common/person/person-stats/person-stats";
+import {SecurityService} from "@/security/security-service";
 
 @Component({
     selector: 'app-people',
@@ -38,18 +40,14 @@ import {InputIconModule} from "primeng/inputicon";
     standalone: true,
     styleUrl: './people.scss'
 })
-export class People {
-    route = inject(ActivatedRoute);
+export class People extends BaseList<PersonDto> {
     personControllerService = inject(PersonControllerService);
-    dialogService = inject(DialogService);
-    messageService = inject(MessageService);
-    confirmationService = inject(ConfirmationService);
+    securityService = inject(SecurityService);
 
-    people: Array<PersonDto> = this.route.snapshot.data['people'];
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
 
     onCreate() {
-        const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
             data: {
                 object: signal<PersonDetailDto | undefined>(undefined),
                 schools: this.schools,
@@ -69,12 +67,10 @@ export class People {
             }
         });
 
-        personDialogRef?.onClose.subscribe((updated: boolean) => {
+        dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
-                this.personControllerService.findPeopleByCriteria().subscribe(updated => {
-                    this.people = updated;
-                });
+                this.refresh();
             }
         });
     }
@@ -83,9 +79,9 @@ export class People {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
-    editPerson(person: PersonDto) {
+    onEdit(person: PersonDto) {
         this.personControllerService.findPersonById(person.id!).subscribe((result: PersonDetailDto) => {
-            const personDialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
+            const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
                 data: {
                     object: signal<PersonDetailDto | undefined>(result),
                     schools: this.schools,
@@ -102,18 +98,16 @@ export class People {
                 }
             });
 
-            personDialogRef?.onClose.subscribe((updated: boolean) => {
+            dialogRef?.onClose.subscribe((updated: boolean) => {
                 if (updated) {
                     this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
-                    this.personControllerService.findPeopleByCriteria().subscribe(updated => {
-                        this.people = updated;
-                    });
+                    this.refresh();
                 }
             });
         });
     }
 
-    deletePerson(person: PersonDto) {
+    onDelete(person: PersonDto) {
         this.confirmationService.confirm({
             message: `Etes-vous sûr de vouloir supprimer ${person.firstName} ${person.lastName} ?`,
             header: 'Suppression',
@@ -121,11 +115,33 @@ export class People {
             accept: () => {
                 this.personControllerService.deletePersonById(person.id!).subscribe(() => {
                     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                    this.personControllerService.findPeopleByCriteria().subscribe(updated => {
-                        this.people = updated;
-                    });
+                    this.refresh();
                 });
             }
+        });
+    }
+
+    onStats(person: PersonDto) {
+        this.dialogService.open(PersonStats, {
+            header: `Statistiques de ${person.firstName} ${person.lastName}`,
+            data: {
+                object: signal<PersonDto>(person)
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            closable: true
+        });
+    }
+
+    onViewAs(person: PersonDto) {
+        this.securityService.viewAs(person.id!).subscribe(() => {
+           console.log('viewAs OK');
+        });
+    }
+
+    private refresh() {
+        this.personControllerService.findPeopleByCriteria().subscribe(updated => {
+            this.objects = updated;
         });
     }
 }

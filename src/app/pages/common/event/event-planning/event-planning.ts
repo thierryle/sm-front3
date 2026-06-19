@@ -1,4 +1,4 @@
-import {Component, computed, inject, input, signal} from '@angular/core';
+import {Component, computed, inject, input, output, signal} from '@angular/core';
 import {EventWithTeachersDto, PersonDto, SessionIdDto, StripeControllerService} from "sm-swagger-client";
 import {EventItem} from "@/pages/common/event/event-item/event-item";
 import {CardModule} from 'primeng/card';
@@ -13,6 +13,9 @@ import {EventAction} from "@/pages/common/event-action";
 import {Router} from "@angular/router";
 import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
+import {MessageService} from "primeng/api";
+import UserStateEnum = EventWithTeachersDto.UserStateEnum;
+import {Toast} from "primeng/toast";
 
 interface Teacher {
     id: number;
@@ -26,22 +29,27 @@ interface Teacher {
         CardModule,
         SelectModule,
         FormsModule,
-        InputFrame
+        InputFrame,
+        Toast
     ],
     templateUrl: './event-planning.html',
     standalone: true,
     styleUrl: './event-planning.scss',
-    providers: [DialogService]
+    providers: [DialogService, MessageService]
 })
 export class EventPlanning {
     router = inject(Router);
     dialogService = inject(DialogService);
     stripeControllerService = inject(StripeControllerService);
     securityService = inject(SecurityService);
+    messageService = inject(MessageService);
     // user: UserPrincipal | null = this.securityService.getStoredUser();
 
     user = input<UserPrincipal | null>(null);
     events = input.required<Array<EventWithTeachersDto>>();
+    inside = input<boolean>(false);
+    registered = output();
+
     filteredEvents = computed(() => this.selectedTeacher() === -1 ? this.events()
         : this.events().filter(event => event.teachers && event.teachers!.find(teacher => teacher.id === this.selectedTeacher())));
 
@@ -68,6 +76,7 @@ export class EventPlanning {
                 submit: new Subject<EventAction | null>(),
                 valid: signal<boolean>(true),
                 hasServices: signal<boolean>(false),
+                inside: this.inside,
                 user: signal<UserPrincipal | null>(this.user())
             },
             focusOnShow: false,
@@ -86,7 +95,22 @@ export class EventPlanning {
             if (eventAction) {
                 if (eventAction.userState) {
                     // La réservation a été faite
-                    this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: eventAction.userState}});
+                    if (this.inside()) {
+                        switch (eventAction.userState) {
+                            case UserStateEnum.Registered:
+                                this.messageService.add({severity: 'success', summary: 'Inscription', detail: 'Vous avez bien été inscrit.'});
+                                break;
+                            case UserStateEnum.WaitingList:
+                                this.messageService.add({severity: 'warn', summary: 'Inscription', detail: 'Vous êtes inscrit en liste d\'attente.'});
+                                break;
+                            case UserStateEnum.Available:
+                                this.messageService.add({severity: 'info', summary: 'Inscription', detail: 'Vous avez été désinscrit.'});
+                                break;
+                        }
+                        this.registered.emit();
+                    } else {
+                        this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: eventAction.userState}});
+                    }
                 } else if (eventAction.cart) {
                     // Le paiement a été préparée
                     if (this.user()) {
@@ -98,16 +122,10 @@ export class EventPlanning {
                         this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {cart: eventAction.cart}});
                     }
                 } else if (eventAction.event) {
-                    // Utilisateur pas connecté
+                    // L'événement est gratuit et l'utilisateur n'est pas connecté
                     this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {event: eventAction.event}});
                 }
             }
         });
-
-        // eventDialogRef?.onClose.subscribe((userState: UserStateEnum | undefined) => {
-        //     if (userState) {
-        //         this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: userState}});
-        //     }
-        // });
     }
 }

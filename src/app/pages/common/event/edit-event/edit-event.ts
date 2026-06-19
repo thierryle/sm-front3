@@ -114,11 +114,12 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
                     );
                 }
                 return this.eventControllerService.updateEvent(eventDto).pipe(
-                    map(() => false)
+                    map(() => true)
                 );
             case EditTab.Image:
                 const image: ImageDetailDto = this.eventFormService.toImageBean(this.imageForm);
                 return this.imageControllerService.setEventImage(this.object()!.id!, image).pipe(
+                    map(() => true)
                 );
             default:
                 return of(false);

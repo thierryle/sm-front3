@@ -6,7 +6,6 @@ import {SubscriptionDto} from "sm-swagger-client";
     name: 'subscriptionType'
 })
 export class SubscriptionTypePipe implements PipeTransform {
-
   transform(value: SubscriptionDto.TypeEnum): string {
     switch (value) {
         case 'NUMBER_ONLINE':

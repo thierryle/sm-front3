@@ -12,6 +12,7 @@ import {Button} from "primeng/button";
 import {TableModule} from "primeng/table";
 import {Toast} from "primeng/toast";
 import {ConfirmDialog} from "primeng/confirmdialog";
+import {SchoolStats} from "@/pages/common/school/school-stats/school-stats";
 
 @Component({
     selector: 'app-director-schools',
@@ -34,7 +35,7 @@ export class DirectorSchools {
 
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
 
-    editSchool(school: SchoolDetailDto) {
+    onEditSchool(school: SchoolDetailDto) {
         this.schoolControllerService.findSchoolById(school.id!).subscribe((result: SchoolWithPricesAndClosedDatesDto) => {
             const schoolDialogRef: DynamicDialogRef | null = this.dialogService.open(EditSchool, {
                 data: {
@@ -60,6 +61,18 @@ export class DirectorSchools {
                     });
                 }
             });
+        });
+    }
+
+    onSchoolStats(school: SchoolDetailDto) {
+        this.dialogService.open(SchoolStats, {
+            header: `Statistiques de l'école ${school.name}`,
+            data: {
+                object: signal<SchoolDetailDto>(school)
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            closable: true
         });
     }
 }

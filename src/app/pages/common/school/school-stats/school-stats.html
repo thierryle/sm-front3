@@ -1,0 +1,103 @@
+<p-select class="mb-4" [(ngModel)]="selectedYear" inputId="selectedYear" [options]="years" (onChange)="onYearChange($event.value)" />
+
+@if (monthlyStatPeriods) {
+    @for (statPeriod of monthlyStatPeriods; track statPeriod) {
+        <h6>{{statPeriod.label}}</h6>
+        <ul class="p-0 mx-0 mt-0 mb-6 list-none">
+            <li class="flex items-center py-2 border-b border-surface">
+                <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                    <i class="pi pi-dollar text-blue-500"></i>
+                </div>
+                <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                    Achat : {{statPeriod.amount}} &euro;
+                </span>
+            </li>
+            <li class="flex items-center py-2 border-b border-surface">
+                <div class="w-8 h-8 flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-full mr-4 shrink-0">
+                    <i class="pi pi-book text-orange-500"></i>
+                </div>
+                <span class="text-surface-700 dark:text-surface-100 leading-normal">
+                    Réservations : {{statPeriod.number}}
+                </span>
+            </li>
+            @if ((statPeriod.eventNumber && statPeriod.eventNumber > 0) || (statPeriod.eventAmount && statPeriod.eventAmount > 0)) {
+                <li class="flex items-center py-2 border-b border-surface">
+                    <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                        <i class="pi pi-dollar text-blue-500"></i>
+                    </div>
+                    <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                        Achat événements : {{statPeriod.eventAmount}} &euro;
+                    </span>
+                </li>
+                <li class="flex items-center py-2 border-b border-surface">
+                    <div class="w-8 h-8 flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-full mr-4 shrink-0">
+                        <i class="pi pi-book text-orange-500"></i>
+                    </div>
+                    <span class="text-surface-700 dark:text-surface-100 leading-normal">
+                        Réservations événements : {{statPeriod.eventNumber}}
+                    </span>
+                </li>
+            }
+            @if (statPeriod.registrationOnlyAmount && statPeriod.registrationOnlyAmount > 0) {
+                <li class="flex items-center py-2 border-b border-surface">
+                    <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                        <i class="pi pi-dollar text-blue-500"></i>
+                    </div>
+                    <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                        Achat adhésions uniques : {{statPeriod.registrationOnlyAmount}} &euro;
+                    </span>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@if (annualStatPeriod) {
+    <h5>{{annualStatPeriod.label}}</h5>
+    <ul class="p-0 mx-0 mt-0 mb-6 list-none">
+        <li class="flex items-center py-2 border-b border-surface">
+            <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                <i class="pi pi-dollar text-blue-500"></i>
+            </div>
+            <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                    Achat : {{annualStatPeriod.amount}} &euro;
+                </span>
+        </li>
+        <li class="flex items-center py-2 border-b border-surface">
+            <div class="w-8 h-8 flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-full mr-4 shrink-0">
+                <i class="pi pi-book text-orange-500"></i>
+            </div>
+            <span class="text-surface-700 dark:text-surface-100 leading-normal">
+                    Réservations : {{annualStatPeriod.number}}
+                </span>
+        </li>
+        @if ((annualStatPeriod.eventNumber && annualStatPeriod.eventNumber > 0) || (annualStatPeriod.eventAmount && annualStatPeriod.eventAmount > 0)) {
+            <li class="flex items-center py-2 border-b border-surface">
+                <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                    <i class="pi pi-dollar text-blue-500"></i>
+                </div>
+                <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                        Achat événements : {{annualStatPeriod.eventAmount}} &euro;
+                    </span>
+            </li>
+            <li class="flex items-center py-2 border-b border-surface">
+                <div class="w-8 h-8 flex items-center justify-center bg-orange-100 dark:bg-orange-400/10 rounded-full mr-4 shrink-0">
+                    <i class="pi pi-book text-orange-500"></i>
+                </div>
+                <span class="text-surface-700 dark:text-surface-100 leading-normal">
+                        Réservations événements : {{annualStatPeriod.eventNumber}}
+                    </span>
+            </li>
+        }
+        @if (annualStatPeriod.registrationOnlyAmount && annualStatPeriod.registrationOnlyAmount > 0) {
+            <li class="flex items-center py-2 border-b border-surface">
+                <div class="w-8 h-8 flex items-center justify-center bg-blue-100 dark:bg-blue-400/10 rounded-full mr-4 shrink-0">
+                    <i class="pi pi-dollar text-blue-500"></i>
+                </div>
+                <span class="text-surface-900 dark:text-surface-0 leading-normal">
+                        Achat adhésions uniques : {{annualStatPeriod.registrationOnlyAmount}} &euro;
+                    </span>
+            </li>
+        }
+    </ul>
+}

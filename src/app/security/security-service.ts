@@ -1,5 +1,5 @@
-import {inject, Injectable} from '@angular/core';
-import {AuthControllerService, LoginDto, PersonDto, RegisterDto, TokenDto} from 'sm-swagger-client';
+import {inject, Injectable, signal} from '@angular/core';
+import {AuthControllerService, IdDto, LoginDto, PersonDto, RegisterDto, TokenDto} from 'sm-swagger-client';
 import {UserPrincipal} from "@/security/user-principal";
 import {catchError, Observable, of} from "rxjs";
 import {HttpErrorResponse, HttpResponse} from "@angular/common/http";
@@ -10,9 +10,13 @@ import {AuthResult} from "@/security/auth-result";
   providedIn: 'root'
 })
 export class SecurityService {
-    protected key: string = 'auth_app_token';
     // user: BehaviorSubject<UserPrincipal | null> = new BehaviorSubject<UserPrincipal | null>(null);
     authControllerService: AuthControllerService = inject(AuthControllerService);
+
+    private key: string = 'auth_app_token';
+    private backupKey: string = 'backup_auth_app_token';
+    // backupToken?: string;
+    viewAsMode = signal<boolean>(localStorage.getItem(this.backupKey) !== null);
 
     authenticate(loginDto: LoginDto): Observable<AuthResult> {
         return this.authControllerService.login(loginDto, 'response').pipe(
@@ -32,7 +36,40 @@ export class SecurityService {
             catchError(error => of(this.handleErrorResponse(error))));
     }
 
-    protected handleErrorResponse(error: any): AuthResult {
+    viewAs(personId: number): Observable<UserPrincipal | null> {
+        const idDto: IdDto = {
+            id: personId
+        };
+        return this.authControllerService.viewAs(idDto).pipe(
+            map((token: TokenDto) => {
+                const userPrincipal: UserPrincipal = UserPrincipal.fromToken(token.token!);
+                if (userPrincipal.status === PersonDto.StatusEnum.Active) {
+                    // this.backupToken = localStorage.getItem(this.key)!;
+                    localStorage.setItem(this.backupKey, localStorage.getItem(this.key)!);
+                    localStorage.setItem(this.key, JSON.stringify(userPrincipal));
+                    this.viewAsMode.set(true);
+                    return userPrincipal;
+                }
+                return null;
+            })
+        );
+
+        // subscribe((token: TokenDto) => {
+        //     const userPrincipal: UserPrincipal = UserPrincipal.fromToken(token.token!);
+        //     if (userPrincipal.status === PersonDto.StatusEnum.Active) {
+        //         this.backupToken = localStorage.getItem(this.key)!;
+        //         localStorage.setItem(this.key, JSON.stringify(userPrincipal));
+        //     }
+        // });
+    }
+
+    stopViewAs() {
+        localStorage.setItem(this.key, localStorage.getItem(this.backupKey)!);
+        localStorage.removeItem(this.backupKey);
+        this.viewAsMode.set(false);
+    }
+
+    private handleErrorResponse(error: any): AuthResult {
         console.error('Erreur d\'authentification', error);
         if (error instanceof HttpErrorResponse) {
             return new AuthResult(false, error.status, error.message);
@@ -40,7 +77,7 @@ export class SecurityService {
         return new AuthResult(false, null, 'Erreur d\'authentification inconnue');
     }
 
-    protected handleResponse(response: HttpResponse<TokenDto>): AuthResult {
+    private handleResponse(response: HttpResponse<TokenDto>): AuthResult {
         if (!response.body || !response.body.token) {
             return new AuthResult(false, response.status, 'Token non-trouvé');
         }
@@ -75,7 +112,7 @@ export class SecurityService {
     //     );
     // }
 
-    getStoredUser() {
+    getStoredUser(): UserPrincipal | null {
         const raw = localStorage.getItem(this.key);
         if (raw) {
             const userPrincipal: UserPrincipal = UserPrincipal.fromPlain(JSON.parse(raw));
@@ -85,6 +122,4 @@ export class SecurityService {
         }
         return null;
     }
-
-
 }

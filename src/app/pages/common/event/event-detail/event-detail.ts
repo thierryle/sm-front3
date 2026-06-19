@@ -52,6 +52,7 @@ export class EventDetail {
     valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
     hasServices: WritableSignal<boolean> = this.dialogConfig.data.hasServices;
     user: WritableSignal<UserPrincipal | null> = this.dialogConfig.data.user;
+    inside: WritableSignal<boolean> = this.dialogConfig.data.inside;
 
     imageData: string | undefined;
     serviceForm: FormGroup | undefined;
@@ -142,6 +143,8 @@ export class EventDetail {
                 });
             }
         });
+
+        console.log('INSIDE : ', this.inside());
     }
 
     private newServiceAndTimesForm(serviceAndTimes: EventServAndTimesDto): FormGroup {
@@ -194,7 +197,7 @@ export class EventDetail {
                 quantity: eventAction.nbStudents
             }],
             successUrl: '/booking/' + this.event().school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.event().school!.id + '/planning'
+            cancelUrl: this.inside() ? '/student/events' : '/booking/' + this.event().school!.id + '/planning'
         };
         if (this.servicesAndTimes && this.servicesAndTimes.length > 0) {
             const cartItems: CartItemDto[] = this.toBean();

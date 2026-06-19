@@ -34,7 +34,8 @@
             <td>{{school.address }}</td>
             <td>{{school.email}}</td>
             <td>
-                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editSchool(school)" />
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEditSchool(school)" />
+                <p-button icon="pi pi-chart-bar" class="mr-2" [rounded]="true" [outlined]="true" (click)="onSchoolStats(school)" />
             </td>
         </tr>
     </ng-template>

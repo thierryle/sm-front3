@@ -1,0 +1,30 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mt-2 mb-32">
+        @if (creating) {
+            @if (filteredStudents) {
+                <app-input-frame for="personId" label="Adhérent" [invalid]="isInvalid(form, 'personId')">
+                    <p-autoComplete inputId="personId" formControlName="personId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'personId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name" optionValue="id" />
+                </app-input-frame>
+            }
+        } @else {
+            <app-input-frame for="personName" label="Adhérent">
+                <input type="text" pInputText id="personName" fluid [disabled]="true" value="{{object()!.person!.firstName}} {{object()!.person!.lastName}}" />
+            </app-input-frame>
+        }
+
+        <!-- Ecole et salle -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="type" label="Type d'abonnement" [invalid]="isInvalid(form, 'type')">
+                    <p-select formControlName="type" inputId="type" [options]="schoolSubscriptionTypes" [invalid]="isInvalid(form, 'type')" optionLabel="label" optionValue="code" fluid />
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="number" label="Nombre de cours" [invalid]="isInvalid(form, 'number')">
+                    <input type="text" pInputText formControlName="number" id="number" [invalid]="isInvalid(form, 'number')" fluid />
+                </app-input-frame>
+            </div>
+        </div>
+    </div>
+</form>
+

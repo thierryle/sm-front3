@@ -127,7 +127,7 @@ export class Events {
     }
 
     onViewRegistrations(event: EventWithTeachersDto) {
-        const eventDialogRef: DynamicDialogRef | null = this.dialogService.open(EventRegistrations, {
+        this.dialogService.open(EventRegistrations, {
             header: `Réservations de l'événement ${event.name}`,
             data: {
                 object: signal<EventWithTeachersDto>(event),

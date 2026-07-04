@@ -11,6 +11,7 @@ import {RegisterWithFee} from "@/pages/booking/register-with-fee/register-with-f
 import {userResolver} from "@/pages/resolvers/user-resolver";
 import {nbDaysLeftResolver} from "@/pages/resolvers/nb-days-left-resolver";
 import {Subscription} from "@/pages/booking/subscription/subscription";
+import {Summary} from "@/pages/booking/summary/summary";
 
 export default [
     {
@@ -42,6 +43,10 @@ export default [
             {
                 path: 'register-with-fee',
                 component: RegisterWithFee
+            },
+            {
+                path: 'summary',
+                component: Summary
             },
             {
                 path: 'result/:cartId/:sessionId',

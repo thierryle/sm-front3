@@ -53,9 +53,10 @@ export class Connexion {
     private eventControllerService = inject(EventControllerService);
 
     // cartDto: CartDto = this.router.getCurrentNavigation()?.extras?.state?.['cart'];
-    cart: CartDto = this.router.currentNavigation()?.extras?.state?.['cart'];
-    event: EventIdAndNbStudentsDto = this.router.currentNavigation()?.extras?.state?.['event'];
-    bookList: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
+    cart?: CartDto = this.router.currentNavigation()?.extras?.state?.['cart'];
+    event?: EventIdAndNbStudentsDto = this.router.currentNavigation()?.extras?.state?.['event'];
+    bookList?: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
+    danceClasses?: Array<number> = this.router.currentNavigation()?.extras?.state?.['danceClasses'];
     schoolId: number | undefined;
 
     formBuilder = inject(FormBuilder);
@@ -196,20 +197,22 @@ export class Connexion {
             this.handleEvent();
         } else if (this.bookList) {
             this.router.navigate(['booking', this.schoolId, 'subscription'], {state: {bookList: this.bookList}});
+        } else if (this.danceClasses) {
+            this.router.navigate(['booking', this.schoolId, 'summary'], {state: {danceClasses: this.danceClasses}});
         } else {
             this.router.navigate(['']);
         }
     }
 
     private handleCart() {
-        this.stripeControllerService.createSession(this.cart).subscribe((sessionIdDto: SessionIdDto) => {
+        this.stripeControllerService.createSession(this.cart!).subscribe((sessionIdDto: SessionIdDto) => {
             console.log('URL Stripe : ' + sessionIdDto.url);
             window.location.href = sessionIdDto.url!;
         });
     }
 
     private handleEvent() {
-        this.eventControllerService.bookEvent(this.event).subscribe((userState: string) => {
+        this.eventControllerService.bookEvent(this.event!).subscribe((userState: string) => {
             this.router.navigate(['booking', this.schoolId, 'result'], {state: {userState: userState}});
         });
     }

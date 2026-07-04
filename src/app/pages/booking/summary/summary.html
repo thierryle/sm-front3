@@ -1,0 +1,19 @@
+<div class="pt-8 px-64">
+    <p-card header="Votre sélection">
+        <div class="px-64 py-4">
+            @if (danceClassesAndPrices) {
+                @for (danceClassAndPrice of danceClassesAndPrices; track danceClassAndPrice.danceClass!.id) {
+                    <p>
+                        {{danceClassAndPrice.danceClass! | danceClass:"summary"}}<br />
+                        {{danceClassAndPrice.price!.value}} &euro; (cours N°{{danceClassAndPrice.rank}})<br />
+                    </p>
+                }
+            }
+            @if (administrationFee) {
+                <p>Frais d'adhésion : {{administrationFee}}</p>
+            }
+            <p>Total : {{total}}</p>
+            <p-button label="Valider" styleClass="mt-8" fluid (click)="validate()"></p-button>
+        </div>
+    </p-card>
+</div>

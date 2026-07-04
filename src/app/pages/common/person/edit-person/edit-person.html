@@ -64,30 +64,32 @@
             }
 
             <!-- Relations -->
-            <hr />
-            <label class="block font-bold">Ecoles</label>
-            <div formArrayName="schoolRelations">
-                @for (schoolRelation of schoolRelations.controls; track schoolRelation; let i = $index) {
-                    <div [formGroupName]="i">
-                        <div class="grid grid-cols-12 gap-4 mb-2">
-                            <div class="col-span-6">
-                                <app-input-frame for="schoolId" label="Ecole" [invalid]="isSchoolRelationInvalid('schoolId', i)">
-                                    <p-select formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="name" optionValue="id" fluid />
-                                </app-input-frame>
-                            </div>
-                            <div class="col-span-5">
-                                <app-input-frame for="role" label="Rôle" [invalid]="isSchoolRelationInvalid('role', i)">
-                                    <p-select formControlName="role" inputId="role" [options]="schoolRoles" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="label" optionValue="code" fluid />
-                                </app-input-frame>
-                            </div>
-                            <div class="col-span-1">
-                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteSchoolRelation(i)" [rounded]="true" [outlined]="true" />
+            @if (role() === 'ADMIN' || role() === 'DIRECTOR') {
+                <hr />
+                <label class="block font-bold">Ecoles</label>
+                <div formArrayName="schoolRelations">
+                    @for (schoolRelation of schoolRelations.controls; track schoolRelation; let i = $index) {
+                        <div [formGroupName]="i">
+                            <div class="grid grid-cols-12 gap-4 mb-2">
+                                <div class="col-span-6">
+                                    <app-input-frame for="schoolId" label="Ecole" [invalid]="isSchoolRelationInvalid('schoolId', i)">
+                                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="name" optionValue="id" fluid />
+                                    </app-input-frame>
+                                </div>
+                                <div class="col-span-5">
+                                    <app-input-frame for="role" label="Rôle" [invalid]="isSchoolRelationInvalid('role', i)">
+                                        <p-select formControlName="role" inputId="role" [options]="schoolRoles" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="label" optionValue="code" fluid />
+                                    </app-input-frame>
+                                </div>
+                                <div class="col-span-1">
+                                    <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteSchoolRelation(i)" [rounded]="true" [outlined]="true" />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-            <p-button label="Ajouter une école" (click)="addSchoolRelation()" />
+                    }
+                </div>
+                <p-button label="Ajouter une école" (click)="addSchoolRelation()" />
+            }
 
             <!-- Cours -->
             @if (role() === 'DIRECTOR' && allDanceClasses && personDanceClasses) {

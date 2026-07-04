@@ -1,5 +1,10 @@
 import {Component, inject} from '@angular/core';
-import {DanceClassWithTeachersDto, EventWithTeachersDto, SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
+import {
+    DanceClassWithTeachersDto,
+    EventWithTeachersDto,
+    PriceDto,
+    SchoolWithPricesAndClosedDatesDto
+} from "sm-swagger-client";
 import {ActivatedRoute, RouterLink} from "@angular/router";
 import {EventPlanning} from "@/pages/common/event/event-planning/event-planning";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
@@ -7,6 +12,8 @@ import {CardModule} from "primeng/card";
 import {DanceClassPlanning} from "@/pages/common/dance-class/dance-class-planning/dance-class-planning";
 import {UserPrincipal} from "@/security/user-principal";
 import {TabInfo} from "@/services/referentiel-service";
+import {AnnualPlanning} from "@/pages/common/dance-class/annual-planning/annual-planning";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 
 @Component({
     selector: 'app-planning',
@@ -19,6 +26,7 @@ import {TabInfo} from "@/services/referentiel-service";
         Tabs,
         CardModule,
         DanceClassPlanning,
+        AnnualPlanning,
         RouterLink
     ],
     templateUrl: './planning.html',
@@ -38,11 +46,20 @@ export class Planning {
 
     constructor() {
         if (this.danceClasses && this.danceClasses.length > 0) {
-            this.tabsInfos.push({
-                code: 'CLASS',
-                title: 'Cours réguliers',
-                index: 0
-            });
+            if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Number || price.subscriptionType === SubscriptionTypeEnum.NumberOnline)) {
+                this.tabsInfos.push({
+                    code: 'CLASS',
+                    title: 'Cours à l\'unité',
+                    index: 0
+                });
+            }
+            if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Annual)) {
+                this.tabsInfos.push({
+                    code: 'ANNUAL',
+                    title: 'Cours à l\'année',
+                    index: this.tabsInfos.length
+                });
+            }
         }
         if (this.events && this.events.length > 0) {
             this.tabsInfos.push({

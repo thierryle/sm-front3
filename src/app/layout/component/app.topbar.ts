@@ -1,19 +1,36 @@
-import {Component, computed, inject} from '@angular/core';
-import { MenuItem } from 'primeng/api';
+import {Component, computed, inject, OnInit, signal} from '@angular/core';
+import {MenuItem, MessageService} from 'primeng/api';
 import {Router, RouterModule} from '@angular/router';
-import { CommonModule } from '@angular/common';
-import { StyleClassModule } from 'primeng/styleclass';
-import { AppConfigurator } from './app.configurator';
-import { LayoutService } from '../service/layout.service';
-import {Divider} from "primeng/divider";
+import {CommonModule} from '@angular/common';
+import {StyleClassModule} from 'primeng/styleclass';
+import {AppConfigurator} from './app.configurator';
+import {LayoutService} from '../service/layout.service';
 import {SecurityService} from "@/security/security-service";
 import {Button} from "primeng/button";
+import {UserPrincipal} from "@/security/user-principal";
+import {
+    ImageControllerService,
+    ImageDetailDto,
+    PersonControllerService, PersonDetailDto
+} from "sm-swagger-client";
+import {Avatar} from "primeng/avatar";
+import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
+import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
+import {Subject} from "rxjs";
+import {EditTab, SIZE_MD} from "@/services/referentiel-service";
+import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
+import {Footer} from "@/pages/common/footer/footer";
+import {ConfirmDialog} from "primeng/confirmdialog";
+import {Toast} from "primeng/toast";
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, Button],
-    template: ` <div class="layout-topbar">
+    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, Button, Avatar, Toast],
+    providers: [DialogService, MessageService],
+    template: `
+    <p-toast />
+    <div class="layout-topbar">
         <div class="layout-topbar-logo-container">
             <button class="layout-menu-button layout-topbar-action" (click)="layoutService.onMenuToggle()">
                 <i class="pi pi-bars"></i>
@@ -92,11 +109,16 @@ import {Button} from "primeng/button";
                             leaveActiveClass="animate-fadeout"
                             [hideOnOutsideClick]="true"
                         >
-                            <i class="pi pi-user"></i>
-                            <span>Profile</span>
+                            @if (avatarData()) {
+                                <p-avatar [image]="avatarData()" shape="circle" [style]="{'width': '2.5rem', 'height': '2.5rem'}" />
+                            } @else {
+                                <i class="pi pi-user"></i>
+                                <span>Profile</span>
+                            }
                         </button>
                         <div class="hidden absolute top-13 right-0 w-72 p-2 bg-surface-0 dark:bg-surface-900 border border-surface rounded-border origin-top shadow-[0px_3px_5px_rgba(0,0,0,0.02),0px_0px_2px_rgba(0,0,0,0.05),0px_1px_4px_rgba(0,0,0,0.08)]">
-                            <div><a class="link" [routerLink]="['/profile']" pStyleClass="@grandparent" toggleClass="hidden">Profil</a></div>
+<!--                            <div><a class="link" [routerLink]="['/profile']" pStyleClass="@grandparent" toggleClass="hidden">Profil</a></div>-->
+                            <div><a class="link" (click)="editProfile()" pStyleClass="@grandparent" toggleClass="hidden">Profil</a></div>
                             <div><a class="link" (click)="logout()">Déconnexion</a></div>
                         </div>
                     </div>
@@ -105,13 +127,28 @@ import {Button} from "primeng/button";
         </div>
     </div>`
 })
-export class AppTopbar {
+export class AppTopbar implements OnInit {
     securityService = inject(SecurityService);
+    imageControllerService = inject(ImageControllerService);
+    personControllerService = inject(PersonControllerService);
+    dialogService = inject(DialogService);
+    messageService = inject(MessageService);
+
+    layoutService = inject(LayoutService);
     router = inject(Router);
     items!: MenuItem[];
     viewAsMode = computed(() => this.securityService.viewAsMode());
+    avatarData = computed(() => this.layoutService.avatarData());
 
-    constructor(public layoutService: LayoutService) {}
+    ngOnInit(): void {
+        const user: UserPrincipal | null = this.securityService.getStoredUser();
+        this.imageControllerService.findThumbnailByPersonId(user!.id!).subscribe((image: ImageDetailDto) => {
+            if (image) {
+                // this.layoutService.avatarData.set('data:' + image.contentType + ';base64,' + image.data);
+                this.layoutService.avatarData.set(`data:${image.contentType};base64,${image.data}`);
+            }
+        });
+    }
 
     toggleDarkMode() {
         this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));
@@ -124,5 +161,32 @@ export class AppTopbar {
 
     stopViewAs() {
         this.securityService.stopViewAs();
+    }
+
+    editProfile() {
+        this.personControllerService.findConnectedPerson().subscribe((person: PersonDetailDto) => {
+            const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
+                data: {
+                    object: signal<PersonDetailDto | undefined>(person),
+                    submit: new Subject<boolean>(),
+                    valid: signal<boolean>(false),
+                    tab: signal<EditTab>(EditTab.Infos),
+                    role: signal<string>('STUDENT')
+                },
+                focusOnShow: false,
+                width: SIZE_MD,
+                templates: {
+                    header: HeaderPerson,
+                    footer: Footer
+                }
+            });
+
+            dialogRef?.onClose.subscribe((updated: boolean) => {
+                if (updated) {
+                    this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
+                }
+            });
+        });
+
     }
 }

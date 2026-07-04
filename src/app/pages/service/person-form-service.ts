@@ -7,10 +7,10 @@ import {
     PersonControllerService,
     PersonDetailDto,
     ResetPasswordDto,
-    SchoolRelationDto
+    SchoolRelationDto,
+    PersonDetailAndDanceClassesDto
 } from "sm-swagger-client";
 import {existingEmailValidator} from "@/validators/existing-email.validator";
-import {PersonDetailAndDanceClassesDto} from "../../../../projects/sm-swagger-client/src";
 
 @Injectable({
   providedIn: 'root'

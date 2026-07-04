@@ -10,12 +10,19 @@
                 <p-tabpanels>
                     @for (tabInfo of tabsInfos; track tabInfo.index) {
                         <p-tabpanel value="{{tabInfo.index}}">
-                            <p class="m-0 px-16">
-                                @switch (tabInfo.code) {
-                                    @case ('CLASS') {
+                            @switch (tabInfo.code) {
+                                @case ('CLASS') {
+                                    <p class="m-0 px-16">
                                         <app-dance-class-planning [user]="user" [school]="school" [danceClasses]="danceClasses"></app-dance-class-planning>
-                                    }
-                                    @case ('EVENT') {
+                                    </p>
+                                }
+                                @case ('ANNUAL') {
+                                    <p class="m-0 px-8">
+                                        <app-annual-planning [user]="user" [school]="school" [danceClasses]="danceClasses"></app-annual-planning>
+                                    </p>
+                                }
+                                @case ('EVENT') {
+                                    <p class="m-0 px-16">
                                         @if (hasRegistrationOnlyPrices) {
                                             <div class="text-right mb-2">
                                                 @if (nbDaysLeft && nbDaysLeft <= 30 && nbDaysLeft > 0) {
@@ -26,9 +33,9 @@
                                             </div>
                                         }
                                         <app-event-planning [user]="user" [events]="events" [inside]="false"></app-event-planning>
-                                    }
+                                    </p>
                                 }
-                            </p>
+                            }
                         </p-tabpanel>
                     }
                 </p-tabpanels>

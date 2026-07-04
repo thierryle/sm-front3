@@ -156,7 +156,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     }
 
     private updatePerson(): Observable<PersonDetailDto> {
-        if (this.role() === 'ADMIN') {
+        if (this.role() === 'ADMIN' || this.role() === 'STUDENT') {
             const personDetailDto: PersonDetailDto = this.personFormService.toBean(this.form);
             return this.personControllerService.updatePerson(personDetailDto);
         }

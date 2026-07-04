@@ -18,6 +18,13 @@ import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {Select} from "primeng/select";
 import {Button} from "primeng/button";
 import {Card} from "primeng/card";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
+
+interface Price {
+    id: number,
+    name: string,
+    trial: boolean
+}
 
 @Component({
     selector: 'app-subscription',
@@ -42,20 +49,22 @@ export class Subscription {
     school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
     bookList: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
 
-    danceClasses: Array<IdNameDto> | undefined;
-    danceClassPrices: DanceClassPricesDto | undefined;
-    prices: Array<IdNameDto> | undefined;
+    danceClasses?: Array<IdNameDto>;
+    danceClassPrices?: DanceClassPricesDto;
+    prices?: Array<Price>;
 
     form: FormGroup;
     formBuilder = inject(FormBuilder);
     submitted: boolean = false;
+    isTrial: boolean = true;
 
     constructor() {
         if (this.bookList) {
             this.danceClassControllerService.getDanceClassAdministrationFee(this.bookList.danceClassId).subscribe((result: DanceClassPricesDto) => {
                 this.prices = result.prices!.map(price => ({
-                    id: price.id,
-                    name: this.getPriceLabel(price)
+                    id: price.id!,
+                    name: this.getPriceLabel(price),
+                    trial: price.subscriptionType === SubscriptionTypeEnum.Trial
                 }));
                 this.danceClassPrices = result;
             });
@@ -69,6 +78,7 @@ export class Subscription {
         }
 
         this.form = this.formBuilder.group({
+            danceClassId: [null],
             price: [null, Validators.required]
         });
     }
@@ -87,34 +97,34 @@ export class Subscription {
     private getPriceLabel(price: PriceDto): string {
         let label: string = '';
         switch (price.subscriptionType) {
-            case 'NUMBER':
+            case SubscriptionTypeEnum.Number:
                 if (price.number === 1) {
                     label += '1 cours collectif';
                 } else {
                     label += 'Carte de ' + price.number + ' cours collectifs';
                 }
                 break;
-            case 'NUMBER_ONLINE':
+            case SubscriptionTypeEnum.NumberOnline:
                 if (price.number === 1) {
                     label += '1 cours Zoom';
                 } else {
                     label += 'Carte de ' + price.number + ' cours Zoom';
                 }
                 break;
-            case 'NUMBER_PRIVATE':
+            case SubscriptionTypeEnum.NumberPrivate:
                 if (price.number === 1) {
                     label += '1 cours individuel';
                 } else {
                     label += 'Pack initiation - ' + price.number + ' cours individuels';
                 }
                 break;
-            case 'TRIAL':
+            case SubscriptionTypeEnum.Trial:
                 label += price.number + ' cours d\'essai collectif';
                 break;
-            case 'TRIAL_ONLINE':
+            case SubscriptionTypeEnum.TrialOnline:
                 label += price.number + ' cours d\'essai Zoom';
                 break;
-            case 'ANNUAL':
+            case SubscriptionTypeEnum.Annual:
                 label += 'Abonnement annuel ' + price.duration + ' mn';
                 break;
         }
@@ -127,7 +137,7 @@ export class Subscription {
 
     validate() {
         if (this.form.valid) {
-            const priceId: number = this.form.get('price')!.value;
+            const priceId: number = this.form.get('price')!.value.id;
             const seletedPrice: PriceDto | undefined = this.danceClassPrices!.prices!.find(price => price.id === priceId);
             if (seletedPrice) {
                 this.prepareCardPayment(seletedPrice);
@@ -182,10 +192,15 @@ export class Subscription {
     onDanceClassChange(danceClassId: number) {
         this.danceClassControllerService.getDanceClassAdministrationFee(danceClassId).subscribe((result: DanceClassPricesDto) => {
             this.prices = result.prices!.map(price => ({
-                id: price.id,
-                name: this.getPriceLabel(price)
+                id: price.id!,
+                name: this.getPriceLabel(price),
+                trial: price.subscriptionType === SubscriptionTypeEnum.Trial
             }));
             this.danceClassPrices = result;
         });
+    }
+
+    onPriceChange(price: Price) {
+        this.isTrial = price.trial;
     }
 }

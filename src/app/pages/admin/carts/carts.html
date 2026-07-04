@@ -1,6 +1,6 @@
 <p-card header="Achats">
     <p class="m-0">
-        <p-select class="mb-4" [(ngModel)]="selectedYear" inputId="selectedYear" [options]="cartYears.years" (onChange)="reload()" />
+        <p-select class="mb-4" [(ngModel)]="selectedYear" inputId="selectedYear" [options]="years" (onChange)="reload()" />
         <p-select class="ml-4" [(ngModel)]="selectedSchool" inputId="selectedSchool" [options]="schoolsWithCarts" optionLabel="name" />
 
         @if (selectedSchool) {

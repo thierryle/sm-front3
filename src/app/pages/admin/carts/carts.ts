@@ -27,6 +27,8 @@ export class Carts {
     // Resolvers
     schoolsWithCarts: Array<SchoolWithCartsDto> = this.route.snapshot.data['carts'];
     cartYears: YearsDto = this.route.snapshot.data['cartYears'];
+    years?: Array<number>;
+    // cartYears: Array<number> = (this.route.snapshot.data['cartYears'] as YearsDto).years.reverse();
 
     selectedSchool?: SchoolWithCartsDto;
     selectedYear?: number;
@@ -36,7 +38,9 @@ export class Carts {
             this.selectedSchool = this.schoolsWithCarts[0];
         }
         if (this.cartYears.years && this.cartYears.years.length > 0) {
-            this.selectedYear = this.cartYears.years![this.cartYears.years!.length - 1];
+            this.years = this.cartYears.years.reverse();
+            // this.selectedYear = this.cartYears.years![this.cartYears.years!.length - 1];
+            this.selectedYear = this.years[0];
         }
     }
 

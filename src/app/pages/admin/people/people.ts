@@ -20,6 +20,8 @@ import {InputIconModule} from "primeng/inputicon";
 import {BaseList} from "@/pages/common/base-list";
 import {PersonStats} from "@/pages/common/person/person-stats/person-stats";
 import {SecurityService} from "@/security/security-service";
+import {Select} from "primeng/select";
+import {FormsModule} from "@angular/forms";
 
 @Component({
     selector: 'app-people',
@@ -33,7 +35,9 @@ import {SecurityService} from "@/security/security-service";
         ToolbarModule,
         DialogModule,
         IconFieldModule,
-        ConfirmDialogModule
+        ConfirmDialogModule,
+        Select,
+        FormsModule
     ],
     providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './people.html',
@@ -45,6 +49,7 @@ export class People extends BaseList<PersonDto> {
     securityService = inject(SecurityService);
 
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
+    selectedSchool?: SchoolDetailDto;
 
     onCreate() {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
@@ -137,6 +142,15 @@ export class People extends BaseList<PersonDto> {
         this.securityService.viewAs(person.id!).subscribe(() => {
            console.log('viewAs OK');
         });
+    }
+
+    onSchoolChange() {
+        // if (this.hasSchoolWithCard) {
+        //     this.peopleWithExpiredSubscription = this.schoolsAndPeopleWithExpiredSubscription?.find(school => school.id === this.selectedSchool!.id)?.peopleAndNbDays;
+        // }
+        // if (this.hasSchoolWithRegistrationOnly) {
+        //     this.peopleWithAlmostExpiredRegistration = this.schoolsAndPeopleWithAlmostExpiredRegistration?.find(school => school.id === this.selectedSchool!.id)?.peopleAndNbDays;
+        // }
     }
 
     private refresh() {

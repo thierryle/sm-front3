@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import {DanceClassDto, EventWithStudentsDto} from "sm-swagger-client";
+import {DanceClassDto, DanceClassWithTeachersDto} from "sm-swagger-client";
 import {formatDate} from "@angular/common";
 import {daysOfWeek} from "@/services/referentiel-service";
 
@@ -8,7 +8,8 @@ import {daysOfWeek} from "@/services/referentiel-service";
     name: 'danceClass'
 })
 export class DanceClassPipe implements PipeTransform {
-    transform(danceClass: DanceClassDto, field: string): string {
+    transform(danceClass: DanceClassDto | DanceClassWithTeachersDto, field: string): string {
+        const lf = new Intl.ListFormat('fr');
         switch (field) {
             case 'place':
                 if (danceClass.room) {
@@ -29,7 +30,7 @@ export class DanceClassPipe implements PipeTransform {
                 // complete += ' à ' + formatDate(danceClass.startTime!, 'HH:mm', 'fr-FR');
                 complete += ' le ' + daysOfWeek.find(dayOfWeek => dayOfWeek.code === danceClass.dayOfWeek)?.label.toLowerCase();
                 complete += ' à ' + danceClass.startTime;
-                complete += ' (' + danceClass.duration + ' mn)';
+                complete += ' (' + this.getDurationAsString(danceClass.duration!) + ')';
                 if (danceClass.school) {
                     complete += ' chez ' + danceClass.school.name;
                 } else {
@@ -37,8 +38,46 @@ export class DanceClassPipe implements PipeTransform {
                 }
 
                 return complete;
+            case 'planning':
+                const danceClassWithTeachers = danceClass as DanceClassWithTeachersDto;
+                let planning: string = danceClassWithTeachers.startTime!;
+                planning += ' : ' + danceClassWithTeachers.name;
+                if (danceClassWithTeachers.level) {
+                    planning += ' ' + danceClassWithTeachers.level;
+                }
+                planning += ' (' + this.getDurationAsString(danceClassWithTeachers.duration!) + ')';
+                if (danceClassWithTeachers.teachers && danceClassWithTeachers.teachers.length > 0) {
+                    planning +=  ' avec ' + lf.format(danceClassWithTeachers.teachers!.map(teacher => teacher.firstName + ' ' + teacher.lastName));
+                }
+
+                return planning;
+            case 'summary':
+                const danceClassWithTeachers2 = danceClass as DanceClassWithTeachersDto;
+                let summary: string = danceClassWithTeachers2.name;
+                if (danceClassWithTeachers2.level) {
+                    summary += ' ' + danceClassWithTeachers2.level;
+                }
+                summary += ' le ' + daysOfWeek.find(dayOfWeek => dayOfWeek.code === danceClass.dayOfWeek)?.label.toLowerCase();
+                summary += ' à ' + danceClassWithTeachers2.startTime;
+                summary += ' (' + this.getDurationAsString(danceClassWithTeachers2.duration!) + ')';
+                if (danceClassWithTeachers2.teachers && danceClassWithTeachers2.teachers.length > 0) {
+                    summary +=  ' avec ' + lf.format(danceClassWithTeachers2.teachers!.map(teacher => teacher.firstName + ' ' + teacher.lastName));
+                }
+
+                return summary;
         }
         return '';
     }
 
+    private getDurationAsString(duration: number): string {
+        if (duration < 60) {
+            return `${duration}mn`;
+        }
+        const hours: number = Math.floor(duration / 60);
+        const minutes: number = duration % 60;
+        if (minutes === 0) {
+            return `${hours}h`;
+        }
+        return `${hours}h${minutes.toString().padStart(2, '0')}`;
+    }
 }

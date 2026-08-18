@@ -9,15 +9,25 @@
             }
 
             <!-- Tarifs -->
-            <h6 class="mb-0!">Tarif</h6>
+            <h5 class="mb-0!">Tarif</h5>
             <div class="flex flex-col gap-4 mt-4">
                 @for (price of prices; track price.id) {
                     <div class="field-checkbox">
-                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice"></p-radiobutton>
+                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice" (change)="onPriceChange(renewForm)"></p-radiobutton>
                         <label for="price-{{price.id}}" class="ml-2">{{price.name}} : {{price.value}} &euro;</label>
                     </div>
                 }
             </div>
+
+            <!-- Pièce justificative : n'apparaît que si le prix a un attachment -->
+            @if (renewForm.get('selectedPrice')?.value?.attachment === true) {
+                <h6>Justificatif à fournir pour ce tarif</h6>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <p-fileupload mode="basic" chooseLabel="Choisir" maxFileSize="3000000" (onSelect)="onSelectedFiles(renewForm, $event)"></p-fileupload>
+                    </div>
+                </div>
+            }
 
             <p-button type="submit" label="Valider" styleClass="w-full mt-8" [disabled]="!this.renewForm!.valid || submitted"></p-button>
         </form>
@@ -63,15 +73,25 @@
             </app-input-frame>
 
             <!-- Tarifs -->
-            <h6 class="mb-0!">Tarif</h6>
+            <h5 class="mb-0!">Tarif</h5>
             <div class="flex flex-col gap-4 mt-4">
                 @for (price of prices; track price.id) {
                     <div class="field-checkbox">
-                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice"></p-radiobutton>
+                        <p-radiobutton inputId="price-{{price.id}}" [value]="price" formControlName="selectedPrice" name="selectedPrice" (change)="onPriceChange(registerForm)"></p-radiobutton>
                         <label for="price-{{price.id}}" class="ml-2">{{price.name}} : {{price.value}} &euro;</label>
                     </div>
                 }
             </div>
+
+            <!-- Pièce justificative : n'apparaît que si le prix a un attachment -->
+            @if (registerForm.get('selectedPrice')?.value?.attachment === true) {
+                <h6>Justificatif à fournir pour ce tarif</h6>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <p-fileupload mode="basic" chooseLabel="Choisir" maxFileSize="1000000" (onSelect)="onSelectedFiles(registerForm, $event)"></p-fileupload>
+                    </div>
+                </div>
+            }
 
             @if (authError) {
                 <p-message severity="error" styleClass="mt-4">Une erreur s'est produite pendant l'inscription. Veuillez réessayer ultérieurement.</p-message>

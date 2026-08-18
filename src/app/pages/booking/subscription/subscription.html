@@ -1,6 +1,6 @@
-<div class="pt-8 px-64">
+<div class="pt-8 md:px-64">
     <p-card header="Abonnement">
-        <div class="px-64 py-4">
+        <div class="md:px-64 py-4">
             <form [formGroup]="form" (ngSubmit)="validate()">
                 @if (!bookList) {
                     <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(form, 'danceClass')" class="mb-4">

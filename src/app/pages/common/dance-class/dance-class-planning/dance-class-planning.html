@@ -1,5 +1,31 @@
 @if (danceClassesByDay) {
     @if (isMobile) {
+        @for (room of rooms; track room.id; let i = $index) {
+            <h6>
+                @if (rooms![i].name) {
+                    {{rooms![i].name}}
+                } @else {
+                    Salle non définie
+                }
+            </h6>
+            <p-table [value]="danceClassesByDay" stripedRows [tableStyle]="{'min-width': '50rem'}" class="mb-4">
+
+                <ng-template #body let-danceClassesOfADay>
+                    <tr>
+                        <th>{{danceClassesOfADay.day.label}}</th>
+                        <td>
+                            @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(rooms![i].name!); track danceClass.id) {
+                                <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
+                                @if (danceClass.bookable) {
+                                    <p-button label="Réserver" [text]="true" [rounded]="true" styleClass="ml-2" (click)="book(danceClass)" />
+                                }
+                                <br />
+                            }
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        }
 <!--        <table *ngFor="let room of rooms" class="table table-bordered table-striped">-->
 <!--            <thead>-->
 <!--            <tr>-->
@@ -37,7 +63,9 @@
                         <td>
                             @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(room.name!); track danceClass.id) {
                                 <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
-                                <p-button label="Réserver" [text]="true" [rounded]="true" styleClass="ml-2" (click)="book(danceClass)" />
+                                @if (danceClass.bookable) {
+                                    <p-button label="Réserver" [text]="true" [rounded]="true" styleClass="ml-2" (click)="book(danceClass)" />
+                                }
                                 <!-- <button *ngIf="danceClass.bookable" nbButton type="button" appearance="ghost" [status]="cardAccent" size="tiny" (click)="book(danceClass)" [shape]="shape">R&eacute;server</button>-->
                                 <br />
                             }

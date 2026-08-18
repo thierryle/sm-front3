@@ -51,6 +51,7 @@ export const appRoutes: Routes = [
     },
     { path: 'landing', component: Landing },
     { path: 'notfound', component: Notfound },
+    { path: 'home', loadChildren: () => import('./app/pages/home/home.routes') },
     { path: 'auth', loadChildren: () => import('./app/pages/auth/auth.routes') },
     {
         path: 'booking',

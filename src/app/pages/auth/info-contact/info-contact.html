@@ -1,0 +1,21 @@
+<app-gradient-card title="Contact">
+    <form [formGroup]="form" (ngSubmit)="send()" style="min-width: 420px" animate.enter="enter-animation">
+        <app-input-frame for="name" label="Nom" [invalid]="isInvalid(form, 'name')" [errors]="getError(form, 'name')" class="mt-8">
+            <input type="text" pInputText id="name" formControlName="name" [invalid]="isInvalid(form, 'name')" class="w-full md:w-120" />
+        </app-input-frame>
+        <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(form, 'email')" [errors]="getError(form, 'email')" class="mt-8">
+            <input type="text" pInputText id="renew-address" formControlName="email" [invalid]="isInvalid(form, 'email')" class="w-full md:w-120" />
+        </app-input-frame>
+        <app-input-frame for="subject" label="Sujet" [invalid]="isInvalid(form, 'subject')" [errors]="getError(form, 'subject')" class="mt-8">
+            <input type="text" pInputText id="subject" formControlName="subject" [invalid]="isInvalid(form, 'subject')" class="w-full md:w-120" />
+        </app-input-frame>
+        <app-input-frame for="content" label="Contenu" [invalid]="isInvalid(form, 'content')" class="mt-8">
+            <textarea pInputText id="content" formControlName="content" [invalid]="isInvalid(form, 'content')" fluid></textarea>
+        </app-input-frame>
+        @if (sent) {
+            <p-message severity="success" styleClass="mt-4" [closable]="true">Votre message a bien été envoyé.</p-message>
+        }
+
+        <p-button type="submit" label="Valider" styleClass="w-full mt-8" [disabled]="!this.form!.valid || submitted"></p-button>
+    </form>
+</app-gradient-card>

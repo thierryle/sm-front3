@@ -126,6 +126,7 @@ export class SchoolFormService {
         return this.formBuilder.group({
             subscriptionType: [price?.subscriptionType, Validators.required],
             name: [price?.name, Validators.required],
+            attachment: [price?.attachment],
             value: [price?.value]
         });
     }
@@ -136,9 +137,9 @@ export class SchoolFormService {
         });
     }
 
-    newStripeForm(): FormGroup {
+    newStripeForm(school?: SchoolWithPricesAndClosedDatesDto): FormGroup {
         return this.formBuilder.group({
-            publicKey: [null, Validators.required],
+            publicKey: [school?.stripePublicKey, Validators.required],
             privateKey: [null, Validators.required]
         });
     }
@@ -182,7 +183,8 @@ export class SchoolFormService {
         const registrationOnlyPrices: PriceDto[] = form.get('registrationOnlyPrices')?.value.map((registrationOnlyPrice: any)=> ({
             subscriptionType: registrationOnlyPrice.subscriptionType,
             name: registrationOnlyPrice.name,
-            value: registrationOnlyPrice.value
+            value: registrationOnlyPrice.value,
+            attachment: registrationOnlyPrice.attachment
         }));
 
         return {

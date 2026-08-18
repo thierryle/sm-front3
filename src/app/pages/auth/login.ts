@@ -1,5 +1,5 @@
-import {Component} from '@angular/core';
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
+import {Component, inject} from '@angular/core';
+import {FormGroup, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {Router, RouterModule} from '@angular/router';
 import {ButtonModule} from 'primeng/button';
 import {CheckboxModule} from 'primeng/checkbox';
@@ -10,31 +10,36 @@ import {AppFloatingConfigurator} from '@/layout/component/app.floatingconfigurat
 import {Message} from "primeng/message";
 import {SecurityService} from "@/security/security-service";
 import {LoginDto} from "sm-swagger-client";
+import {GradientCard} from "@/pages/common/gradient-card/gradient-card";
+import {InputFrame} from "@/pages/common/input-frame/input-frame";
+import {BaseForm} from "@/pages/common/base-form";
+import {LoginFormService} from "@/pages/service/login-form-service";
 
 @Component({
     selector: 'app-login',
     standalone: true,
-    imports: [ButtonModule, CheckboxModule, InputTextModule, PasswordModule, FormsModule, RouterModule, RippleModule, AppFloatingConfigurator, ReactiveFormsModule, Message],
+    imports: [ButtonModule, CheckboxModule, InputTextModule, PasswordModule, FormsModule, RouterModule, RippleModule, AppFloatingConfigurator, ReactiveFormsModule, Message, GradientCard, InputFrame],
     templateUrl:'login.html'
 })
-export class Login {
+export class Login extends BaseForm {
+    private loginFormService = inject(LoginFormService);
+    private securityService = inject(SecurityService);
+    private router = inject(Router);
     loginForm: FormGroup;
-    formSubmitted = false;
     authError: boolean = false;
 
-    constructor(private fb: FormBuilder, private securityService: SecurityService, private router: Router) {
-        this.loginForm = this.fb.group({
-            email: ['', [Validators.required, Validators.email]],
-            password: ['', [Validators.required]]
-        });
+    constructor() {
+        super();
+        this.loginForm = this.loginFormService.new();
     }
 
     login() {
-        this.formSubmitted = true;
+        this.submitted = true;
         this.authError = false;
         if (this.loginForm.valid) {
-            this.securityService.authenticate(this.toLoginBean()).subscribe(result => {
-                this.formSubmitted = false;
+            const loginDto: LoginDto = this.loginFormService.toBean(this.loginForm);
+            this.securityService.authenticate(loginDto).subscribe(result => {
+                this.submitted = false;
                 if (result.success) {
                     this.router.navigate(['']);
                 } else {
@@ -45,15 +50,16 @@ export class Login {
         }
     }
 
-    private toLoginBean(): LoginDto {
-        return {
-            email: this.loginForm.get('email')!.value,
-            password: this.loginForm.get('password')!.value
-        };
-    }
-
-    isInvalid(controlName: string) {
-        const control = this.loginForm.get(controlName);
-        return control?.invalid && (control.touched || this.formSubmitted);
-    }
+    // isInvalid(controlName: string) {
+    //     const control = this.loginForm.get(controlName);
+    //     return control?.invalid && (control.touched || this.submitted);
+    // }
+    //
+    // getError(controlName: string): ValidationErrors | null {
+    //     const control = this.loginForm.get(controlName);
+    //     if (!control) {
+    //         return null;
+    //     }
+    //     return control.errors;
+    // }
 }

@@ -1,4 +1,8 @@
 import { Injectable } from '@angular/core';
+import {PriceDto} from "sm-swagger-client";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
+
+export const APPLICATION_NAME = 'Dance School';
 
 export interface CodeLabel {
     code: string;
@@ -71,16 +75,16 @@ export const cardSubscriptionTypes: CodeLabel[] = [
 ];
 
 export const trialSubscriptionTypes: CodeLabel[] = [
-    { code: 'TRIAL', label: 'Cours d\'essai collectif' },
-    { code: 'TRIAL_ONLINE', label: 'Cours d\'essai Zoom' }
+    {code: 'TRIAL', label: 'Cours d\'essai collectif'},
+    {code: 'TRIAL_ONLINE', label: 'Cours d\'essai Zoom'}
 ];
 
 export const privateSubscriptionTypes: CodeLabel[] = [
-    { code: 'NUMBER_PRIVATE', label: 'Carte de cours particuliers' }
+    {code: 'NUMBER_PRIVATE', label: 'Carte de cours particuliers' }
 ];
 
 export const annualSubscriptionTypes: CodeLabel[] = [
-    { code: 'ANNUAL', label: 'Cours à l\'année' }
+    {code: 'ANNUAL', label: 'Cours à l\'année'}
 ];
 
 export const registrationOnlySubscriptionTypes: CodeLabel[] = [
@@ -110,12 +114,83 @@ export const daysOfWeek: CodeLabel[] = [
 ];
 
 export const registrationStatuses: CodeLabel[] = [
-    { code: 'CONFIRMED', label: 'Confirmé' },
-    { code: 'PENDING', label: 'En attente' }
+    {code: 'CONFIRMED', label: 'Confirmé'},
+    {code: 'PENDING', label: 'En attente'}
 ];
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReferentielService {
+    // getPriceLabel(price: PriceDto): string {
+    //     let label: string = '';
+    //     switch (price.subscriptionType) {
+    //         case SubscriptionTypeEnum.Number:
+    //             if (price.number === 1) {
+    //                 label += '1 cours collectif';
+    //             } else {
+    //                 label += 'Carte de ' + price.number + ' cours collectifs';
+    //             }
+    //             break;
+    //         case SubscriptionTypeEnum.NumberOnline:
+    //             if (price.number === 1) {
+    //                 label += '1 cours Zoom';
+    //             } else {
+    //                 label += 'Carte de ' + price.number + ' cours Zoom';
+    //             }
+    //             break;
+    //         case SubscriptionTypeEnum.NumberPrivate:
+    //             if (price.number === 1) {
+    //                 label += '1 cours individuel';
+    //             } else {
+    //                 label += 'Pack initiation - ' + price.number + ' cours individuels';
+    //             }
+    //             break;
+    //         case SubscriptionTypeEnum.Trial:
+    //             label += price.number + ' cours d\'essai collectif';
+    //             break;
+    //         case SubscriptionTypeEnum.TrialOnline:
+    //             label += price.number + ' cours d\'essai Zoom';
+    //             break;
+    //         case SubscriptionTypeEnum.Annual:
+    //             label += 'Abonnement annuel ' + price.duration + ' mn';
+    //             break;
+    //     }
+    //     label += ' - ' + price.value + ' €';
+    //     if (price.name) {
+    //         label += ' (' + price.name + ')';
+    //     }
+    //     return label;
+    // }
+
+    getPriceLabel(price: PriceDto): string {
+        let label: string;
+        switch (price.subscriptionType) {
+            case SubscriptionTypeEnum.Number:
+                label = price.number === 1 ? '1 cours collectif' : `Carte de ${price.number} cours collectifs`;
+                break;
+            case SubscriptionTypeEnum.NumberOnline:
+                label = price.number === 1 ? '1 cours Zoom' : `Carte de ${price.number} cours Zoom`;
+                break;
+            case SubscriptionTypeEnum.NumberPrivate:
+                label = price.number === 1 ? '1 cours individuel' : `Pack initiation - ${price.number} cours individuels`;
+                break;
+            case SubscriptionTypeEnum.Trial:
+                label = `${price.number} cours d'essai collectif`;
+                break;
+            case SubscriptionTypeEnum.TrialOnline:
+                label = `${price.number} cours d'essai Zoom`;
+                break;
+            case SubscriptionTypeEnum.Annual:
+                label = `Abonnement annuel ${price.duration} mn`;
+                break;
+            default:
+                label = '';
+        }
+        label += ` - ${price.value} €`;
+        if (price.name) {
+            label += ` (${price.name})`;
+        }
+        return label;
+    }
 }

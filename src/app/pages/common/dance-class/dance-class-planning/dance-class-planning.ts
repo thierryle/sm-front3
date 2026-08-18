@@ -1,4 +1,4 @@
-import {Component, effect, inject, input, signal} from '@angular/core';
+import {Component, effect, inject, input, OnInit, signal} from '@angular/core';
 import {DanceClassWithTeachersDto, RoomDto, SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {CodeLabel, daysOfWeek, SIZE_MD} from "@/services/referentiel-service";
 import {LocalTime} from "@/pages/common/local-time";
@@ -12,6 +12,7 @@ import {Footer} from "@/pages/common/footer/footer";
 import {DatesSelect} from "@/pages/common/dates-select/dates-select";
 import {UserPrincipal} from "@/security/user-principal";
 import {BookAction} from "@/pages/common/book-action";
+import {BreakpointObserver, Breakpoints} from "@angular/cdk/layout";
 
 // Une ligne du planning
 interface DanceClassesOfADay {
@@ -31,9 +32,11 @@ interface DanceClassesOfADay {
     standalone: true,
     styleUrl: './dance-class-planning.scss'
 })
-export class DanceClassPlanning {
+export class DanceClassPlanning implements OnInit {
     router = inject(Router);
     dialogService = inject(DialogService);
+    breakpointObserver = inject(BreakpointObserver);
+
     user = input<UserPrincipal | null>(null);
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     school = input.required<SchoolWithPricesAndClosedDatesDto>();
@@ -54,6 +57,14 @@ export class DanceClassPlanning {
         effect(() => {
             this.extractRoomsAndDaysOfWeek(this.danceClasses());
         });
+    }
+
+    ngOnInit(): void {
+        this.breakpointObserver
+            .observe([Breakpoints.Handset])
+            .subscribe(result => {
+                this.isMobile = result.matches;
+            });
     }
 
     /**

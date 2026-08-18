@@ -3,9 +3,9 @@
  */
 export class GrantedAuthority {
   authority: string;
-  schoolId: number | null = null;
+  schoolId?: number;
 
-  constructor(authority: string, schoolId: number | null) {
+  constructor(authority: string, schoolId: number | undefined) {
       this.authority = authority;
       this.schoolId = schoolId;
   }

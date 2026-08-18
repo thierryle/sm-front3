@@ -6,7 +6,7 @@ import {DanceClassWithTeachersDto, SchoolWithPricesAndClosedDatesDto} from "sm-s
 import {Card} from "primeng/card";
 import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
-import {Checkbox} from "primeng/checkbox";
+import {Checkbox, CheckboxChangeEvent} from "primeng/checkbox";
 import {Button} from "primeng/button";
 import {UserPrincipal} from "@/security/user-principal";
 
@@ -40,6 +40,7 @@ export class AnnualPlanning implements OnInit {
     // danceClassesByDay: Map<string, Map<string, Array<DanceClassWithTeachersDto>>> = new Map();
     danceClassesByDay?: DanceClassesOfADay[];
     form?: FormGroup;
+    nbChecked: number = 0;
 
     // constructor() {
     //     effect(() => {
@@ -93,6 +94,19 @@ export class AnnualPlanning implements OnInit {
             }
         });
         return danceClassesByDay;
+    }
+
+    /**
+     * Coche ou décohe d'une checkbox.
+     * Il faut au moins une checkbox de cochée pour que le bouton d'inscription soit actif.
+     * @param event
+     */
+    toggle(event: CheckboxChangeEvent) {
+        if (event.checked === true) {
+            this.nbChecked++;
+        } else {
+            this.nbChecked--;
+        }
     }
 
     validate() {

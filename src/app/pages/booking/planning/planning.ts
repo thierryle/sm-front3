@@ -14,6 +14,7 @@ import {UserPrincipal} from "@/security/user-principal";
 import {TabInfo} from "@/services/referentiel-service";
 import {AnnualPlanning} from "@/pages/common/dance-class/annual-planning/annual-planning";
 import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
+import {Pack} from "@/pages/common/pack/pack";
 
 @Component({
     selector: 'app-planning',
@@ -27,7 +28,8 @@ import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
         CardModule,
         DanceClassPlanning,
         AnnualPlanning,
-        RouterLink
+        RouterLink,
+        Pack
     ],
     templateUrl: './planning.html',
     standalone: true,
@@ -47,6 +49,7 @@ export class Planning {
     constructor() {
         if (this.danceClasses && this.danceClasses.length > 0) {
             if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Number || price.subscriptionType === SubscriptionTypeEnum.NumberOnline)) {
+                // Cours à l'unité
                 this.tabsInfos.push({
                     code: 'CLASS',
                     title: 'Cours à l\'unité',
@@ -54,6 +57,7 @@ export class Planning {
                 });
             }
             if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Annual)) {
+                // Cours à l'année
                 this.tabsInfos.push({
                     code: 'ANNUAL',
                     title: 'Cours à l\'année',
@@ -62,9 +66,18 @@ export class Planning {
             }
         }
         if (this.events && this.events.length > 0) {
+            // Evénements
             this.tabsInfos.push({
                 code: 'EVENT',
                 title: 'Evénements',
+                index: this.tabsInfos.length
+            });
+        }
+        if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.NumberPrivate)) {
+            // Packs
+            this.tabsInfos.push({
+                code: 'PACK',
+                title: 'Packs',
                 index: this.tabsInfos.length
             });
         }

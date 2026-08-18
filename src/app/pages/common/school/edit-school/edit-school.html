@@ -284,7 +284,7 @@
                                     <p-select formControlName="subscriptionType" inputId="registration-only-subscription-type{{i}}" [options]="registrationOnlySubscriptionTypes" [invalid]="isRegistrationOnlyPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
-                            <div class="col-span-5">
+                            <div class="col-span-4">
                                 <app-input-frame for="registration-only-name{{i}}" label="Nom" [invalid]="isRegistrationOnlyPriceInvalid('name', i)">
                                     <input type="text" pInputText id="registration-only-name{{i}}" formControlName="name" [invalid]="isRegistrationOnlyPriceInvalid('name', i)" fluid />
                                 </app-input-frame>
@@ -293,6 +293,12 @@
                                 <app-input-frame for="registration-only-value{{i}}" label="Prix" [invalid]="isRegistrationOnlyPriceInvalid('value', i)">
                                     <p-inputnumber inputId="registration-only-value{{i}}" formControlName="value" [invalid]="isRegistrationOnlyPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
+                            </div>
+                            <div class="col-span-1">
+                                <div style="position: relative; top: 7px;">
+                                    <p-checkbox inputId="attachment" formControlName="attachment" [binary]="true" />
+                                    <label for="attachment" class="ml-2">PJ</label>
+                                </div>
                             </div>
                             <div class="col-span-1">
                                 <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteRegistrationOnlyPrice(i)" [rounded]="true" [outlined]="true" />

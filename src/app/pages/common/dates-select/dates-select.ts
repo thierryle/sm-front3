@@ -54,6 +54,7 @@ export class DatesSelect {
     formBuilder = inject(FormBuilder);
     submitted: boolean = false;
     danceClassDates: DateWrapper[] | undefined;
+    noDate: boolean = false;
 
     constructor() {
         // Le submit est envoyé depuis le footer
@@ -88,17 +89,35 @@ export class DatesSelect {
             }
         });
 
-        this.danceClassControllerService.findFutureDates(this.danceClass().id!).pipe(
-            map((datesAsString: Array<string>) => datesAsString.map(dateAsString => {
-                const date = new Date(dateAsString);
-                return {
+        if (this.danceClass().uniqueDate) {
+            const date = new Date(this.danceClass().uniqueDate!);
+            const today = new Date();
+            today.setHours(0, 0, 0);
+            if (date >= today) {
+                this.danceClassDates = [{
                     label: formatDate(date, 'dd/MM/yyyy', 'fr-FR'),
                     value: date
-                } as DateWrapper
-            }))
-        ).subscribe(dates => {
-            this.danceClassDates = dates;
-        });
+                }];
+            } else {
+                this.noDate = true;
+            }
+        } else {
+            this.danceClassControllerService.findFutureDates(this.danceClass().id!).pipe(
+                map((datesAsString: Array<string>) => datesAsString.map(dateAsString => {
+                    const date = new Date(dateAsString);
+                    return {
+                        label: formatDate(date, 'dd/MM/yyyy', 'fr-FR'),
+                        value: date
+                    } as DateWrapper
+                }))
+            ).subscribe(dates => {
+                if (dates.length > 0) {
+                    this.danceClassDates = dates;
+                } else {
+                    this.noDate = true;
+                }
+            });
+        }
 
         this.form = this.formBuilder.group({
             date: [null, Validators.required]

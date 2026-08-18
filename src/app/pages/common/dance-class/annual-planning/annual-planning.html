@@ -10,7 +10,7 @@
                                 <!-- Parcours des cours de la journée -->
                                 @for (danceClass of day.danceClasses; track danceClass.id; let j = $index) {
                                     <div [formGroupName]="j" class="mr-4 flex">
-                                        <div><p-checkbox inputId="day{{i}}-dance-class{{j}}" formControlName="checked" [binary]="true" /></div>
+                                        <div><p-checkbox inputId="day{{i}}-dance-class{{j}}" formControlName="checked" [binary]="true" (onChange)="toggle($event)" /></div>
                                         <div class="ml-2"><label for="day{{i}}-dance-class{{j}}">{{danceClass | danceClass:'planning'}}</label></div>
                                     </div>
                                 }
@@ -25,7 +25,7 @@
             <label for="forChild" class="ml-2">Cette inscription concerne-t-elle un de vos enfants ?</label>
         </div>
         <div class="mt-4">
-            <p-button type="submit" label="Valider"></p-button>
+            <p-button type="submit" label="Valider" [disabled]="nbChecked === 0"></p-button>
         </div>
     </form>
 }

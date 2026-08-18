@@ -6,7 +6,7 @@
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" inputId="school" [options]="schools" optionLabel="name" fluid (onChange)="onSchoolChange()" />
+        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" [showClear]="true" inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange()" />
     </ng-template>
 <!--    <ng-template #end>-->
 <!--        <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />-->

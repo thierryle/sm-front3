@@ -28,6 +28,7 @@ import {map} from "rxjs/operators";
 import {SchoolFormService} from "@/pages/service/school-form-service";
 import {InputNumber} from "primeng/inputnumber";
 import {BaseEdit} from "@/pages/common/base-edit";
+import {Checkbox} from "primeng/checkbox";
 
 @Component({
     selector: 'app-edit-school',
@@ -40,7 +41,8 @@ import {BaseEdit} from "@/pages/common/base-edit";
         Password,
         InputFrame,
         DatePicker,
-        InputNumber
+        InputNumber,
+        Checkbox
     ],
     templateUrl: './edit-school.html',
     standalone: true,
@@ -60,7 +62,7 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
     // Formulaires
     form: FormGroup = this.schoolFormService.new(this.object());
     imageForm: FormGroup = this.schoolFormService.newImageForm();
-    stripeForm: FormGroup = this.schoolFormService.newStripeForm();
+    stripeForm: FormGroup = this.schoolFormService.newStripeForm(this.object());
 
     constructor() {
         super();

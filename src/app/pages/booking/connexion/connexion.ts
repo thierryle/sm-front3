@@ -2,14 +2,16 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {
     BookListDto,
+    CartDto,
     EventControllerService,
+    EventIdAndNbStudentsDto,
     LoginDto,
-    PersonControllerService,
     RegisterDto,
     SessionIdDto,
-    StripeControllerService
+    StripeControllerService,
+    TokenDto
 } from "sm-swagger-client";
-import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, Validators} from "@angular/forms";
+import {FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {InputText} from "primeng/inputtext";
 import {Password} from "primeng/password";
@@ -18,11 +20,10 @@ import {Message} from "primeng/message";
 import {SecurityService} from "@/security/security-service";
 import {GradientCard} from "@/pages/common/gradient-card/gradient-card";
 import {CodeLabel, ConnexionEnum, genders} from "@/services/referentiel-service";
-import {passwordMatchValidator} from "@/validators/password-match.validator";
 import {DatePicker} from "primeng/datepicker";
 import {Select} from "primeng/select";
-import {existingActiveEmailValidator} from "@/validators/existing-active-email.validator";
-import {CartDto, EventIdAndNbStudentsDto, TokenDto} from "sm-swagger-client";
+import {BaseForm} from "@/pages/common/base-form";
+import {LoginFormService} from "@/pages/service/login-form-service";
 
 @Component({
     selector: 'app-connexion',
@@ -43,27 +44,23 @@ import {CartDto, EventIdAndNbStudentsDto, TokenDto} from "sm-swagger-client";
     standalone: true,
     styleUrl: './connexion.scss'
 })
-export class Connexion {
-    // private route = inject(ActivatedRoute);
+export class Connexion extends BaseForm {
     private router = inject(Router);
     private route = inject(ActivatedRoute);
     private securityService = inject(SecurityService);
     private stripeControllerService = inject(StripeControllerService);
-    private personControllerService = inject(PersonControllerService);
     private eventControllerService = inject(EventControllerService);
+    private loginFormService = inject(LoginFormService);
 
-    // cartDto: CartDto = this.router.getCurrentNavigation()?.extras?.state?.['cart'];
     cart?: CartDto = this.router.currentNavigation()?.extras?.state?.['cart'];
     event?: EventIdAndNbStudentsDto = this.router.currentNavigation()?.extras?.state?.['event'];
     bookList?: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
     danceClasses?: Array<number> = this.router.currentNavigation()?.extras?.state?.['danceClasses'];
-    schoolId: number | undefined;
+    schoolId?: number;
 
-    formBuilder = inject(FormBuilder);
     loginForm: FormGroup;
     registerForm: FormGroup;
-    otpForm: FormGroup;
-    submitted: boolean = false;
+    otpForm?: FormGroup;
     authError: boolean = false;
     action: ConnexionEnum = ConnexionEnum.Login;
     connexionEnum: typeof ConnexionEnum = ConnexionEnum;
@@ -71,52 +68,21 @@ export class Connexion {
     readonly genders: CodeLabel[] = genders;
 
     constructor() {
+        super();
         this.route.parent!.params.subscribe(params => {
             this.schoolId = params['schoolId'];
         });
 
-        this.loginForm = this.formBuilder.group({
-            email: [null, [Validators.required, Validators.email]],
-            password: [null, Validators.required]
-        });
-
-        this.registerForm = this.formBuilder.group({
-            firstName: [null, Validators.required],
-            lastName: [null, Validators.required],
-            email: [null, {validators: [Validators.required, Validators.email], asyncValidators: existingActiveEmailValidator(this.personControllerService), updateOn: 'blur'}],
-            password: [null, Validators.required],
-            confirmPassword: [null, Validators.required],
-            gender: [null, Validators.required],
-            birthdate: [null, Validators.required],
-            phoneNumber: [null, Validators.required]
-        }, {validators: passwordMatchValidator});
-
-        this.otpForm = this.formBuilder.group({
-            otp: [null, Validators.required]
-        });
-    }
-
-    isInvalid(form: FormGroup, controlName: string): boolean {
-        const control = form.get(controlName);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
-    getError(form: FormGroup, controlName: string): ValidationErrors | null {
-        const control = form.get(controlName);
-        if (!control) {
-            return null;
-        }
-        return control.errors;
+        this.loginForm = this.loginFormService.new();
+        this.registerForm = this.loginFormService.newRegister();
     }
 
     login() {
         this.submitted = true;
         this.authError = false;
         if (this.loginForm.valid) {
-            this.securityService.authenticate(this.toLoginBean()).subscribe(result => {
+            const loginDto: LoginDto = this.loginFormService.toBean(this.loginForm);
+            this.securityService.authenticate(loginDto).subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
                     this.handleSuccess();
@@ -130,25 +96,28 @@ export class Connexion {
     register() {
         this.submitted = true;
         if (this.registerForm.valid) {
-            this.securityService.register(this.toRegisterBean()).subscribe(result => {
+            const registerDto: RegisterDto = this.loginFormService.toRegisterBean(this.loginForm, this.schoolId);
+            this.securityService.register(registerDto).subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
                     this.handleSuccess()
                 } else if (result.status === 200) {
                     // Confirmation OTP
+                    this.otpForm = this.loginFormService.newOtp(registerDto.email);
                     this.action = ConnexionEnum.Otp;
                 } else {
                     this.authError = true;
                 }
-            })
+            });
         }
     }
 
     confirmOtp() {
         this.submitted = true;
         this.authError = false;
-        if (this.otpForm.valid) {
-            this.securityService.confirmOtp(this.toOtpBean()).subscribe(result => {
+        if (this.otpForm!.valid) {
+            const tokenDto: TokenDto = this.loginFormService.toOtpBeanform(this.otpForm!, this.schoolId);
+            this.securityService.confirmOtp(tokenDto).subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
                     this.handleSuccess()
@@ -156,33 +125,6 @@ export class Connexion {
                     this.authError = true;
                 }
             })
-        }
-    }
-
-    private toLoginBean(): LoginDto {
-        return {
-            email: this.loginForm.get('email')!.value,
-            password: this.loginForm.get('password')!.value
-        };
-    }
-
-    private toRegisterBean(): RegisterDto {
-        return {
-            firstName: this.registerForm.get('firstName')!.value,
-            lastName: this.registerForm.get('lastName')!.value,
-            email: this.registerForm.get('email')!.value,
-            password: this.registerForm.get('password')!.value,
-            gender: this.registerForm.get('gender')!.value,
-            birthdate: this.registerForm.get('birthdate')!.value,
-            phoneNumber: this.registerForm.get('phoneNumber')!.value
-        };
-    }
-
-    private toOtpBean(): TokenDto {
-        return {
-            email: this.registerForm.get('email')!.value,
-            token: this.otpForm.get('otp')!.value,
-            schoolId: this.schoolId
         }
     }
 
@@ -216,11 +158,4 @@ export class Connexion {
             this.router.navigate(['booking', this.schoolId, 'result'], {state: {userState: userState}});
         });
     }
-
-    // private getDate(date: Date): string {
-    //     const result = new Date();
-    //     result.setUTCFullYear(date.getFullYear());
-    //     result.setUTCMonth(date.getMonth(), date.getDate());
-    //     return result.toISOString();
-    // }
 }

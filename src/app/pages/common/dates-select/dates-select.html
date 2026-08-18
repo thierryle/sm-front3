@@ -1,12 +1,16 @@
 <form [formGroup]="form">
     <div class="flex flex-col gap-6 mb-32 mt-2" style="height: 200px">
 <!--        <h6 class="!mb-0 !mt-1">Dates</h6>-->
-        Veuillez sélectionner les dates souhaitées :
-        <app-input-frame for="date" label="Dates" [invalid]="isInvalid(form, 'date')">
-            <p-multiSelect inputId="date" [options]="danceClassDates" formControlName="date" [invalid]="isInvalid(form, 'address')"
-                           [filter]="false" [showToggleAll]="false" optionLabel="label" optionValue="value" class="w-full md:w-80">
-            </p-multiSelect>
-        </app-input-frame>
+        @if (noDate) {
+            Aucune date disponible.
+        } @else {
+            Veuillez sélectionner les dates souhaitées :
+            <app-input-frame for="date" label="Dates" [invalid]="isInvalid(form, 'date')">
+                <p-multiSelect inputId="date" [options]="danceClassDates" formControlName="date" [invalid]="isInvalid(form, 'address')"
+                               [filter]="false" [showToggleAll]="false" optionLabel="label" optionValue="value" class="w-full md:w-80">
+                </p-multiSelect>
+            </app-input-frame>
+        }
 <!--        <div formArrayName="dates">-->
 <!--            @for (date of dates.controls; track date; let i = $index) {-->
 <!--                <div [formGroupName]="i">-->

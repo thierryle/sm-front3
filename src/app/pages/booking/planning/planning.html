@@ -1,4 +1,4 @@
-<div class="pt-8 px-64">
+<div class="pt-8 md:px-64">
     <p-card header="Planning">
         <p class="m-0">
             <p-tabs value="0">
@@ -33,6 +33,11 @@
                                             </div>
                                         }
                                         <app-event-planning [user]="user" [events]="events" [inside]="false"></app-event-planning>
+                                    </p>
+                                }
+                                @case ('PACK') {
+                                    <p class="m-0 px-16">
+                                        <app-pack [school]="school"></app-pack>
                                     </p>
                                 }
                             }

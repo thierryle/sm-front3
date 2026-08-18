@@ -49,7 +49,7 @@ export class People extends BaseList<PersonDto> {
     securityService = inject(SecurityService);
 
     schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
-    selectedSchool?: SchoolDetailDto;
+    selectedSchool?: number;
 
     onCreate() {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
@@ -145,12 +145,16 @@ export class People extends BaseList<PersonDto> {
     }
 
     onSchoolChange() {
-        // if (this.hasSchoolWithCard) {
-        //     this.peopleWithExpiredSubscription = this.schoolsAndPeopleWithExpiredSubscription?.find(school => school.id === this.selectedSchool!.id)?.peopleAndNbDays;
-        // }
-        // if (this.hasSchoolWithRegistrationOnly) {
-        //     this.peopleWithAlmostExpiredRegistration = this.schoolsAndPeopleWithAlmostExpiredRegistration?.find(school => school.id === this.selectedSchool!.id)?.peopleAndNbDays;
-        // }
+        if (this.selectedSchool) {
+            this.personControllerService.findPeopleBySchoolsIds([this.selectedSchool]).subscribe((people: Array<PersonDetailDto>) => {
+                this.objects = people;
+            });
+        } else {
+            // Si aucune école n'est sélectionnée, on récupère tous les élèves
+            this.personControllerService.findPeopleByCriteria().subscribe((people: Array<PersonDto>) => {
+                this.objects = people;
+            });
+        }
     }
 
     private refresh() {

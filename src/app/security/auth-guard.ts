@@ -10,7 +10,7 @@ export const authGuard: CanActivateFn = (route, state) => {
     if (user && user.status === 'ACTIVE') {
         return true;
     }
-    router.navigate(['auth/login']);
+    router.navigate(['home/login']);
     return false;
 
     // return securityService.checkUser().pipe(

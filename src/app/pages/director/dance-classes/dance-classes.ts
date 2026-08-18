@@ -120,6 +120,7 @@ export class DanceClasses {
     private refresh() {
         this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
             this.danceClasses = updated;
+            this.onSchoolChange(this.selectedSchoolId!);
         });
     }
 }

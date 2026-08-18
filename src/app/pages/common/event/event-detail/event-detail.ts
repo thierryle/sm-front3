@@ -143,8 +143,6 @@ export class EventDetail {
                 });
             }
         });
-
-        console.log('INSIDE : ', this.inside());
     }
 
     private newServiceAndTimesForm(serviceAndTimes: EventServAndTimesDto): FormGroup {

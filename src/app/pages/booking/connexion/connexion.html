@@ -67,9 +67,9 @@
         </form>
     } @else if (action === connexionEnum.Otp) {
         <p>Veuillez saisir le code de validation qui vous a été envoyé par e-mail</p>
-        <form [formGroup]="otpForm" (ngSubmit)="confirmOtp()" animate.enter="enter-animation">
-            <app-input-frame for="otp" label="OTP" [invalid]="isInvalid(otpForm, 'otp')">
-                <input type="text" pInputText id="otp" formControlName="otp" [invalid]="isInvalid(otpForm, 'otp')" class="w-full md:w-120" />
+        <form [formGroup]="otpForm!" (ngSubmit)="confirmOtp()" animate.enter="enter-animation">
+            <app-input-frame for="otp" label="OTP" [invalid]="isInvalid(otpForm!, 'otp')">
+                <input type="text" pInputText id="otp" formControlName="otp" [invalid]="isInvalid(otpForm!, 'otp')" class="w-full md:w-120" />
             </app-input-frame>
 
             @if (authError) {

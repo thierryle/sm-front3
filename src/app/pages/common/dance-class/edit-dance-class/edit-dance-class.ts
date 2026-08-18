@@ -59,6 +59,7 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
 
     constructor() {
         super();
+        this.minDate.setHours(0, 0, 0);
         if (this.object()) {
             this.onSchoolChange(this.object()!.school!.id!);
         } else if (this.schools.length === 1) {

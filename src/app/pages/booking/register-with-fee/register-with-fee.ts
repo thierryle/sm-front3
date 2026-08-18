@@ -12,10 +12,8 @@ import {
     SessionIdDto,
     StripeControllerService
 } from "sm-swagger-client";
-import {FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators} from "@angular/forms";
+import {FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {CodeLabel, genders} from "@/services/referentiel-service";
-import {existingActiveEmailValidator} from "@/validators/existing-active-email.validator";
-import {passwordMatchValidator} from "@/validators/password-match.validator";
 import {Button} from "primeng/button";
 import {DatePicker} from "primeng/datepicker";
 import {GradientCard} from "@/pages/common/gradient-card/gradient-card";
@@ -26,6 +24,9 @@ import {Password} from "primeng/password";
 import {Select} from "primeng/select";
 import {RadioButton} from "primeng/radiobutton";
 import {UserPrincipal} from "@/security/user-principal";
+import {FileUpload} from "primeng/fileupload";
+import {RegistrationFormService} from "@/pages/service/registration-form-service";
+import {BaseForm} from "@/pages/common/base-form";
 
 @Component({
     selector: 'app-register-with-fee',
@@ -39,22 +40,22 @@ import {UserPrincipal} from "@/security/user-principal";
         Password,
         ReactiveFormsModule,
         Select,
-        RadioButton
+        RadioButton,
+        FileUpload
     ],
     templateUrl: './register-with-fee.html',
     styleUrl: './register-with-fee.scss',
     standalone: true
 })
-export class RegisterWithFee {
+export class RegisterWithFee extends BaseForm{
     private route = inject(ActivatedRoute);
     private securityService = inject(SecurityService);
+    private registrationFormService = inject(RegistrationFormService);
     private stripeControllerService = inject(StripeControllerService);
     private personControllerService = inject(PersonControllerService);
 
-    formBuilder = inject(FormBuilder);
     registerForm: FormGroup | undefined;
     renewForm: FormGroup | undefined;
-    submitted: boolean = false;
     authError: boolean = false;
     school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
     user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
@@ -64,53 +65,25 @@ export class RegisterWithFee {
     readonly genders: CodeLabel[] = genders;
 
     constructor() {
+        super();
         if (this.school.prices) {
             this.prices = this.school.prices.filter(price => price.subscriptionType === 'REGISTRATION_ONLY');
         }
         if (this.user) {
             this.personControllerService.findConnectedPerson().subscribe((person: PersonDetailDto)=> {
                 this.person = person;
-                this.renewForm = this.formBuilder.group({
-                    address: [person.address, Validators.required],
-                    selectedPrice: [null, Validators.required]
-                });
+                this.renewForm = this.registrationFormService.newRenew(person);
             });
         } else {
-            this.registerForm = this.formBuilder.group({
-                firstName: [null, Validators.required],
-                lastName: [null, Validators.required],
-                email: [null, {validators: [Validators.required, Validators.email], asyncValidators: existingActiveEmailValidator(this.personControllerService), updateOn: 'blur'}],
-                password: [null, Validators.required],
-                confirmPassword: [null, Validators.required],
-                gender: [null, Validators.required],
-                birthdate: [null, Validators.required],
-                phoneNumber: [null, Validators.required],
-                address: [null, Validators.required],
-                selectedPrice: [null, Validators.required]
-            }, {validators: passwordMatchValidator});
+            this.registerForm = this.registrationFormService.new();
         }
-    }
-
-    isInvalid(form: FormGroup, controlName: string): boolean {
-        const control = form.get(controlName);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
-    getError(form: FormGroup, controlName: string): ValidationErrors | null {
-        const control = form.get(controlName);
-        if (!control) {
-            return null;
-        }
-        return control.errors;
     }
 
     register() {
         this.submitted = true;
         if (this.registerForm!.valid) {
-            this.securityService.register(this.toRegisterBean()).subscribe(result => {
+            const registerDto: RegisterDto = this.registrationFormService.toBean(this.registerForm!);
+            this.securityService.register(registerDto).subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
                     this.prepareSubscriptionPayment(this.registerForm!.get('selectedPrice')?.value);
@@ -124,27 +97,12 @@ export class RegisterWithFee {
     renew() {
         this.submitted = true;
         if (this.renewForm!.valid) {
-            const personBasicInfosDto: PersonBasicInfosDto = {
-                id: this.person!.id,
-                address: this.renewForm!.get('address')?.value
-            };
+            const personBasicInfosDto: PersonBasicInfosDto = this.registrationFormService.toRenewBean(this.person!.id!, this.renewForm!);
             this.personControllerService.updatePersonBasicInfos(personBasicInfosDto).subscribe(() => {
+                this.submitted = false;
                 this.prepareSubscriptionPayment(this.renewForm!.get('selectedPrice')?.value);
             });
         }
-    }
-
-    private toRegisterBean(): RegisterDto {
-        return {
-            firstName: this.registerForm!.get('firstName')!.value,
-            lastName: this.registerForm!.get('lastName')!.value,
-            email: this.registerForm!.get('email')!.value,
-            password: this.registerForm!.get('password')!.value,
-            gender: this.registerForm!.get('gender')!.value,
-            birthdate: this.registerForm!.get('birthdate')!.value,
-            phoneNumber: this.registerForm!.get('phoneNumber')!.value,
-            address: this.registerForm!.get('address')!.value
-        };
     }
 
     private prepareSubscriptionPayment(selectedPrice: PriceDto): void {
@@ -160,12 +118,38 @@ export class RegisterWithFee {
                 quantity: 1
             }],
             successUrl: '/booking/' + this.school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.school!.id + '/planning'
+            cancelUrl: '/booking/' + this.school!.id + '/planning',
+            attachment: this.registerForm ? this.registerForm.get('attachment')?.value : this.renewForm!.get('attachment')?.value,
+            attachmentName: this.registerForm ? this.registerForm.get('attachmentName')?.value : this.renewForm!.get('attachmentName')?.value
         };
 
         this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {
             console.log('URL Stripe : ' + sessionIdDto.url);
             window.location.href = sessionIdDto.url!;
         });
+    }
+
+    onSelectedFiles(form: FormGroup, event: any) {
+        const file: File = event.currentFiles[0];
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => {
+            const base64String = (<string>reader.result).split(',')[1];
+            // const contentType = (<string>reader.result).substring((<string>reader.result).indexOf(':') + 1, (<string>reader.result).indexOf(';'));
+            form.patchValue({
+                attachment: base64String,
+                attachmentName: file.name
+            });
+        }
+    }
+
+    onPriceChange(form: FormGroup) {
+        const selectedPrice: PriceDto = form.get('selectedPrice')?.value;
+        if (selectedPrice && selectedPrice.attachment === true) {
+            form.get('attachment')?.setValidators([Validators.required]);
+        } else {
+            form.get('attachment')?.clearValidators();
+        }
+        form.get('attachment')?.updateValueAndValidity();
     }
 }

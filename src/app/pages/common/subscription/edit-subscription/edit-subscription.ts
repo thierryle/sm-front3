@@ -68,7 +68,7 @@ export class EditSubscription extends BaseEdit<SubscriptionDto> {
     }
 
     private schoolHasSubscriptionType(subscriptionType: string): boolean {
-        return this.school()!.prices!.some(price => price.subscriptionType === subscriptionType);
+        return this.school()!.prices!.some(price => (price.subscriptionType as string) === subscriptionType);
     }
 
     private handleValidity() {

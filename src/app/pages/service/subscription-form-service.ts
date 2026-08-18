@@ -6,7 +6,7 @@ import {SubscriptionDto, SchoolWithPricesDto} from "sm-swagger-client";
   providedIn: 'root'
 })
 export class SubscriptionFormService {
-    formBuilder = inject(FormBuilder);
+    private formBuilder = inject(FormBuilder);
 
     new(school: SchoolWithPricesDto, subscription?: SubscriptionDto): FormGroup {
         return this.formBuilder.group({

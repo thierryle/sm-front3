@@ -9,14 +9,7 @@ import {FormsModule} from "@angular/forms";
 import {Toast} from "primeng/toast";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {ActivatedRoute} from "@angular/router";
-import {
-    NameDto,
-    SchoolDto,
-    SchoolWithPricesDto,
-    SubscriptionControllerService,
-    SubscriptionDto
-} from "sm-swagger-client";
-import {EditDanceClass} from "@/pages/common/dance-class/edit-dance-class/edit-dance-class";
+import {SchoolWithPricesDto, SubscriptionControllerService, SubscriptionDto} from "sm-swagger-client";
 import {Subject} from "rxjs";
 import {SIZE_MD} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";

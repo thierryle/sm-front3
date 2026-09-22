@@ -24,7 +24,7 @@ export default [
         path: 'schools',
         component: DirectorSchools,
         resolve: {
-            schools: schoolsAsRoleResolver
+            objects: schoolsAsRoleResolver
         },
         data: {role: 'DIRECTOR'}
     },
@@ -59,7 +59,7 @@ export default [
         path: 'dance-classes',
         component: DanceClasses,
         resolve: {
-            danceClasses: danceClassesAsRoleResolver,
+            objects: danceClassesAsRoleResolver,
             schools: schoolsAsRoleResolver
         },
         data: {role: 'DIRECTOR'}

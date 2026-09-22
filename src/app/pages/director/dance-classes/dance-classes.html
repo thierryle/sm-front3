@@ -1,41 +1,101 @@
+<p-toast />
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
 <p-toolbar class="mb-6">
     <ng-template #start>
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
+
+        <div class="flex flex-wrap gap-4 my-2 ml-4">
+            <div class="flex items-center">
+                <p-radiobutton name="viewMode" value="LIST" [(ngModel)]="viewMode" inputId="view-mode-list"></p-radiobutton>
+                <label for="view-mode-list" class="ml-2">Liste</label>
+            </div>
+            <div class="flex items-center">
+                <p-radiobutton name="viewMode" value="PLANNING" [(ngModel)]="viewMode" inputId="view-mode-planning"></p-radiobutton>
+                <label for="view-mode-planning" class="ml-2">Planning</label>
+            </div>
+        </div>
     </ng-template>
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchoolId" inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
+        <p-select [ngModel]="selectedSchoolId()" (ngModelChange)="selectedSchoolId.set($event)" inputId="school" [options]="schools()" optionLabel="name" optionValue="id" fluid />
     </ng-template>
 </p-toolbar>
 
-<p-toast />
-<p-table #dt [value]="filteredDanceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
-    <ng-template #caption>
-        <div class="flex items-center justify-between">
-            <h5 class="m-0">Cours ({{danceClasses.length}})</h5>
-        </div>
-    </ng-template>
-    <ng-template #header>
-        <tr>
-            <th pSortableColumn="name" style="min-width: 16rem">
-                Nom
-                <p-sortIcon field="name" />
-            </th>
-            <th pSortableColumn="level" style="min-width: 16rem">
-                Niveau
-                <p-sortIcon field="level" />
-            </th>
-            <th style="min-width: 12rem"></th>
-        </tr>
-    </ng-template>
-    <ng-template #body let-danceClass>
-        <tr>
-            <td>{{danceClass.name}}</td>
-            <td>{{danceClass.level}}</td>
-            <td>
-                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="editDanceClass(danceClass)" />
-                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteDanceClass(danceClass)" />
-            </td>
-        </tr>
-    </ng-template>
-</p-table>
-<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+@if (viewMode === 'LIST') {
+    <p-table #dt [value]="filteredDanceClasses()" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+        <ng-template #caption>
+            <div class="flex items-center justify-between">
+                <h5 class="m-0">Cours ({{filteredDanceClasses().length}})</h5>
+            </div>
+        </ng-template>
+        <ng-template #header>
+            <tr>
+                <th pSortableColumn="name" style="min-width: 16rem">
+                    Nom
+                    <p-sortIcon field="name" />
+                </th>
+                <th pSortableColumn="level" style="min-width: 10rem">
+                    Niveau
+                    <p-sortIcon field="level" />
+                </th>
+                <th pSortableColumn="dayOfWeek" style="min-width: 10rem">
+                    Jour
+                    <p-sortIcon field="dayOfWeek" />
+                </th>
+                <th pSortableColumn="startTime" style="min-width: 8rem">
+                    Heure
+                    <p-sortIcon field="startTime" />
+                </th>
+                <th pSortableColumn="duration" style="min-width: 8rem">
+                    Durée
+                    <p-sortIcon field="duration" />
+                </th>
+                <th pSortableColumn="online" style="min-width: 8rem">
+                    En ligne
+                    <p-sortIcon field="online" />
+                </th>
+                <th style="min-width: 12rem"></th>
+            </tr>
+        </ng-template>
+        <ng-template #body let-danceClass>
+            <tr>
+                <td>{{danceClass.name}}</td>
+                <td>{{danceClass.level}}</td>
+                <td>{{danceClass.dayOfWeek | dayOfWeek}}</td>
+                <td>{{danceClass.startTime}}</td>
+                <td>{{danceClass.duration}}</td>
+                <td>{{danceClass.online ? 'Oui' : 'Non'}}</td>
+                <td>
+                    <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="editDanceClass(danceClass)" />
+                    <p-button icon="pi pi-fw pi-users" class="ml-2" [rounded]="true" [outlined]="true" (click)="onViewStudents(danceClass)" />
+                    <p-button icon="pi pi-chart-bar" class="ml-2" [rounded]="true" [outlined]="true" (click)="onStats(danceClass)" />
+                    <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDeleteDanceClass(danceClass)" />
+                </td>
+            </tr>
+        </ng-template>
+    </p-table>
+} @else if (viewMode === 'PLANNING') {
+    <p-table [value]="danceClassesByDay()" stripedRows [tableStyle]="{'min-width': '50rem'}">
+        <ng-template #header>
+            <tr>
+                <th></th>
+                @for (room of rooms(); track room) {
+                    <th>{{room.name}}</th>
+                }
+            </tr>
+        </ng-template>
+        <ng-template #body let-danceClassesOfADay>
+            <tr>
+                <th>{{danceClassesOfADay.day.label}}</th>
+                @for (room of rooms(); track room; let i = $index) {
+                    <td>
+                        @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(room.name!); track danceClass.id) {
+                            <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
+                            <br />
+                        }
+                    </td>
+                }
+            </tr>
+        </ng-template>
+    </p-table>
+}

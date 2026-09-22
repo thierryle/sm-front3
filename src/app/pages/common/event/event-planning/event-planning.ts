@@ -16,6 +16,7 @@ import {UserPrincipal} from "@/security/user-principal";
 import {MessageService} from "primeng/api";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
 import {Toast} from "primeng/toast";
+import {STRUCTURE_PATH} from "@/services/referentiel-service";
 
 interface Teacher {
     id: number;
@@ -109,7 +110,7 @@ export class EventPlanning {
                         }
                         this.registered.emit();
                     } else {
-                        this.router.navigate(['booking', event.school!.id, 'result'], {state: {userState: eventAction.userState}});
+                        this.router.navigate([STRUCTURE_PATH, event.school!.id, 'result'], {state: {userState: eventAction.userState}});
                     }
                 } else if (eventAction.cart) {
                     // Le paiement a été préparée
@@ -119,11 +120,11 @@ export class EventPlanning {
                             window.location.href = sessionIdDto.url!;
                         });
                     } else {
-                        this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {cart: eventAction.cart}});
+                        this.router.navigate([STRUCTURE_PATH, event.school!.id, 'connexion'], {state: {cart: eventAction.cart}});
                     }
                 } else if (eventAction.event) {
                     // L'événement est gratuit et l'utilisateur n'est pas connecté
-                    this.router.navigate(['booking', event.school!.id, 'connexion'], {state: {event: eventAction.event}});
+                    this.router.navigate([STRUCTURE_PATH, event.school!.id, 'connexion'], {state: {event: eventAction.event}});
                 }
             }
         });

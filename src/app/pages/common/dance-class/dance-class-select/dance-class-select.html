@@ -1,0 +1,15 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mb-32 mt-2" style="height: 200px">
+        Veuillez sélectionner le cours souhaité :
+        <app-input-frame for="danceClass" label="Cours" [invalid]="isInvalid(form, 'danceClass')" class="mb-4">
+            <p-select formControlName="danceClass" inputId="danceClass" [options]="danceClasses()" [invalid]="isInvalid(form, 'danceClass')" fluid>
+                <ng-template #item let-danceClass>
+                    {{danceClass | danceClass2:'name level'}}
+                </ng-template>
+                <ng-template #selectedItem let-danceClass>
+                    {{danceClass | danceClass2:'name level'}}
+                </ng-template>
+            </p-select>
+        </app-input-frame>
+    </div>
+</form>

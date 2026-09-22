@@ -11,7 +11,7 @@
                                 @for (danceClass of day.danceClasses; track danceClass.id; let j = $index) {
                                     <div [formGroupName]="j" class="mr-4 flex">
                                         <div><p-checkbox inputId="day{{i}}-dance-class{{j}}" formControlName="checked" [binary]="true" (onChange)="toggle($event)" /></div>
-                                        <div class="ml-2"><label for="day{{i}}-dance-class{{j}}">{{danceClass | danceClass:'planning'}}</label></div>
+                                        <div class="ml-2"><label for="day{{i}}-dance-class{{j}}">{{danceClass | danceClass2:'startTime : name level (duration) avec teachers'}}</label></div>
                                     </div>
                                 }
                             </div>

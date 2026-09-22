@@ -50,6 +50,10 @@
                 <hr />
                 <em>Cet événement est réservé aux adhérents de {{event().school!.name}}.</em>
             }
+            @case ("DEADLINE_PASSED") {
+                <hr />
+                <em>Cet événement n'est plus réservable.</em>
+            }
         }
     </div>
     <!-- Partie droite : lieu, prix, organisateur -->

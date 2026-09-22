@@ -8,7 +8,7 @@ import {Toolbar} from "primeng/toolbar";
 import {SubscriptionTypePipe} from "@/pipes/subscription-type-pipe";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Subject} from "rxjs";
-import {SIZE_MD} from "@/services/referentiel-service";
+import {SIZE_MD, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";
 import {DialogModule} from "primeng/dialog";
 import {SelectSchool} from "@/pages/common/school/select-school/select-school";
@@ -41,7 +41,7 @@ export class StudentSubscriptions {
         const dialogRef: DynamicDialogRef | null = this.openDialog();
         dialogRef?.onClose.subscribe((schoolId: number | undefined) => {
             if (schoolId) {
-                this.router.navigate(['booking', schoolId, 'register-with-fee']);
+                this.router.navigate([STRUCTURE_PATH, schoolId, 'register-with-fee']);
             }
         });
     }
@@ -50,7 +50,7 @@ export class StudentSubscriptions {
         const dialogRef: DynamicDialogRef | null = this.openDialog();
         dialogRef?.onClose.subscribe((schoolId: number | undefined) => {
             if (schoolId) {
-                this.router.navigate(['booking', schoolId, 'subscription']);
+                this.router.navigate([STRUCTURE_PATH, schoolId, 'subscription']);
             }
         });
     }

@@ -1,5 +1,13 @@
 import {inject, Injectable, signal} from '@angular/core';
-import {AuthControllerService, IdDto, LoginDto, PersonDto, RegisterDto, TokenDto} from 'sm-swagger-client';
+import {
+    AuthControllerService, BirthdateVerificationDto,
+    IdDto,
+    LoginDto,
+    PersonDto,
+    RegisterDto,
+    RequestPasswordDto,
+    TokenDto
+} from 'sm-swagger-client';
 import {UserPrincipal} from "@/security/user-principal";
 import {catchError, Observable, of} from "rxjs";
 import {HttpErrorResponse, HttpResponse} from "@angular/common/http";
@@ -53,20 +61,42 @@ export class SecurityService {
                 return null;
             })
         );
-
-        // subscribe((token: TokenDto) => {
-        //     const userPrincipal: UserPrincipal = UserPrincipal.fromToken(token.token!);
-        //     if (userPrincipal.status === PersonDto.StatusEnum.Active) {
-        //         this.backupToken = localStorage.getItem(this.key)!;
-        //         localStorage.setItem(this.key, JSON.stringify(userPrincipal));
-        //     }
-        // });
     }
 
     stopViewAs() {
         localStorage.setItem(this.key, localStorage.getItem(this.backupKey)!);
         localStorage.removeItem(this.backupKey);
         this.viewAsMode.set(false);
+    }
+
+    /**
+     * Demande de réinitialisation du mot de passe pour l'utilisateur.
+     * @param requestPasswordDto
+     */
+    requestPassword(requestPasswordDto: RequestPasswordDto): Observable<AuthResult> {
+        return this.authControllerService.requestPassword(requestPasswordDto, 'response').pipe(
+            map((reponse: HttpResponse<void>) => new AuthResult(true, reponse.status)),
+            catchError(error => of(this.handleErrorResponse(error))));
+    }
+
+    /**
+     * Confirme le code OTP pour la réinitialisation du mot de passe.
+     * @param tokenDto
+     */
+    confirmForgottenPasswordOtp(tokenDto: TokenDto): Observable<AuthResult> {
+        return this.authControllerService.confirmValidationCodePassword(tokenDto, 'response').pipe(
+            map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
+            catchError(error => of(this.handleErrorResponse(error))));
+    }
+
+    /**
+     * Confirme la date de naissance pour la réinitialisation du mot de passe.
+     * @param birthdateVerificationDto
+     */
+    confirmForgottenPasswordBirthdate(birthdateVerificationDto: BirthdateVerificationDto): Observable<AuthResult> {
+        return this.authControllerService.confirmBirthdate(birthdateVerificationDto, 'response').pipe(
+            map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
+            catchError(error => of(this.handleErrorResponse(error))));
     }
 
     private handleErrorResponse(error: any): AuthResult {
@@ -121,5 +151,12 @@ export class SecurityService {
             }
         }
         return null;
+    }
+
+    refreshToken(): Observable<AuthResult> {
+        const tokenDto: TokenDto = {};
+        return this.authControllerService.refreshToken(tokenDto, 'response').pipe(
+            map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
+            catchError(error => of(this.handleErrorResponse(error))));
     }
 }

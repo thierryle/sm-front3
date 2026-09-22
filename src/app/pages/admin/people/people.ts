@@ -1,11 +1,17 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, input, signal} from '@angular/core';
 import {ButtonModule} from "primeng/button";
 import {ConfirmDialogModule} from "primeng/confirmdialog";
 import {CommonModule} from "@angular/common";
 import {IconFieldModule} from "primeng/iconfield";
 import {Table, TableModule} from "primeng/table";
 import {ToolbarModule} from "primeng/toolbar";
-import {PersonControllerService, PersonDetailDto, PersonDto, SchoolDetailDto} from "sm-swagger-client";
+import {
+    PersonControllerService,
+    PersonDetailDto,
+    PersonDto,
+    SchoolDetailDto,
+    SchoolWithPricesDto
+} from "sm-swagger-client";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
@@ -48,7 +54,9 @@ export class People extends BaseList<PersonDto> {
     personControllerService = inject(PersonControllerService);
     securityService = inject(SecurityService);
 
-    schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
+    // schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
+    // schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
+    readonly schools = input.required<Array<SchoolWithPricesDto>>();
     selectedSchool?: number;
 
     onCreate() {

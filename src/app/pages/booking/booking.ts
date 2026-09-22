@@ -10,6 +10,7 @@ import {SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {Image} from "primeng/image";
 import {LayoutService} from "@/layout/service/layout.service";
 import {ProgressSpinner} from "primeng/progressspinner";
+import {STRUCTURE_PATH} from "@/services/referentiel-service";
 
 @Component({
     selector: 'app-booking',
@@ -28,7 +29,8 @@ import {ProgressSpinner} from "primeng/progressspinner";
     styleUrl: './booking.scss'
 })
 export class Booking {
-    // securityService: SecurityService = inject(SecurityService);
+    protected readonly structurePath = STRUCTURE_PATH;
+
     route: ActivatedRoute = inject(ActivatedRoute);
     layoutService: LayoutService = inject(LayoutService);
 

@@ -28,6 +28,7 @@ export interface EventDto {
     maxStudentsPerRegistration?: number;
     price?: number;
     subscriberPrice?: number;
+    bookingDeadline?: string;
     status?: EventDto.StatusEnum;
     restriction?: EventDto.RestrictionEnum;
     thumbnail?: ImageDetailDto;

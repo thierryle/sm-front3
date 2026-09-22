@@ -1,12 +1,11 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {DanceClassControllerService, DanceClassWithTeachersDto, SchoolWithPricesDto} from "sm-swagger-client";
-import {ActivatedRoute} from "@angular/router";
 import {Button} from "primeng/button";
 import {TableModule} from "primeng/table";
 import {Subject} from "rxjs";
-import {SIZE_MD} from "@/services/referentiel-service";
+import {SIZE_LG, SIZE_MD} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";
 import {EditDanceClass} from "@/pages/common/dance-class/edit-dance-class/edit-dance-class";
 import {Toolbar} from "primeng/toolbar";
@@ -14,6 +13,13 @@ import {Select} from "primeng/select";
 import {FormsModule} from "@angular/forms";
 import {Toast} from "primeng/toast";
 import {ConfirmDialog} from "primeng/confirmdialog";
+import {DayOfWeekPipe} from "@/pipes/day-of-week-pipe";
+import {UtilService} from "@/services/util-service";
+import {RadioButton} from "primeng/radiobutton";
+import {DanceClassItem} from "@/pages/common/dance-class/dance-class-item/dance-class-item";
+import {DanceClassStudents} from "@/pages/common/dance-class/dance-class-students/dance-class-students";
+import {DanceClassStats} from "@/pages/common/dance-class/dance-class-stats/dance-class-stats";
+import {BaseList2} from "@/pages/common/base-list2";
 
 @Component({
     selector: 'app-dance-classes',
@@ -24,40 +30,37 @@ import {ConfirmDialog} from "primeng/confirmdialog";
         Select,
         FormsModule,
         Toast,
-        ConfirmDialog
+        ConfirmDialog,
+        DayOfWeekPipe,
+        RadioButton,
+        DanceClassItem
     ],
     providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './dance-classes.html',
     styleUrl: './dance-classes.scss',
     standalone: true
 })
-export class DanceClasses {
+export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
     danceClassControllerService = inject(DanceClassControllerService);
-    route = inject(ActivatedRoute);
-    dialogService = inject(DialogService);
-    messageService = inject(MessageService);
-    confirmationService = inject(ConfirmationService);
+    utilService = inject(UtilService);
 
     // Resolvers
-    danceClasses: Array<DanceClassWithTeachersDto> = this.route.snapshot.data['danceClasses'];
-    schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
+    schools = signal<Array<SchoolWithPricesDto>>(this.route.snapshot.data['schools']);
 
-    filteredDanceClasses: Array<DanceClassWithTeachersDto> = this.danceClasses;
-    selectedSchoolId: number | undefined;
+    selectedSchoolId = signal<number | undefined>(this.schools() && this.schools().length > 0 ? this.schools()[0].id : undefined);
+    filteredDanceClasses = computed(() => this.selectedSchoolId() ? this.objects().filter(object => object.school!.id === this.selectedSchoolId()) : this.objects());
 
-    constructor() {
-        if (this.schools && this.schools.length > 0) {
-            this.selectedSchoolId = this.schools[0].id!;
-            this.onSchoolChange(this.selectedSchoolId);
-        }
-    }
+    rooms = computed(() => this.utilService.extractRooms(this.filteredDanceClasses()));
+    danceClassesByDay = computed(() => this.utilService.extractDaysOfWeek(this.filteredDanceClasses(), this.rooms()));
+
+    viewMode: string = 'LIST';
 
     onCreate() {
         const danceClassDialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
             header: 'Nouveau cours',
             data: {
                 object: signal<DanceClassWithTeachersDto | undefined>(undefined),
-                schools: this.schools,
+                schools: this.schools(),
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false)
             },
@@ -80,7 +83,7 @@ export class DanceClasses {
             header: 'Modification',
             data: {
                 object: signal<DanceClassWithTeachersDto | undefined>(danceClass),
-                schools: this.schools,
+                schools: this.schools(),
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false)
             },
@@ -99,7 +102,7 @@ export class DanceClasses {
         });
     }
 
-    deleteDanceClass(danceClass: DanceClassWithTeachersDto) {
+    onDeleteDanceClass(danceClass: DanceClassWithTeachersDto) {
         this.confirmationService.confirm({
             message: `Etes-vous sûr de vouloir supprimer le cours de ${danceClass.name} ?`,
             header: 'Suppression',
@@ -113,14 +116,33 @@ export class DanceClasses {
         });
     }
 
-    onSchoolChange(schoolId: number) {
-        this.filteredDanceClasses = this.danceClasses.filter(danceClass => danceClass.school!.id === schoolId);
+    onViewStudents(danceClass: DanceClassWithTeachersDto) {
+        this.dialogService.open(DanceClassStudents, {
+            header: `Elèves du cours de ${danceClass.name}`,
+            data: {
+                object: signal<DanceClassWithTeachersDto>(danceClass),
+            },
+            focusOnShow: false,
+            width: SIZE_LG,
+            closable: true
+        });
+    }
+
+    onStats(danceClass: DanceClassWithTeachersDto) {
+        this.dialogService.open(DanceClassStats, {
+            header: `Statistiques du cours de ${danceClass.name}`,
+            data: {
+                object: signal<DanceClassWithTeachersDto>(danceClass),
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            closable: true
+        });
     }
 
     private refresh() {
         this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
-            this.danceClasses = updated;
-            this.onSchoolChange(this.selectedSchoolId!);
+            this.objects.set(updated);
         });
     }
 }

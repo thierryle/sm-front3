@@ -1,20 +1,24 @@
-@if (danceClassesByDay) {
+@if (isOff()) {
+    <div class="flex">
+        <span style="position: relative; top: 8px;">Les cours sont fermées pour l'instant.</span>
+        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="replay()" />
+    </div>
+} @else if (danceClassesByDay()) {
     @if (isMobile) {
-        @for (room of rooms; track room.id; let i = $index) {
+        @for (room of rooms(); track room.id; let i = $index) {
             <h6>
-                @if (rooms![i].name) {
-                    {{rooms![i].name}}
+                @if (rooms()![i].name) {
+                    {{rooms()![i].name}}
                 } @else {
                     Salle non définie
                 }
             </h6>
-            <p-table [value]="danceClassesByDay" stripedRows [tableStyle]="{'min-width': '50rem'}" class="mb-4">
-
+            <p-table [value]="danceClassesByDay()" stripedRows [tableStyle]="{'min-width': '50rem'}" class="mb-4">
                 <ng-template #body let-danceClassesOfADay>
                     <tr>
                         <th>{{danceClassesOfADay.day.label}}</th>
                         <td>
-                            @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(rooms![i].name!); track danceClass.id) {
+                            @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(rooms()![i].name!); track danceClass.id) {
                                 <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
                                 @if (danceClass.bookable) {
                                     <p-button label="Réserver" [text]="true" [rounded]="true" styleClass="ml-2" (click)="book(danceClass)" />
@@ -26,32 +30,12 @@
                 </ng-template>
             </p-table>
         }
-<!--        <table *ngFor="let room of rooms" class="table table-bordered table-striped">-->
-<!--            <thead>-->
-<!--            <tr>-->
-<!--                <th></th>-->
-<!--                <th>{{room.name}}</th>-->
-<!--            </tr>-->
-<!--            </thead>-->
-<!--            <tbody>-->
-<!--            <tr *ngFor="let dayOfWeek of daysOfWeek">-->
-<!--                <th>{{dayOfWeek.label}}</th>-->
-<!--                <td>-->
-<!--                    <ng-container *ngFor="let danceClass of getDanceClasses(dayOfWeek, room)">-->
-<!--                        {{display(danceClass)}}-->
-<!--                        <button *ngIf="danceClass.bookable" nbButton type="button" appearance="ghost" [status]="cardAccent" size="tiny" (click)="book(danceClass)" [shape]="shape">R&eacute;server</button>-->
-<!--                        <br />-->
-<!--                    </ng-container>-->
-<!--                </td>-->
-<!--            </tr>-->
-<!--            </tbody>-->
-<!--        </table>-->
     } @else {
-        <p-table [value]="danceClassesByDay" stripedRows [tableStyle]="{'min-width': '50rem'}">
+        <p-table [value]="danceClassesByDay()" stripedRows [tableStyle]="{'min-width': '50rem'}">
             <ng-template #header>
                 <tr>
                     <th></th>
-                    @for (room of rooms; track room) {
+                    @for (room of rooms(); track room) {
                         <th>{{room.name}}</th>
                     }
                 </tr>
@@ -59,7 +43,7 @@
             <ng-template #body let-danceClassesOfADay>
                 <tr>
                     <th>{{danceClassesOfADay.day.label}}</th>
-                    @for (room of rooms; track room; let i = $index) {
+                    @for (room of rooms(); track room; let i = $index) {
                         <td>
                             @for (danceClass of danceClassesOfADay.danceClassesByRoom.get(room.name!); track danceClass.id) {
                                 <app-dance-class-item [danceClass]="danceClass"></app-dance-class-item>
@@ -75,4 +59,8 @@
             </ng-template>
         </p-table>
     }
+    <div class="flex mt-4">
+        <span style="position: relative; top: 8px;">Pas disponible à ces horaires ?</span>
+        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="replay()" />
+    </div>
 }

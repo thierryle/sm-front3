@@ -1,0 +1,16 @@
+.submenu-enter {
+    animation: submenu-expand 400ms cubic-bezier(0.86, 0, 0.07, 1);
+}
+
+.submenu-leave {
+    animation: submenu-expand 400ms cubic-bezier(0.86, 0, 0.07, 1) reverse;
+}
+
+@keyframes submenu-expand {
+    from {
+        max-height: 0;
+    }
+    to {
+        max-height: 500px;
+    }
+}

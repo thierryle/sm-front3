@@ -2,15 +2,15 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
-import {SchoolDetailDto, PersonAndDanceClassesDto} from "sm-swagger-client";
+import {PersonAndDanceClassesDto, SchoolDetailDto} from "sm-swagger-client";
 import {Card} from "primeng/card";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 @Component({
     selector: 'app-student-dance-classes',
     imports: [
         Card,
-        DanceClassPipe
+        DanceClass2Pipe
     ],
     templateUrl: './student-dance-classes.html',
     styleUrl: './student-dance-classes.scss',

@@ -1,8 +1,13 @@
-import { Injectable } from '@angular/core';
+import {Injectable} from '@angular/core';
 import {PriceDto} from "sm-swagger-client";
 import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 
 export const APPLICATION_NAME = 'Dance School';
+
+export const SIZE_MD = '720px';
+export const SIZE_LG = '800px';
+
+export const STRUCTURE_PATH = 'structure/id';
 
 export interface CodeLabel {
     code: string;
@@ -31,11 +36,9 @@ export enum ConnexionEnum {
     Login,
     Register,
     Otp,
-    Password
+    Password,
+    ForgottenPassword,
 }
-
-export const SIZE_MD = '720px';
-export const SIZE_LG = '800px';
 
 export const genders: CodeLabel[] = [
     {code: 'M', label: 'Garçon'},
@@ -122,47 +125,6 @@ export const registrationStatuses: CodeLabel[] = [
   providedIn: 'root'
 })
 export class ReferentielService {
-    // getPriceLabel(price: PriceDto): string {
-    //     let label: string = '';
-    //     switch (price.subscriptionType) {
-    //         case SubscriptionTypeEnum.Number:
-    //             if (price.number === 1) {
-    //                 label += '1 cours collectif';
-    //             } else {
-    //                 label += 'Carte de ' + price.number + ' cours collectifs';
-    //             }
-    //             break;
-    //         case SubscriptionTypeEnum.NumberOnline:
-    //             if (price.number === 1) {
-    //                 label += '1 cours Zoom';
-    //             } else {
-    //                 label += 'Carte de ' + price.number + ' cours Zoom';
-    //             }
-    //             break;
-    //         case SubscriptionTypeEnum.NumberPrivate:
-    //             if (price.number === 1) {
-    //                 label += '1 cours individuel';
-    //             } else {
-    //                 label += 'Pack initiation - ' + price.number + ' cours individuels';
-    //             }
-    //             break;
-    //         case SubscriptionTypeEnum.Trial:
-    //             label += price.number + ' cours d\'essai collectif';
-    //             break;
-    //         case SubscriptionTypeEnum.TrialOnline:
-    //             label += price.number + ' cours d\'essai Zoom';
-    //             break;
-    //         case SubscriptionTypeEnum.Annual:
-    //             label += 'Abonnement annuel ' + price.duration + ' mn';
-    //             break;
-    //     }
-    //     label += ' - ' + price.value + ' €';
-    //     if (price.name) {
-    //         label += ' (' + price.name + ')';
-    //     }
-    //     return label;
-    // }
-
     getPriceLabel(price: PriceDto): string {
         let label: string;
         switch (price.subscriptionType) {

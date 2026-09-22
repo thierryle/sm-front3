@@ -1,0 +1,5 @@
+@if (stats) {
+    <p>Nombre de cours : {{stats.nbInstances}}</p>
+    <p>Nombre de r&eacute;servations : {{stats.nbBookings}}</p>
+    <p>Moyenne : {{stats.average | number: '1.0-2'}} élève(s) par cours</p>
+}

@@ -1,6 +1,6 @@
 import {Component, inject, WritableSignal} from '@angular/core';
 import {DynamicDialogConfig, DynamicDialogRef} from "primeng/dynamicdialog";
-import {Subject} from "rxjs";
+import {Observable, of, Subject, switchMap} from "rxjs";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {
     BookListDto,
@@ -18,6 +18,7 @@ import {MultiSelectModule} from "primeng/multiselect";
 import {UserPrincipal} from "@/security/user-principal";
 import {BookAction} from "@/pages/common/book-action";
 import TypeEnum = SubscriptionDto.TypeEnum;
+import {BaseEditReturn} from "@/pages/common/base-edit-return";
 
 interface DateWrapper {
     label: string;
@@ -36,59 +37,23 @@ interface DateWrapper {
     styleUrl: './dates-select.scss',
     standalone: true
 })
-export class DatesSelect {
+export class DatesSelect extends BaseEditReturn<BookAction>{
     subscriptionControllerService = inject(SubscriptionControllerService);
     danceClassControllerService = inject(DanceClassControllerService);
     classInstanceControllerService = inject(ClassInstanceControllerService);
 
-    dialogRef = inject(DynamicDialogRef);
-    dialogConfig = inject(DynamicDialogConfig);
-
     danceClass: WritableSignal<DanceClassWithTeachersDto> = this.dialogConfig.data.danceClass;
     user: WritableSignal<UserPrincipal | null> = this.dialogConfig.data.user;
 
-    // Validité du bouton de validation (dans le footer)
-    valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
-
     form: FormGroup;
     formBuilder = inject(FormBuilder);
-    submitted: boolean = false;
     danceClassDates: DateWrapper[] | undefined;
     noDate: boolean = false;
 
     constructor() {
-        // Le submit est envoyé depuis le footer
-        const submit: Subject<boolean> = this.dialogConfig.data.submit;
-        submit.subscribe((save: boolean) => {
-            if (save) {
-                const bookAction: BookAction = new BookAction();
-                const bookList: BookListDto = this.toBean();
-                if (this.user()) {
-                    this.submitted = true;
-                    this.subscriptionControllerService.findSubscriptionsOfUser().subscribe((subscriptions: Array<SubscriptionDto>) => {
-                        if (this.hasSubscriptionForDanceClass(subscriptions)) {
-                            this.classInstanceControllerService.bookClassInstances(bookList).subscribe((bookResult: BookResultDto) => {
-                                this.submitted = false;
-                                bookAction.bookResult = bookResult;
-                                this.dialogRef.close(bookAction);
-                            });
-                        } else {
-                            // L'utilisateur n'a pas suffisamment de crédit
-                            this.submitted = false;
-                            bookAction.bookList = bookList;
-                            this.dialogRef.close(bookAction);
-                        }
-                    });
-                } else {
-                    // Utilisateur non-connecté
-                    bookAction.bookList = bookList;
-                    this.dialogRef.close(bookAction);
-                }
-            } else {
-                this.dialogRef.close();
-            }
-        });
+        super();
 
+        // Remplissage de la liste des dates
         if (this.danceClass().uniqueDate) {
             const date = new Date(this.danceClass().uniqueDate!);
             const today = new Date();
@@ -126,12 +91,32 @@ export class DatesSelect {
         this.form.statusChanges.subscribe(status => this.valid.set(status === 'VALID'));
     }
 
-    isInvalid(form: FormGroup, controlName: string): boolean {
-        const control = form.get(controlName);
-        if (!control) {
-            return false;
+    save(): Observable<BookAction> {
+        const bookAction: BookAction = new BookAction();
+        const bookList: BookListDto = this.toBean();
+
+        if (!this.user()) {
+            // Utilisateur non-connecté
+            bookAction.bookList = bookList;
+            return of(bookAction);
         }
-        return control.invalid && (control.touched || this.submitted);
+
+        return this.subscriptionControllerService.findSubscriptionsOfUser().pipe(
+            switchMap((subscriptions: Array<SubscriptionDto>) => {
+                if (this.hasSubscriptionForDanceClass(subscriptions)) {
+                    return this.classInstanceControllerService.bookClassInstances(bookList).pipe(
+                        map((bookResult: BookResultDto) => {
+                            bookAction.bookResult = bookResult;
+                            return bookAction;
+                        })
+                    );
+                } else {
+                    // L'utilisateur n'a pas suffisamment de crédit
+                    bookAction.bookList = bookList;
+                    return of(bookAction);
+                }
+            }
+        ));
     }
 
     /**

@@ -1,18 +1,18 @@
-import {Component, effect, inject} from '@angular/core';
+import {Component, effect, inject, Signal, WritableSignal} from '@angular/core';
 import {BaseEdit} from "@/pages/common/base-edit";
 import {
     EventControllerService,
     EventWithTeachersDto,
-    IdNameDto,
     ImageControllerService,
     ImageDetailDto,
     PersonControllerService,
     PersonDto,
     RoomControllerService,
     RoomDto,
-    SchoolDetailDto
+    SchoolDetailDto,
+    SchoolWithPricesDto
 } from "sm-swagger-client";
-import {EMPTY, Observable, of, tap} from "rxjs";
+import {Observable, of, tap} from "rxjs";
 import {CodeLabel, EditTab, restrictions} from "@/services/referentiel-service";
 import {EventFormService} from "@/pages/service/event-form-service";
 import {FormArray, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
@@ -25,6 +25,7 @@ import {UploadImage} from "@/pages/common/upload-image/upload-image";
 import {Select} from "primeng/select";
 import {DatePicker} from "primeng/datepicker";
 import {InputNumber} from "primeng/inputnumber";
+import {PersonPipe} from "@/pipes/person-pipe";
 
 @Component({
     selector: 'app-edit-event',
@@ -39,7 +40,8 @@ import {InputNumber} from "primeng/inputnumber";
         DatePicker,
         InputTextModule,
         InputMaskModule,
-        InputNumber
+        InputNumber,
+        PersonPipe
     ],
     templateUrl: './edit-event.html',
     standalone: true,
@@ -54,14 +56,16 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
 
     readonly restrictions: CodeLabel[] = restrictions;
 
-    schools: Array<SchoolDetailDto> = this.dialogConfig.data.schools;
-    rooms: Array<RoomDto> | undefined;
-    teachers: Array<IdNameDto> | undefined;
+    schools: Signal<Array<SchoolDetailDto>> = this.dialogConfig.data.schools; // Toutes les écoles de l'utilisateur
+    school: Signal<SchoolWithPricesDto | undefined> = this.dialogConfig.data.school; // Ecole sélectionnée
+
+    rooms?: Array<RoomDto>;
+    teachers?: Array<PersonDto>;
     minDate: Date = new Date();
     nbRegistered: number = 0;
 
     // Formulaires
-    form: FormGroup = this.eventFormService.new(this.object());
+    form: FormGroup = this.eventFormService.new(this.school()?.id, this.object());
     imageForm: FormGroup = this.eventFormService.newImageForm();
 
     constructor() {
@@ -70,10 +74,10 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
             this.eventControllerService.findRegisteredStudents(this.object()!.id!).subscribe((registered: Array<number>) => {
                 this.nbRegistered = registered.length;
             });
-            this.onSchoolChange(this.object()!.school!.id!);
-        } else if (this.schools.length === 1) {
-            this.eventFormService.updateSchoolId(this.form, this.schools[0].id!);
-            this.onSchoolChange(this.schools[0].id!);
+            // this.onSchoolChange(this.object()!.school!.id!);
+        }
+        if (this.school()) {
+            this.onSchoolChange(this.school()!.id!);
         }
         this.handleValidity();
     }
@@ -128,22 +132,18 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
 
     /**
      * Lorsqu'on sélectionne une école, il faut récupérer les salles et les profs.
-     * @param eventId
+     * @param schoolId
      */
-    onSchoolChange(eventId: number) {
-        this.roomControllerService.findRoomsBySchoolId(eventId).subscribe((rooms: Array<RoomDto>)=> {
+    onSchoolChange(schoolId: number) {
+        this.roomControllerService.findRoomsBySchoolId(schoolId).subscribe((rooms: Array<RoomDto>)=> {
             this.rooms = rooms;
         });
-        this.personControllerService.findPeopleByCriteria(undefined, undefined, undefined, eventId, 'DIRECTOR').subscribe((teachers: Array<PersonDto>) => {
-           this.teachers = teachers.map(teacher => ({
-               id: teacher.id,
-               name: teacher.firstName + ' ' + teacher.lastName
-           }));
+        this.personControllerService.findPeopleByCriteria(undefined, undefined, undefined, schoolId, 'TEACHER').subscribe((teachers: Array<PersonDto>) => {
+           this.teachers = teachers;
         });
     }
 
     onStartDateSelect(event: Date) {
-        console.log('date : ', event);
         this.eventFormService.updateEndDate(this.form, event);
     }
 
@@ -159,13 +159,13 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
         this.teachersForm.removeAt(index);
     }
 
-    isTeacherInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`teachers.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
+    // isTeacherInvalid(controlName: string, index: number): boolean {
+    //     const control = this.form.get(`teachers.${index}.${controlName}`);
+    //     if (!control) {
+    //         return false;
+    //     }
+    //     return control.invalid && (control.touched || this.submitted);
+    // }
 
     get optionsForm(): FormArray {
         return this.form.get('options') as FormArray;
@@ -179,21 +179,21 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
         this.optionsForm.removeAt(index);
     }
 
-    isOptionInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`options.${index}.${controlName}`);
-        if (!control) {
-            throw new Error(`Contrôle inexistant : options.${index}.${controlName}`);
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
-    isOptionNew(index: number): boolean {
-        const control = this.form.get(`options.${index}.id`);
-        if (!control) {
-            throw new Error(`Contrôle inexistant : options.${index}.id`);
-        }
-        return !control.value;
-    }
+    // isOptionInvalid(controlName: string, index: number): boolean {
+    //     const control = this.form.get(`options.${index}.${controlName}`);
+    //     if (!control) {
+    //         throw new Error(`Contrôle inexistant : options.${index}.${controlName}`);
+    //     }
+    //     return control.invalid && (control.touched || this.submitted);
+    // }
+    //
+    // isOptionNew(index: number): boolean {
+    //     const control = this.form.get(`options.${index}.id`);
+    //     if (!control) {
+    //         throw new Error(`Contrôle inexistant : options.${index}.id`);
+    //     }
+    //     return !control.value;
+    // }
 
     get servicesForm(): FormArray {
         return this.form.get('services') as FormArray;
@@ -207,21 +207,21 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
         this.servicesForm.removeAt(index);
     }
 
-    isServiceInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`services.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
-    isServiceNew(index: number): boolean {
-        const control = this.form.get(`services.${index}.id`);
-        if (!control) {
-            throw new Error(`Contrôle inexistant : services.${index}.id`);
-        }
-        return !control.value;
-    }
+    // isServiceInvalid(controlName: string, index: number): boolean {
+    //     const control = this.form.get(`services.${index}.${controlName}`);
+    //     if (!control) {
+    //         return false;
+    //     }
+    //     return control.invalid && (control.touched || this.submitted);
+    // }
+    //
+    // isServiceNew(index: number): boolean {
+    //     const control = this.form.get(`services.${index}.id`);
+    //     if (!control) {
+    //         throw new Error(`Contrôle inexistant : services.${index}.id`);
+    //     }
+    //     return !control.value;
+    // }
 
     get timesForm(): FormArray {
         return this.form.get('times') as FormArray;
@@ -235,19 +235,19 @@ export class EditEvent extends BaseEdit<EventWithTeachersDto> {
         this.timesForm.removeAt(index);
     }
 
-    isTimeInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`times.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
-    isTimeNew(index: number): boolean {
-        const control = this.form.get(`times.${index}.id`);
-        if (!control) {
-            throw new Error(`Contrôle inexistant : times.${index}.id`);
-        }
-        return !control.value;
-    }
+    // isTimeInvalid(controlName: string, index: number): boolean {
+    //     const control = this.form.get(`times.${index}.${controlName}`);
+    //     if (!control) {
+    //         return false;
+    //     }
+    //     return control.invalid && (control.touched || this.submitted);
+    // }
+    //
+    // isTimeNew(index: number): boolean {
+    //     const control = this.form.get(`times.${index}.id`);
+    //     if (!control) {
+    //         throw new Error(`Contrôle inexistant : times.${index}.id`);
+    //     }
+    //     return !control.value;
+    // }
 }

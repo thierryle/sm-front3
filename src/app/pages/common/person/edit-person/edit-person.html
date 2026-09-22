@@ -72,13 +72,13 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-6">
-                                    <app-input-frame for="schoolId" label="Ecole" [invalid]="isSchoolRelationInvalid('schoolId', i)">
-                                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="name" optionValue="id" fluid />
+                                    <app-input-frame for="schoolId" label="Ecole" [invalid]="isInvalid(asFormGroup(schoolRelation), 'schoolId')">
+                                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools()" [invalid]="isInvalid(asFormGroup(schoolRelation), 'schoolId')" optionLabel="name" optionValue="id" fluid />
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-5">
-                                    <app-input-frame for="role" label="Rôle" [invalid]="isSchoolRelationInvalid('role', i)">
-                                        <p-select formControlName="role" inputId="role" [options]="schoolRoles" [invalid]="isSchoolRelationInvalid('schoolId', i)" optionLabel="label" optionValue="code" fluid />
+                                    <app-input-frame for="role" label="Rôle" [invalid]="isInvalid(asFormGroup(schoolRelation), 'role')">
+                                        <p-select formControlName="role" inputId="role" [options]="schoolRoles" [invalid]="isInvalid(asFormGroup(schoolRelation), 'role')" optionLabel="label" optionValue="code" fluid />
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-1">
@@ -100,8 +100,15 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-6">
-                                    <app-input-frame for="danceClassId" label="Cours" [invalid]="isDanceClassInvalid('danceClassId', i)">
-                                        <p-select formControlName="danceClassId" inputId="danceClassId" [options]="allDanceClasses" [invalid]="isDanceClassInvalid('danceClassId', i)" optionLabel="name" optionValue="id" fluid />
+                                    <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(asFormGroup(danceClass), 'danceClassId')">
+                                        <p-select formControlName="danceClassId" inputId="danceClassId" [options]="allDanceClasses" [invalid]="isInvalid(asFormGroup(danceClass), 'danceClassId')" optionLabel="name" optionValue="id" fluid>
+                                            <ng-template #item let-danceClass>
+                                                {{danceClass | danceClass2:'name level'}}
+                                            </ng-template>
+                                            <ng-template #selectedItem let-danceClass>
+                                                {{danceClass | danceClass2:'name level'}}
+                                            </ng-template>
+                                        </p-select>
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-1">

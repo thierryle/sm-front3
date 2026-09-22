@@ -26,7 +26,6 @@ export class AppMenu implements OnInit {
 
     constructor() {
         effect(() => {
-            console.log('viewAs', this.securityService.viewAsMode());
             this.buildModel();
         });
     }
@@ -44,7 +43,8 @@ export class AppMenu implements OnInit {
                     {label: 'Ecoles', icon: 'pi pi-fw pi-home', routerLink: ['/admin/schools']},
                     {label: 'Personnes', icon: 'pi pi-fw pi-users', routerLink: ['/admin/people']},
                     {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/admin/bookings']},
-                    {label: 'Paniers', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/admin/carts']}
+                    {label: 'Paniers', icon: 'pi pi-fw pi-shopping-cart', routerLink: ['/admin/carts']},
+                    {label: 'Tokens', icon: 'pi pi-fw pi-file-check', routerLink: ['/admin/verification-token']},
                 ],
                 visible: user?.hasRole('ADMIN')
             },

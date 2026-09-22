@@ -33,6 +33,7 @@ export interface EventWithTeachersDto {
     maxStudentsPerRegistration?: number;
     price?: number;
     subscriberPrice?: number;
+    bookingDeadline?: string;
     status?: EventWithTeachersDto.StatusEnum;
     restriction?: EventWithTeachersDto.RestrictionEnum;
     thumbnail?: ImageDetailDto;
@@ -58,7 +59,7 @@ export namespace EventWithTeachersDto {
         School: 'SCHOOL' as RestrictionEnum,
         Public: 'PUBLIC' as RestrictionEnum
     };
-    export type UserStateEnum = 'REGISTERED' | 'WAITING_LIST' | 'COMPLETE' | 'AVAILABLE' | 'RESTRICTED' | 'RESTRICTED_UNIDENTIFIED' | 'REGISTERED_SERVICE';
+    export type UserStateEnum = 'REGISTERED' | 'WAITING_LIST' | 'COMPLETE' | 'AVAILABLE' | 'RESTRICTED' | 'RESTRICTED_UNIDENTIFIED' | 'REGISTERED_SERVICE' | 'DEADLINE_PASSED';
     export const UserStateEnum = {
         Registered: 'REGISTERED' as UserStateEnum,
         WaitingList: 'WAITING_LIST' as UserStateEnum,
@@ -66,7 +67,8 @@ export namespace EventWithTeachersDto {
         Available: 'AVAILABLE' as UserStateEnum,
         Restricted: 'RESTRICTED' as UserStateEnum,
         RestrictedUnidentified: 'RESTRICTED_UNIDENTIFIED' as UserStateEnum,
-        RegisteredService: 'REGISTERED_SERVICE' as UserStateEnum
+        RegisteredService: 'REGISTERED_SERVICE' as UserStateEnum,
+        DeadlinePassed: 'DEADLINE_PASSED' as UserStateEnum
     };
 }
 

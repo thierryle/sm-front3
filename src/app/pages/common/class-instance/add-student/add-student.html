@@ -1,7 +1,14 @@
 <form [formGroup]="form">
     <div class="flex flex-col gap-6 mt-2 mb-32">
         <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(form, 'danceClassId')">
-            <p-select formControlName="danceClassId" inputId="danceClassId" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClassId')" optionLabel="name" optionValue="id" fluid (onChange)="findFutureDates()" />
+            <p-select formControlName="danceClassId" inputId="danceClassId" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClassId')" optionLabel="name" optionValue="id" fluid (onChange)="findFutureDates()">
+                <ng-template #item let-danceClass>
+                    {{danceClass | danceClass2:'name level'}}
+                </ng-template>
+                <ng-template #selectedItem let-danceClass>
+                    {{danceClass | danceClass2:'name level'}}
+                </ng-template>
+            </p-select>
         </app-input-frame>
 
         <app-input-frame for="date" label="Dates" [invalid]="isInvalid(form, 'date')">
@@ -9,7 +16,9 @@
         </app-input-frame>
 
         @if (filteredStudents) {
-            <p-autoComplete formControlName="studentId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'studentId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name" optionValue="id" />
+            <app-input-frame for="studentId" label="Elève" [invalid]="isInvalid(form, 'studentId')">
+                <p-autoComplete formControlName="studentId" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'studentId')" (completeMethod)="searchStudent($event)" fluid optionLabel="name" optionValue="id" />
+            </app-input-frame>
         }
 
         <div>

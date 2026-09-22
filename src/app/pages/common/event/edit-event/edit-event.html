@@ -5,7 +5,7 @@
             <div class="grid grid-cols-12 gap-4">
                 <div class="col-span-6">
                     <app-input-frame for="schoolId" label="Ecole" [invalid]="isInvalid(form, 'schoolId')">
-                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
+                        <p-select formControlName="schoolId" inputId="schoolId" [options]="schools()" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
                     </app-input-frame>
                 </div>
                 <div class="col-span-6">
@@ -91,6 +91,15 @@
                 </div>
             </div>
 
+            <!-- Date limite de réservation -->
+            <div class="grid grid-cols-12 gap-4">
+                <div class="col-span-6">
+                    <app-input-frame for="bookingDeadline" label="Date limite de réservation" [invalid]="isInvalid(form, 'bookingDeadline')">
+                        <p-datepicker iconDisplay="input" [showIcon]="true" inputId="bookingDeadline" formControlName="bookingDeadline" [invalid]="isInvalid(form, 'bookingDeadline')" fluid></p-datepicker>
+                    </app-input-frame>
+                </div>
+            </div>
+
             <!-- Nombre max d'élèves et nom max par inscription -->
             <div class="grid grid-cols-12 gap-4">
                 <div class="col-span-6">
@@ -106,7 +115,6 @@
             </div>
 
             <!-- Professeurs -->
-<!--            <label class="block font-bold">Professeurs</label>-->
             <h6 class="!mb-0">Professeurs</h6>
             @if (teachersForm.controls && teachersForm.controls.length > 0) {
                 <div formArrayName="teachers">
@@ -114,8 +122,15 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-11">
-                                    <app-input-frame [for]="'teacher-id' + i" label="Professeur" [invalid]="isTeacherInvalid('id', i)">
-                                        <p-select formControlName="id" [inputId]="'teacher-id' + i" [options]="teachers" [invalid]="isTeacherInvalid('id', i)" optionLabel="name" optionValue="id" fluid />
+                                    <app-input-frame [for]="'teacher-id' + i" label="Professeur" [invalid]="isInvalid(asFormGroup(teacher), 'id')">
+                                        <p-select formControlName="id" [inputId]="'teacher-id' + i" [options]="teachers" [invalid]="isInvalid(asFormGroup(teacher), 'id')" optionValue="id" fluid>
+                                            <ng-template #item let-teacher>
+                                                {{teacher | person:'completeName'}}
+                                            </ng-template>
+                                            <ng-template #selectedItem let-teacher>
+                                                {{teacher | person:'completeName'}}
+                                            </ng-template>
+                                        </p-select>
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-1">
@@ -129,7 +144,6 @@
             <p-button label="Ajouter un professeur" (click)="addTeacher()" />
 
             <!-- Options -->
-<!--            <label class="block font-bold">Options</label>-->
             <h6 class="mb-0!">Options</h6>
             @if (optionsForm.controls && optionsForm.controls.length > 0) {
                 <div formArrayName="options">
@@ -137,16 +151,16 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-6">
-                                    <app-input-frame [for]="'option-description' + i" label="Description" [invalid]="isOptionInvalid('description', i)">
-                                        <input type="text" pInputText [id]="'option-description' + i" formControlName="description" [invalid]="isInvalid(form, 'description')" fluid />
+                                    <app-input-frame [for]="'option-description' + i" label="Description" [invalid]="isInvalid(asFormGroup(option), 'description')">
+                                        <input type="text" pInputText id="option-description{{i}}" formControlName="description" [invalid]="isInvalid(asFormGroup(option), 'description')" fluid />
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-5">
-                                    <app-input-frame [for]="'option-price' + i" label="Tarif" [invalid]="isOptionInvalid('price', i)">
-                                        <p-inputnumber [inputId]="'option-price' + i" formControlName="price" [invalid]="isInvalid(form, 'price')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                    <app-input-frame [for]="'option-price' + i" label="Tarif" [invalid]="isInvalid(asFormGroup(option), 'price')">
+                                        <p-inputnumber inputId="option-price{{i}}" formControlName="price" [invalid]="isInvalid(asFormGroup(option), 'price')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                     </app-input-frame>
                                 </div>
-                                @if (isOptionNew(i) || nbRegistered === 0) {
+                                @if (!option.value?.id || nbRegistered === 0) {
                                     <div class="col-span-1">
                                         <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteOption(i)" [rounded]="true" [outlined]="true" />
                                     </div>
@@ -159,7 +173,6 @@
             <p-button label="Ajouter une option" (click)="addOption()" />
 
             <!-- Prestations -->
-<!--            <label class="block font-bold">Services</label>-->
             <h6 class="mb-0!">Prestations</h6>
             @if (servicesForm.controls && servicesForm.controls.length > 0) {
                 <p-button label="Horaire" icon="pi pi-plus" size="small" variant="outlined" (click)="addTime()" />
@@ -170,11 +183,15 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-4">
-                                    <app-input-frame [for]="'time-start-time' + i" label="Heure" [invalid]="isTimeInvalid('startTime', i)">
-                                        <p-input-mask [id]="'time-start-time' + i" formControlName="startTime" [invalid]="isInvalid(form, 'startTime')" mask="99:99" fluid></p-input-mask>
+                                    <app-input-frame for="time-start-time{{i}}" label="Heure" [invalid]="isInvalid(asFormGroup(time), 'startTime')">
+                                        <p-input-mask inputId="time-start-time{{i}}" formControlName="startTime" [invalid]="isInvalid(asFormGroup(time), 'startTime')" mask="99:99" fluid></p-input-mask>
                                     </app-input-frame>
+<!--                                    <app-input-frame [for]="'time-start-time' + i" label="Heure" [invalid]="isTimeInvalid('startTime', i)">-->
+<!--                                        <p-input-mask [id]="'time-start-time' + i" formControlName="startTime" [invalid]="isInvalid(form, 'startTime')" mask="99:99" fluid></p-input-mask>-->
+<!--                                    </app-input-frame>-->
                                 </div>
-                                @if (isTimeNew(i) || nbRegistered === 0) {
+<!--                                @if (isTimeNew(i) || nbRegistered === 0) {-->
+                                @if (!time.value?.id || nbRegistered === 0) {
                                     <div class="col-span-1">
                                         <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteTime(i)" [rounded]="true" [outlined]="true" />
                                     </div>
@@ -184,22 +201,21 @@
                     }
                 </div>
 
-<!--            <label class="block text-surface-500">Prestations et intervenants</label>-->
                 <div formArrayName="services">
                     @for (service of servicesForm.controls; track service; let i = $index) {
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-6">
-                                    <app-input-frame [for]="'service-name' + i" label="Nom de la prestation" [invalid]="isServiceInvalid('name', i)">
+                                    <app-input-frame [for]="'service-name' + i" label="Nom de la prestation" [invalid]="isInvalid(asFormGroup(service), 'name')">
                                         <input type="text" pInputText [id]="'service-name' + i" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-5">
-                                    <app-input-frame [for]="'service-provider' + i" label="Nom de l'intervenant" [invalid]="isServiceInvalid('provider', i)">
+                                    <app-input-frame [for]="'service-provider' + i" label="Nom de l'intervenant" [invalid]="isInvalid(asFormGroup(service), 'provider')">
                                         <input type="text" pInputText [id]="'service-provider' + i" formControlName="provider" [invalid]="isInvalid(form, 'provider')" fluid />
                                     </app-input-frame>
                                 </div>
-                                @if (isServiceNew(i) || nbRegistered === 0) {
+                                @if (!service.value?.id || nbRegistered === 0) {
                                     <div class="col-span-1">
                                         <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteService(i)" [rounded]="true" [outlined]="true" />
                                     </div>

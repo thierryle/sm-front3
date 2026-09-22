@@ -4,7 +4,7 @@
             @if (danceClassesAndPrices) {
                 @for (danceClassAndPrice of danceClassesAndPrices; track danceClassAndPrice.danceClass!.id) {
                     <p>
-                        {{danceClassAndPrice.danceClass! | danceClass:"summary"}}<br />
+                        {{danceClassAndPrice.danceClass! | danceClass2:"name level le dayOfWeek à startTime (duration) avec teachers"}}<br />
                         {{danceClassAndPrice.price!.value}} &euro; (cours N°{{danceClassAndPrice.rank}})<br />
                     </p>
                 }

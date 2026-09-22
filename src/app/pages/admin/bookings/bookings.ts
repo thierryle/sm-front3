@@ -2,17 +2,17 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {SchoolWithBookingsDto} from "sm-swagger-client";
 import {Card} from "primeng/card";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {DatePipe} from "@angular/common";
 import {EventPipe} from "@/pipes/event-pipe";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
 import {TabInfo} from "@/services/referentiel-service";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 @Component({
     selector: 'app-bookings',
     imports: [
         Card,
-        DanceClassPipe,
+        DanceClass2Pipe,
         DatePipe,
         EventPipe,
         Tab,

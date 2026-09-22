@@ -17,7 +17,7 @@ import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule} from "@angular
 import {DatePipe} from "@angular/common";
 import {IconFrame} from "@/pages/common/icon-frame/icon-frame";
 import {EventAction} from "@/pages/common/event-action";
-import {ActionEnum} from "@/services/referentiel-service";
+import {ActionEnum, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {Checkbox, CheckboxChangeEvent} from "primeng/checkbox";
 import {Router} from "@angular/router";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
@@ -194,8 +194,8 @@ export class EventDetail {
                 optionId: eventAction.optionId,
                 quantity: eventAction.nbStudents
             }],
-            successUrl: '/booking/' + this.event().school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: this.inside() ? '/student/events' : '/booking/' + this.event().school!.id + '/planning'
+            successUrl: `/${STRUCTURE_PATH}/${this.event().school!.id}/result/{CART_ID}/{SESSION_ID}`,
+            cancelUrl: this.inside() ? '/student/events' : `/${STRUCTURE_PATH}/${this.event().school!.id}`
         };
         if (this.servicesAndTimes && this.servicesAndTimes.length > 0) {
             const cartItems: CartItemDto[] = this.toBean();
@@ -220,7 +220,7 @@ export class EventDetail {
     }
 
     /**
-     * Coche ou décohe d'une checkbox.
+     * Coche ou décoche d'une checkbox.
      * Il faut au moins une checkbox de cochée pour que le bouton d'inscription soit actif.
      * @param event
      */

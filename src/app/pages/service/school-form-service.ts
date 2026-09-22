@@ -127,6 +127,7 @@ export class SchoolFormService {
             subscriptionType: [price?.subscriptionType, Validators.required],
             name: [price?.name, Validators.required],
             attachment: [price?.attachment],
+            newcomer: [price?.newcomer],
             value: [price?.value]
         });
     }
@@ -184,7 +185,8 @@ export class SchoolFormService {
             subscriptionType: registrationOnlyPrice.subscriptionType,
             name: registrationOnlyPrice.name,
             value: registrationOnlyPrice.value,
-            attachment: registrationOnlyPrice.attachment
+            attachment: registrationOnlyPrice.attachment,
+            newcomer: registrationOnlyPrice.newcomer
         }));
 
         return {

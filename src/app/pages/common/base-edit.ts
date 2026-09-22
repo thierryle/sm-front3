@@ -1,4 +1,4 @@
-import {FormControlStatus, FormGroup, ValidationErrors} from "@angular/forms";
+import {AbstractControl, FormControlStatus, FormGroup, ValidationErrors} from "@angular/forms";
 import {Observable, Subject} from "rxjs";
 import {DynamicDialogConfig, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Component, inject, WritableSignal} from "@angular/core";
@@ -90,4 +90,8 @@ export abstract class BaseEdit<T> {
     //         control.patchValue(value, {onlySelf:true, emitEvent:false});
     //     }
     // }
+
+    asFormGroup(control: AbstractControl): FormGroup {
+        return control as FormGroup;
+    }
 }

@@ -26,6 +26,7 @@ import {EventPipe} from "@/pipes/event-pipe";
 import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {TooltipModule} from 'primeng/tooltip';
 import {Menu} from "primeng/menu";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 @Component({
     selector: 'app-teacher-bookings',
@@ -42,7 +43,7 @@ import {Menu} from "primeng/menu";
         ConfirmDialogModule,
         ToastModule,
         EventPipe,
-        DanceClassPipe,
+        DanceClass2Pipe,
         TooltipModule
     ],
     providers: [DialogService, MessageService, ConfirmationService],

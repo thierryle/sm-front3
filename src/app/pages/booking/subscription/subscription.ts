@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import {
     BookListDto,
     CartDto,
@@ -6,7 +6,6 @@ import {
     DanceClassControllerService,
     DanceClassPricesDto,
     DanceClassWithTeachersDto,
-    IdNameDto,
     PriceDto,
     SchoolWithPricesAndClosedDatesDto,
     SessionIdDto,
@@ -18,8 +17,10 @@ import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {Select} from "primeng/select";
 import {Button} from "primeng/button";
 import {Card} from "primeng/card";
+import {ReferentielService, STRUCTURE_PATH} from "@/services/referentiel-service";
 import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
-import {ReferentielService} from "@/services/referentiel-service";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
+import {Checkbox} from "primeng/checkbox";
 
 interface Price {
     id: number,
@@ -35,7 +36,9 @@ interface Price {
         ReactiveFormsModule,
         Select,
         Button,
-        Card
+        Card,
+        DanceClass2Pipe,
+        Checkbox
     ],
     templateUrl: './subscription.html',
     styleUrl: './subscription.scss',
@@ -48,17 +51,17 @@ export class Subscription {
     private stripeControllerService = inject(StripeControllerService);
     private referentielService = inject(ReferentielService);
 
-    school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
+    school = signal<SchoolWithPricesAndClosedDatesDto>(this.route.parent!.snapshot.data['school']);
     bookList: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
 
-    danceClasses?: Array<IdNameDto>;
+    danceClasses?: Array<DanceClassWithTeachersDto>;
     danceClassPrices?: DanceClassPricesDto;
     prices?: Array<Price>;
 
     form: FormGroup;
     formBuilder = inject(FormBuilder);
     submitted: boolean = false;
-    isTrial: boolean = true;
+    isTrial = signal<boolean>(true);
 
     constructor() {
         if (this.bookList) {
@@ -71,29 +74,16 @@ export class Subscription {
                 this.danceClassPrices = result;
             });
         } else {
-            this.danceClassControllerService.findDanceClassesBySchool(this.school!.id!).subscribe((danceClasses: Array<DanceClassWithTeachersDto>) => {
-                this.danceClasses = danceClasses.map(danceClass => ({
-                    id: danceClass.id,
-                    name: this.getDanceClassLabel(danceClass)
-                }));
+            this.danceClassControllerService.findDanceClassesBySchool(this.school()!.id!).subscribe((danceClasses: Array<DanceClassWithTeachersDto>) => {
+                this.danceClasses = danceClasses;
             });
         }
 
         this.form = this.formBuilder.group({
             danceClassId: [null],
-            price: [null, Validators.required]
+            price: [null, Validators.required],
+            cgvChecked: [null, this.school().cgvAddress ? Validators.requiredTrue : null]
         });
-    }
-
-    private getDanceClassLabel(danceClass: DanceClassWithTeachersDto): string {
-        let label: string = danceClass.name;
-        if (danceClass.level) {
-            label += ' ' + danceClass.level;
-        }
-        if (danceClass.room) {
-            label += ' ' + danceClass.room.name;
-        }
-        return label;
     }
 
     validate() {
@@ -117,8 +107,8 @@ export class Subscription {
     private prepareCardPayment(selectedPrice: PriceDto) {
         const cartDto: CartDto = {
             school: {
-                id: this.school!.id,
-                name: this.school!.name!
+                id: this.school()!.id,
+                name: this.school()!.name!
             },
             type: 'SIMPLE_CARD',
             subscriptionType: selectedPrice.subscriptionType,
@@ -127,8 +117,8 @@ export class Subscription {
                 name: this.referentielService.getPriceLabel(selectedPrice),
                 quantity: 1
             }],
-            successUrl: '/booking/' + this.school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.school!.id + '/planning'
+            successUrl: `/${STRUCTURE_PATH}/${this.school()!.id}/result/{CART_ID}/{SESSION_ID}`,
+            cancelUrl: `/${STRUCTURE_PATH}/${this.school()!.id}`,
         };
 
         if (this.bookList) {
@@ -163,6 +153,6 @@ export class Subscription {
     }
 
     onPriceChange(price: Price) {
-        this.isTrial = price.trial;
+        this.isTrial.set(price.trial);
     }
 }

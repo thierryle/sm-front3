@@ -5,6 +5,7 @@ import {Card} from "primeng/card";
 import {Message} from "primeng/message";
 import {ButtonLabel, ButtonModule} from "primeng/button";
 import UserStateEnum = EventWithTeachersDto.UserStateEnum;
+import {STRUCTURE_PATH} from "@/services/referentiel-service";
 
 @Component({
     selector: 'app-result',
@@ -23,6 +24,8 @@ export class Result {
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private stripeControllerService = inject(StripeControllerService);
+
+    protected readonly structurePath = STRUCTURE_PATH;
 
     // Resolvers
     cart: CartDto | undefined = this.route.snapshot.data['cart'];

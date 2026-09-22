@@ -1,12 +1,14 @@
 import {Component, inject} from '@angular/core';
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {ActivatedRoute, Router} from "@angular/router";
 import {
+    BirthdateVerificationDto,
     BookListDto,
     CartDto,
     EventControllerService,
     EventIdAndNbStudentsDto,
     LoginDto,
     RegisterDto,
+    RequestPasswordDto,
     SessionIdDto,
     StripeControllerService,
     TokenDto
@@ -19,11 +21,13 @@ import {Button} from "primeng/button";
 import {Message} from "primeng/message";
 import {SecurityService} from "@/security/security-service";
 import {GradientCard} from "@/pages/common/gradient-card/gradient-card";
-import {CodeLabel, ConnexionEnum, genders} from "@/services/referentiel-service";
+import {CodeLabel, ConnexionEnum, genders, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {DatePicker} from "primeng/datepicker";
 import {Select} from "primeng/select";
 import {BaseForm} from "@/pages/common/base-form";
 import {LoginFormService} from "@/pages/service/login-form-service";
+import {Observable} from "rxjs";
+import {AuthResult} from "@/security/auth-result";
 
 @Component({
     selector: 'app-connexion',
@@ -36,7 +40,6 @@ import {LoginFormService} from "@/pages/service/login-form-service";
         Button,
         Message,
         GradientCard,
-        RouterLink,
         DatePicker,
         Select
     ],
@@ -61,9 +64,12 @@ export class Connexion extends BaseForm {
     loginForm: FormGroup;
     registerForm: FormGroup;
     otpForm?: FormGroup;
+    forgottenPasswordForm?: FormGroup;
     authError: boolean = false;
     action: ConnexionEnum = ConnexionEnum.Login;
     connexionEnum: typeof ConnexionEnum = ConnexionEnum;
+    changingPassword: boolean = false;
+    emailRejected: boolean = false;
 
     readonly genders: CodeLabel[] = genders;
 
@@ -95,15 +101,16 @@ export class Connexion extends BaseForm {
 
     register() {
         this.submitted = true;
+        this.authError = false;
         if (this.registerForm.valid) {
-            const registerDto: RegisterDto = this.loginFormService.toRegisterBean(this.loginForm, this.schoolId);
+            const registerDto: RegisterDto = this.loginFormService.toRegisterBean(this.registerForm, this.schoolId);
             this.securityService.register(registerDto).subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
-                    this.handleSuccess()
+                    this.handleSuccess();
                 } else if (result.status === 200) {
                     // Confirmation OTP
-                    this.otpForm = this.loginFormService.newOtp(registerDto.email);
+                    this.otpForm = this.loginFormService.newOtp(registerDto.email!, false, false);
                     this.action = ConnexionEnum.Otp;
                 } else {
                     this.authError = true;
@@ -116,8 +123,7 @@ export class Connexion extends BaseForm {
         this.submitted = true;
         this.authError = false;
         if (this.otpForm!.valid) {
-            const tokenDto: TokenDto = this.loginFormService.toOtpBeanform(this.otpForm!, this.schoolId);
-            this.securityService.confirmOtp(tokenDto).subscribe(result => {
+            this.callConfirmOtp().subscribe(result => {
                 this.submitted = false;
                 if (result.success) {
                     this.handleSuccess()
@@ -125,6 +131,48 @@ export class Connexion extends BaseForm {
                     this.authError = true;
                 }
             })
+        }
+    }
+
+    private callConfirmOtp(): Observable<AuthResult> {
+        if (this.changingPassword) {
+            // Réinitialisation du mot de passe suite à un oubli
+            if (this.emailRejected) {
+                // Cas où l'adresse e-mail est rejetée par le fournisseur (orange, hotmail, free), vérification par la date de naissance
+                const birthdateVerificationDto: BirthdateVerificationDto = this.loginFormService.toBirthdateVerificationBean(this.otpForm!);
+                return this.securityService.confirmForgottenPasswordBirthdate(birthdateVerificationDto);
+            }
+            // Cas normal, vérification par le code OTP
+            const tokenDto: TokenDto = this.loginFormService.toOtpBean(this.otpForm!, this.schoolId);
+            return this.securityService.confirmForgottenPasswordOtp(tokenDto);
+        }
+        // Confirmation de l'inscription
+        const tokenDto: TokenDto = this.loginFormService.toOtpBean(this.otpForm!, this.schoolId);
+        return this.securityService.confirmOtp(tokenDto);
+    }
+
+    forgottenPassword() {
+        this.forgottenPasswordForm = this.loginFormService.newForgottenPassword();
+        this.action = ConnexionEnum.ForgottenPassword;
+    }
+
+    validEmail() {
+        this.submitted = true;
+        this.authError = false;
+        if (this.forgottenPasswordForm!.valid) {
+            const requestPasswordDto: RequestPasswordDto = this.loginFormService.toForgottenPasswordBean(this.forgottenPasswordForm!);
+            this.securityService.requestPassword(requestPasswordDto).subscribe(result => {
+                this.submitted = false;
+                if (result.success) {
+                    this.changingPassword = true;
+                    this.emailRejected = requestPasswordDto.email.includes('orange') || requestPasswordDto.email.includes('hotmail') || requestPasswordDto.email.includes('free')
+                    this.otpForm = this.loginFormService.newOtp(requestPasswordDto.email, true, this.emailRejected);
+                    // this.loginFormService.passwordRequired(this.otpForm!, true);
+                    this.action = ConnexionEnum.Otp;
+                } else {
+                    this.authError = true;
+                }
+            });
         }
     }
 
@@ -138,9 +186,9 @@ export class Connexion extends BaseForm {
         } else if (this.event) {
             this.handleEvent();
         } else if (this.bookList) {
-            this.router.navigate(['booking', this.schoolId, 'subscription'], {state: {bookList: this.bookList}});
+            this.router.navigate([STRUCTURE_PATH, this.schoolId, 'subscription'], {state: {bookList: this.bookList}});
         } else if (this.danceClasses) {
-            this.router.navigate(['booking', this.schoolId, 'summary'], {state: {danceClasses: this.danceClasses}});
+            this.router.navigate([STRUCTURE_PATH, this.schoolId, 'summary'], {state: {danceClasses: this.danceClasses}});
         } else {
             this.router.navigate(['']);
         }
@@ -155,7 +203,7 @@ export class Connexion extends BaseForm {
 
     private handleEvent() {
         this.eventControllerService.bookEvent(this.event!).subscribe((userState: string) => {
-            this.router.navigate(['booking', this.schoolId, 'result'], {state: {userState: userState}});
+            this.router.navigate([STRUCTURE_PATH, this.schoolId, 'result'], {state: {userState: userState}});
         });
     }
 }

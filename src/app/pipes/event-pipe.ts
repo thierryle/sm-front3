@@ -6,8 +6,9 @@ import {EventWithStudentsDto, EventWithTeachersDto} from "sm-swagger-client";
     name: 'event'
 })
 export class EventPipe implements PipeTransform {
+    private readonly lf = new Intl.ListFormat('fr');
 
-  transform(event: EventWithTeachersDto | EventWithStudentsDto, field: string): string {
+    transform(event: EventWithTeachersDto | EventWithStudentsDto, field: string): string {
       switch (field) {
           case 'place':
               if (event.room) {
@@ -24,7 +25,12 @@ export class EventPipe implements PipeTransform {
                       .toString();
               }
               return '0';
+          case 'teachers':
+              if (!('teachers' in event) || !event.teachers?.length) {
+                  return '-';
+              }
+              return this.lf.format(event.teachers.map(teacher => `${teacher.firstName} ${teacher.lastName}`));
       }
       return '';
-  }
+    }
 }

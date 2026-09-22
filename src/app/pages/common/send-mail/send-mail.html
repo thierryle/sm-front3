@@ -1,0 +1,17 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mb-8 mt-2">
+        @if (!object()) {
+            <app-input-frame for="recipients" label="Destinataires" [invalid]="isInvalid(form, 'recipients')">
+                <p-autoComplete formControlName="recipients" [suggestions]="filteredStudents" [invalid]="isInvalid(form, 'recipients')" (completeMethod)="searchStudent($event)" fluid optionLabel="label" optionValue="code" [multiple]="true" [minQueryLength]="2" />
+            </app-input-frame>
+        }
+
+        <app-input-frame for="subject" label="Sujet" [invalid]="isInvalid(form, 'subject')">
+            <input type="text" pInputText id="subject" formControlName="subject" [invalid]="isInvalid(form, 'subject')" fluid />
+        </app-input-frame>
+
+        <app-input-frame label="Contenu" [invalid]="isInvalid(form, 'content')">
+            <p-editor formControlName="content" [invalid]="isInvalid(form, 'content')" [style]="{height: '320px'}" />
+        </app-input-frame>
+    </div>
+</form>

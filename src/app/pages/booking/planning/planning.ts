@@ -38,12 +38,14 @@ import {Pack} from "@/pages/common/pack/pack";
 export class Planning {
     route = inject(ActivatedRoute);
     school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
-    events: Array<EventWithTeachersDto> = this.route.snapshot.data['events'];
-    danceClasses: Array<DanceClassWithTeachersDto> = this.route.snapshot.data['danceClasses'];
-    nbDaysLeft: number = this.route.snapshot.data['nbDaysLeft'];
     user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
-    hasRegistrationOnlyPrices: boolean = this.school!.prices?.some(price => price.subscriptionType === 'REGISTRATION_ONLY') || false;
 
+    // Resolvers
+    danceClasses: Array<DanceClassWithTeachersDto> = this.route.snapshot.data['danceClasses'];
+    events: Array<EventWithTeachersDto> = this.route.snapshot.data['events'];
+    nbDaysLeft: number = this.route.snapshot.data['nbDaysLeft'];
+
+    hasRegistrationOnlyPrices: boolean = this.school!.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.RegistrationOnly) || false;
     tabsInfos: TabInfo[] = [];
 
     constructor() {

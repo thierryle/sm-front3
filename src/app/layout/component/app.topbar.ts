@@ -24,6 +24,7 @@ import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
 import {Footer} from "@/pages/common/footer/footer";
 import {Toast} from "primeng/toast";
 import {Image} from "primeng/image";
+import {SendMail} from "@/pages/common/send-mail/send-mail";
 
 @Component({
     selector: 'app-topbar',
@@ -98,7 +99,7 @@ import {Image} from "primeng/image";
                         <i class="pi pi-calendar"></i>
                         <span>Calendar</span>
                     </button>
-                    <button type="button" class="layout-topbar-action">
+                    <button type="button" class="layout-topbar-action" (click)="onSendMail()">
                         <i class="pi pi-inbox"></i>
                         <span>Messages</span>
                     </button>
@@ -198,6 +199,27 @@ export class AppTopbar implements OnInit {
                     this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
                 }
             });
+        });
+    }
+
+    onSendMail() {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(SendMail, {
+            data: {
+                object: signal<Array<string> | undefined>(undefined),
+                submit: new Subject<boolean>(),
+                valid: signal<boolean>(false)
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            templates: {
+                footer: Footer
+            }
+        });
+
+        dialogRef?.onClose.subscribe((sent: boolean) => {
+            if (sent) {
+                this.messageService.add({severity: 'success', summary: 'Envoi', detail: 'Le mail a été envoyé avec succès'});
+            }
         });
     }
 

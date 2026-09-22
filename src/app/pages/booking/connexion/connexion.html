@@ -1,4 +1,4 @@
-<app-gradient-card title="Identification">
+<app-gradient-card title="Connexion">
     @if (action === connexionEnum.Login) {
         <form [formGroup]="loginForm" (ngSubmit)="login()" animate.enter="enter-animation">
             <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(loginForm, 'email')" [errors]="getError(loginForm, 'email')">
@@ -13,8 +13,7 @@
 
             <div class="flex items-center justify-between mt-6 mb-8 gap-8">
                 <p-button type="button" label="Créer un compte" link (onClick)="action = connexionEnum.Register" />
-                <a routerLink="/" class="text-primary">Mot de passe oublié ?</a>
-                <!--            <span class="font-medium no-underline ml-2 text-right cursor-pointer text-primary">Mot de passe oublié ?</span>-->
+                <p-button type="button" label="Mot de passe oublié ?" link (onClick)="forgottenPassword()" />
             </div>
             <p-button type="submit" label="Connexion" styleClass="w-full"></p-button>
         </form>
@@ -66,14 +65,48 @@
             <p-button type="submit" label="Inscription" styleClass="w-full"></p-button>
         </form>
     } @else if (action === connexionEnum.Otp) {
-        <p>Veuillez saisir le code de validation qui vous a été envoyé par e-mail</p>
+        @if (emailRejected) {
+            <p>Veuillez saisir votre date de naissance et un nouveau mot de passe.</p>
+        } @else {
+            <p>Veuillez saisir le code de validation qui vous a été envoyé par e-mail et un nouveau mot de passe.</p>
+        }
         <form [formGroup]="otpForm!" (ngSubmit)="confirmOtp()" animate.enter="enter-animation">
-            <app-input-frame for="otp" label="OTP" [invalid]="isInvalid(otpForm!, 'otp')">
-                <input type="text" pInputText id="otp" formControlName="otp" [invalid]="isInvalid(otpForm!, 'otp')" class="w-full md:w-120" />
-            </app-input-frame>
+            @if (emailRejected) {
+                <app-input-frame for="birthdate" label="Date de naissance" [invalid]="isInvalid(otpForm!, 'birthdate')">
+                    <p-datepicker formControlName="birthdate" inputId="birthdate" [invalid]="isInvalid(otpForm!, 'birthdate')" iconDisplay="input" [showIcon]="true" [fluid]="true"></p-datepicker>
+                </app-input-frame>
+            } @else {
+                <app-input-frame for="otp" label="OTP" [invalid]="isInvalid(otpForm!, 'otp')">
+                    <input type="text" pInputText id="otp" formControlName="otp" [invalid]="isInvalid(otpForm!, 'otp')" class="w-full md:w-120" />
+                </app-input-frame>
+            }
+
+            @if (changingPassword) {
+                <app-input-frame for="password" label="Nouveau mot de passe" [invalid]="isInvalid(otpForm!, 'password')" class="mt-8">
+                    <p-password formControlName="password" [invalid]="isInvalid(otpForm!, 'password')" inputId="password" [toggleMask]="true" [fluid]="true" [feedback]="false" class="w-full md:w-120"></p-password>
+                </app-input-frame>
+                <app-input-frame for="confirmPassword" label="Confirmation du mot de passe" [invalid]="isInvalid(otpForm!, 'confirmPassword')" class="mt-8">
+                    <p-password formControlName="confirmPassword" [invalid]="isInvalid(otpForm!, 'confirmPassword')" inputId="confirmPassword" [toggleMask]="true" [fluid]="true" [feedback]="false" class="w-full md:w-120"></p-password>
+                </app-input-frame>
+                @if (otpForm!.hasError('passwordMismatch')) {
+                    <p-message severity="error" size="small" variant="simple" styleClass="mt-4">Les mots de passe ne correspondent pas.</p-message>
+                }
+            }
 
             @if (authError) {
                 <p-message severity="error" styleClass="mt-4">Code de validation incorrect</p-message>
+            }
+            <p-button type="submit" label="Valider" styleClass="w-full mt-8"></p-button>
+        </form>
+    } @else if (action === connexionEnum.ForgottenPassword) {
+        <p>Veuillez saisir votre adresse e-mail</p>
+        <form [formGroup]="forgottenPasswordForm!" (ngSubmit)="validEmail()" animate.enter="enter-animation">
+            <app-input-frame for="email" label="Adresse e-mail" [invalid]="isInvalid(forgottenPasswordForm!, 'email')">
+                <input type="text" pInputText id="forgotten-password-email" formControlName="email" [invalid]="isInvalid(forgottenPasswordForm!, 'email')" class="w-full md:w-120" />
+            </app-input-frame>
+
+            @if (authError) {
+                <p-message severity="error" styleClass="mt-4">Une erreur s'est produite.</p-message>
             }
             <p-button type="submit" label="Valider" styleClass="w-full mt-8"></p-button>
         </form>

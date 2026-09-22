@@ -8,7 +8,7 @@ import {
     StripeControllerService
 } from "sm-swagger-client";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
-import {ReferentielService} from "@/services/referentiel-service";
+import {ReferentielService, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {Button} from "primeng/button";
 import {Card} from "primeng/card";
 import {InputFrame} from "@/pages/common/input-frame/input-frame";
@@ -83,8 +83,8 @@ export class Pack implements OnInit {
                 name: selectedPrice.name,
                 quantity: 1
             }],
-            successUrl: '/booking/' + this.school().id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.school().id + '/planning'
+            successUrl: `/${STRUCTURE_PATH}/${this.school().id}/result/{CART_ID}/{SESSION_ID}`,
+            cancelUrl: `/${STRUCTURE_PATH}/${this.school().id}/planning`
         };
 
         this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {

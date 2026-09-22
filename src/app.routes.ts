@@ -54,7 +54,7 @@ export const appRoutes: Routes = [
     { path: 'home', loadChildren: () => import('./app/pages/home/home.routes') },
     { path: 'auth', loadChildren: () => import('./app/pages/auth/auth.routes') },
     {
-        path: 'booking',
+        path: 'structure',
         loadChildren: () => import('./app/pages/booking/booking.routes')
     },
     { path: 'error', component: Error },

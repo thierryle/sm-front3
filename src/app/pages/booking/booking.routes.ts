@@ -12,10 +12,24 @@ import {userResolver} from "@/pages/resolvers/user-resolver";
 import {nbDaysLeftResolver} from "@/pages/resolvers/nb-days-left-resolver";
 import {Subscription} from "@/pages/booking/subscription/subscription";
 import {Summary} from "@/pages/booking/summary/summary";
+import {Empty} from "@/pages/empty/empty";
+import {schoolRedirectGuard} from "@/pages/booking/school-redirect-guard";
 
 export default [
     {
-        path: ':schoolId',
+        path: ':schoolCode',
+        component: Empty,
+        canActivate: [schoolRedirectGuard],
+        data: {targetPath: null},
+    },
+    {
+        path: ':schoolCode/registration',
+        component: Empty,
+        canActivate: [schoolRedirectGuard],
+        data: {targetPath: 'register-with-fee'},
+    },
+    {
+        path: 'id/:schoolId',
         component: Booking,
         resolve: {
             school: schoolResolver,
@@ -23,7 +37,7 @@ export default [
         },
         children: [
             {
-                path: 'planning',
+                path: '',
                 component: Planning,
                 resolve: {
                     danceClasses: danceClassesOfSchoolResolver,

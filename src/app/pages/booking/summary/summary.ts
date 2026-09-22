@@ -1,18 +1,25 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
-import {SchoolWithPricesAndClosedDatesDto, SchoolControllerService, DanceClassAndPriceDto, StripeControllerService, CartDto, SessionIdDto} from "sm-swagger-client";
+import {
+    CartDto,
+    DanceClassAndPriceDto,
+    SchoolControllerService,
+    SchoolWithPricesAndClosedDatesDto,
+    SessionIdDto,
+    StripeControllerService
+} from "sm-swagger-client";
 import {UserPrincipal} from "@/security/user-principal";
 import {Card} from "primeng/card";
-import {Checkbox} from "primeng/checkbox";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {Button} from "primeng/button";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
+import {STRUCTURE_PATH} from "@/services/referentiel-service";
 
 @Component({
     selector: 'app-summary',
     imports: [
         Card,
-        DanceClassPipe,
+        DanceClass2Pipe,
         FormsModule,
         ReactiveFormsModule,
         Button
@@ -61,8 +68,8 @@ export class Summary implements OnInit {
                 objectId: danceClassAndPrice.danceClass!.id,
                 quantity: 1
             })),
-            successUrl: '/booking/' + this.school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.school!.id + '/planning'
+            successUrl: `/${STRUCTURE_PATH}/${this.school!.id}/result/{CART_ID}/{SESSION_ID}`,
+            cancelUrl: `/${STRUCTURE_PATH}/${this.school!.id}`,
         };
         this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {
             console.log('URL Stripe : ' + sessionIdDto.url);

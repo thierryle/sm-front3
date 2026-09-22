@@ -14,8 +14,8 @@
                         @case ('CLASS_INSTANCE') {
                             @for (classInstance of teacherBookingInfo.classInstances; track classInstance.id) {
                                 <p-card class="mb-2">
-                                    <ng-template #title>{{classInstance.danceClass! | danceClass:'nameLevel'}} du {{classInstance.date | date:'dd/MM/yyyy'}}</ng-template>
-                                    <ng-template #subtitle>{{classInstance.danceClass! | danceClass:'place'}} - {{classInstance.danceClass!.startTime}}</ng-template>
+                                    <ng-template #title>{{classInstance.danceClass! | danceClass2:'name level'}} du {{classInstance.date | date:'dd/MM/yyyy'}}</ng-template>
+                                    <ng-template #subtitle>{{classInstance.danceClass! | danceClass2:'place - startTime'}}</ng-template>
 
                                     <ul style="list-style-type: square; padding-inline-start: 40px;">
                                         @for (presence of classInstance.presences; track presence) {

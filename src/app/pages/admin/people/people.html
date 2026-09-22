@@ -1,12 +1,12 @@
 <p-toast />
 <p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
 
-<p-toolbar styleClass="mb-6">
+<p-toolbar class="mb-6">
     <ng-template #start>
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" [showClear]="true" inputId="school" [options]="schools" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange()" />
+        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" [showClear]="true" inputId="school" [options]="schools()" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange()" />
     </ng-template>
 <!--    <ng-template #end>-->
 <!--        <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />-->

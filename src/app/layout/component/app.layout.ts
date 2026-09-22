@@ -1,17 +1,16 @@
-import { Component, Renderer2, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { filter, Subscription } from 'rxjs';
-import { AppTopbar } from './app.topbar';
-import { AppSidebar } from './app.sidebar';
-import { AppFooter } from './app.footer';
-import { LayoutService } from '../service/layout.service';
+import {Component, Renderer2, ViewChild} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {NavigationEnd, Router, RouterModule} from '@angular/router';
+import {filter, Subscription} from 'rxjs';
+import {AppTopbar} from './app.topbar';
+import {AppSidebar} from './app.sidebar';
+import {LayoutService} from '../service/layout.service';
 import {ProgressSpinner} from 'primeng/progressspinner';
 
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter, ProgressSpinner],
+    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, ProgressSpinner],
     styleUrl: './app.layout.scss',
     template: `<div class="layout-wrapper" [ngClass]="containerClass">
         @if (layoutService.isLoading()) {
@@ -25,7 +24,7 @@ import {ProgressSpinner} from 'primeng/progressspinner';
             <div class="layout-main">
                 <router-outlet></router-outlet>
             </div>
-            <app-footer></app-footer>
+<!--            <app-footer></app-footer>-->
         </div>
         <div class="layout-mask animate-fadein"></div>
     </div> `

@@ -1,14 +1,14 @@
 import {Component, inject, input, OnInit} from '@angular/core';
 import {Router} from "@angular/router";
-import {CodeLabel, daysOfWeek} from "@/services/referentiel-service";
+import {CodeLabel, daysOfWeek, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {LocalTime} from "@/pages/common/local-time";
 import {DanceClassWithTeachersDto, SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {Card} from "primeng/card";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {Checkbox, CheckboxChangeEvent} from "primeng/checkbox";
 import {Button} from "primeng/button";
 import {UserPrincipal} from "@/security/user-principal";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 interface DanceClassesOfADay {
     day: CodeLabel;
@@ -19,7 +19,7 @@ interface DanceClassesOfADay {
     selector: 'app-annual-planning',
     imports: [
         Card,
-        DanceClassPipe,
+        DanceClass2Pipe,
         FormsModule,
         ReactiveFormsModule,
         Checkbox,
@@ -32,7 +32,6 @@ interface DanceClassesOfADay {
 export class AnnualPlanning implements OnInit {
     router = inject(Router);
     formBuilder = inject(FormBuilder);
-    // dialogService = inject(DialogService);
     user = input<UserPrincipal | null>(null);
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     school = input.required<SchoolWithPricesAndClosedDatesDto>();
@@ -41,12 +40,6 @@ export class AnnualPlanning implements OnInit {
     danceClassesByDay?: DanceClassesOfADay[];
     form?: FormGroup;
     nbChecked: number = 0;
-
-    // constructor() {
-    //     effect(() => {
-    //         this.extractDaysOfWeek(this.danceClasses());
-    //     });
-    // }
 
     ngOnInit(): void {
         this.danceClassesByDay = this.extractDaysOfWeek(this.danceClasses());
@@ -121,10 +114,10 @@ export class AnnualPlanning implements OnInit {
 
         if (this.user()) {
             // Utilisateur connecté
-            this.router.navigate(['booking', this.school().id, 'summary'], {state: {danceClassesList: danceClasses}});
+            this.router.navigate([STRUCTURE_PATH, this.school().id, 'summary'], {state: {danceClassesList: danceClasses}});
         } else {
             // Utilisateur non-connecté
-            this.router.navigate(['booking', this.school().id, 'connexion'], {state: {danceClassesList: danceClasses}});
+            this.router.navigate([STRUCTURE_PATH, this.school().id, 'connexion'], {state: {danceClassesList: danceClasses}});
         }
     }
 }

@@ -1,101 +1,107 @@
-import { Component, HostBinding, Input } from '@angular/core';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
-import { animate, state, style, transition, trigger } from '@angular/animations';
-import { Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
-import { CommonModule } from '@angular/common';
-import { RippleModule } from 'primeng/ripple';
-import { MenuItem } from 'primeng/api';
-import { LayoutService } from '../service/layout.service';
+import {Component, HostBinding, inject, Input, OnDestroy, OnInit} from '@angular/core';
+import {NavigationEnd, Router, RouterModule} from '@angular/router';
+import {Subscription} from 'rxjs';
+import {filter} from 'rxjs/operators';
+import {CommonModule} from '@angular/common';
+import {RippleModule} from 'primeng/ripple';
+import {MenuItem} from 'primeng/api';
+import {LayoutService} from '../service/layout.service';
 
 @Component({
     // eslint-disable-next-line @angular-eslint/component-selector
     selector: '[app-menuitem]',
     imports: [CommonModule, RouterModule, RippleModule],
+    styleUrl: './app.menuitem.scss',
     template: `
         <ng-container>
-            <div *ngIf="root && item.visible !== false" class="layout-menuitem-root-text">{{ item.label }}</div>
-            <a *ngIf="(!item.routerLink || item.items) && item.visible !== false" [attr.href]="item.url"
-               (click)="itemClick($event)" [ngClass]="item.styleClass" [attr.target]="item.target" tabindex="0" pRipple>
-                <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-                <span class="layout-menuitem-text">{{ item.label }}</span>
-                <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
-            </a>
-            <a
-                *ngIf="item.routerLink && !item.items && item.visible !== false"
-                (click)="itemClick($event)"
-                [ngClass]="item.styleClass"
-                [routerLink]="item.routerLink"
-                routerLinkActive="active-route"
-                [routerLinkActiveOptions]="item.routerLinkActiveOptions || { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
-                [fragment]="item.fragment"
-                [queryParamsHandling]="item.queryParamsHandling"
-                [preserveFragment]="item.preserveFragment"
-                [skipLocationChange]="item.skipLocationChange"
-                [replaceUrl]="item.replaceUrl"
-                [state]="item.state"
-                [queryParams]="item.queryParams"
-                [attr.target]="item.target"
-                tabindex="0"
-                pRipple
-            >
-                <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
-                <span class="layout-menuitem-text">{{ item.label }}</span>
-                <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
-            </a>
+            @if (root && item.visible !== false) {
+                <div class="layout-menuitem-root-text">{{ item.label }}</div> <!-- PAGES -->
+            }
+            @if ((!item.routerLink || item.items) && item.visible !== false) {
+                <a [attr.href]="item.url" (click)="itemClick($event)" [ngClass]="item.styleClass" [attr.target]="item.target" tabindex="0" pRipple>
+                    <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
+                    <span class="layout-menuitem-text">{{ item.label }}</span> <!-- Auth -->
+                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                </a>
+            }
+            @if (item.routerLink && !item.items && item.visible !== false) {
+                <a (click)="itemClick($event)"
+                   [ngClass]="item.styleClass"
+                   [routerLink]="item.routerLink"
+                   routerLinkActive="active-route"
+                   [routerLinkActiveOptions]="item.routerLinkActiveOptions || { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
+                   [fragment]="item.fragment"
+                   [queryParamsHandling]="item.queryParamsHandling"
+                   [preserveFragment]="item.preserveFragment"
+                   [skipLocationChange]="item.skipLocationChange"
+                   [replaceUrl]="item.replaceUrl"
+                   [state]="item.state"
+                   [queryParams]="item.queryParams"
+                   [attr.target]="item.target"
+                   tabindex="0"
+                   pRipple
+                >
+                    <i [ngClass]="item.icon" class="layout-menuitem-icon"></i>
+                    <span class="layout-menuitem-text">{{ item.label }}</span> <!-- Landing -->
+                    <i class="pi pi-fw pi-angle-down layout-submenu-toggler" *ngIf="item.items"></i>
+                </a>
+            }
 
-            <ul *ngIf="item.items && item.visible !== false" [@children]="submenuAnimation">
-                <ng-template ngFor let-child let-i="index" [ngForOf]="item.items">
-                    <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>
-                </ng-template>
-            </ul>
+            <!-- Menu ouvrant -->
+            @if (item.items && item.visible !== false && (active || root)) {
+                <ul [animate.enter]="root ? null : 'submenu-enter'" [animate.leave]="root ? null : 'submenu-leave'">
+                    @for (child of item.items; track child; let i = $index) {
+                        <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>
+                    }
+                </ul>
+            }
+<!--            <ul *ngIf="item.items && item.visible !== false" [@children]="submenuAnimation">-->
+<!--                <ng-template ngFor let-child let-i="index" [ngForOf]="item.items">-->
+<!--                    <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child['badgeClass']"></li>-->
+<!--                </ng-template>-->
+<!--            </ul>-->
         </ng-container>
     `,
-    animations: [
-        trigger('children', [
-            state(
-                'collapsed',
-                style({
-                    height: '0'
-                })
-            ),
-            state(
-                'expanded',
-                style({
-                    height: '*'
-                })
-            ),
-            transition('collapsed <=> expanded', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)'))
-        ])
-    ],
+    // animations: [
+    //     trigger('children', [
+    //         state(
+    //             'collapsed',
+    //             style({
+    //                 height: '0'
+    //             })
+    //         ),
+    //         state(
+    //             'expanded',
+    //             style({
+    //                 height: '*'
+    //             })
+    //         ),
+    //         transition('collapsed <=> expanded', animate('400ms cubic-bezier(0.86, 0, 0.07, 1)'))
+    //     ])
+    // ],
     standalone: true,
     providers: [LayoutService]
 })
-export class AppMenuitem {
+export class AppMenuitem implements OnInit, OnDestroy {
+    private router = inject(Router);
+    private layoutService = inject(LayoutService);
+
     @Input() item!: MenuItem;
-
     @Input() index!: number;
-
     @Input() @HostBinding('class.layout-root-menuitem') root!: boolean;
-
     @Input() parentKey!: string;
 
     active = false;
-
     menuSourceSubscription: Subscription;
-
     menuResetSubscription: Subscription;
-
     key: string = '';
 
-    constructor(
-        public router: Router,
-        private layoutService: LayoutService
-    ) {
+    constructor() {
         this.menuSourceSubscription = this.layoutService.menuSource$.subscribe((value) => {
             Promise.resolve(null).then(() => {
                 if (value.routeEvent) {
-                    this.active = value.key === this.key || value.key.startsWith(this.key + '-') ? true : false;
+                    this.active = value.key === this.key || value.key.startsWith(this.key + '-');
+                    // this.active = value.key === this.key || value.key.startsWith(this.key + '-') ? true : false;
                 } else {
                     if (value.key !== this.key && !value.key.startsWith(this.key + '-')) {
                         this.active = false;
@@ -151,9 +157,9 @@ export class AppMenuitem {
         this.layoutService.onMenuStateChange({ key: this.key });
     }
 
-    get submenuAnimation() {
-        return this.root ? 'expanded' : this.active ? 'expanded' : 'collapsed';
-    }
+    // get submenuAnimation() {
+    //     return this.root ? 'expanded' : this.active ? 'expanded' : 'collapsed';
+    // }
 
     @HostBinding('class.active-menuitem')
     get activeClass() {

@@ -24,6 +24,8 @@
         }
         @case ("RESTRICTED") {
         }
+        @case ("DEADLINE_PASSED") {
+        }
         <!-- L'événement est AVAILABLE ou RESTRICTED_UNIDENTIFIED : dans le doute, on le laisse tenter une inscription -->
         @default {
             <p-button label="S'inscrire" (click)="book()" [disabled]="!valid()" />

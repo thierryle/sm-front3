@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {DialogService} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {ActivatedRoute} from "@angular/router";
@@ -12,20 +12,12 @@ import {ConfirmDialog} from "primeng/confirmdialog";
 import {RadioButton} from "primeng/radiobutton";
 import {FormsModule} from "@angular/forms";
 import {LocalTime} from "@/pages/common/local-time";
-
-interface DanceClass {
-    schoolName?: string,
-    name?: string,
-    level?: string,
-    dayOfWeek?: string,
-    startTime?: string,
-    duration?: number
-}
+import {DayOfWeekPipe} from "@/pipes/day-of-week-pipe";
 
 // Une ligne du planning
 interface DanceClassesOfADay {
     dayOfWeek: string;
-    danceClassesBySchool: Map<string, Array<DanceClass>>;
+    danceClassesBySchool: Map<string, Array<DanceClassWithTeachersDto>>;
 }
 
 @Component({
@@ -37,7 +29,8 @@ interface DanceClassesOfADay {
         Toast,
         ConfirmDialog,
         RadioButton,
-        FormsModule
+        FormsModule,
+        DayOfWeekPipe
     ],
     providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './teacher-dance-classes.html',
@@ -45,24 +38,19 @@ interface DanceClassesOfADay {
     standalone: true
 })
 export class TeacherDanceClasses {
-    danceClassControllerService = inject(DanceClassControllerService);
-    route = inject(ActivatedRoute);
-    // dialogService = inject(DialogService);
-    messageService = inject(MessageService);
-    confirmationService = inject(ConfirmationService);
-
-    readonly refDaysOfWeek: CodeLabel[] = daysOfWeek;
+    private danceClassControllerService = inject(DanceClassControllerService);
+    private route = inject(ActivatedRoute);
+    private messageService = inject(MessageService);
+    private confirmationService = inject(ConfirmationService);
 
     // Resolver
-    danceClasses: Array<DanceClass> = this.toDanceClasses(this.route.snapshot.data['danceClasses']);
+    danceClasses = signal<Array<DanceClassWithTeachersDto>>(this.route.snapshot.data['danceClasses']);
+    // danceClasses = toSignal(this.route.data.pipe(map(data => data['danceClasses'] as Array<DanceClassWithTeachersDto>)));
+
+    schoolsNames = computed(() => this.extractSchools(this.danceClasses()));
+    danceClassesByDay = computed(() => this.extractDanceClassesByDay(this.danceClasses(), this.schoolsNames()));
 
     viewMode: string = 'LIST';
-    schoolsNames: string[] | undefined;
-    danceClassesByDay: DanceClassesOfADay[] | undefined;
-
-    constructor() {
-        this.extractRoomsAndDaysOfWeek(this.danceClasses);
-    }
 
     deleteDanceClass(danceClass: DanceClassWithTeachersDto) {
         this.confirmationService.confirm({
@@ -73,49 +61,33 @@ export class TeacherDanceClasses {
                 this.danceClassControllerService.deleteAsTeacher(danceClass.id!).subscribe(() => {
                     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
                     this.danceClassControllerService.findDanceClassesAsRole('TEACHER').subscribe(updated => {
-                        this.danceClasses = this.toDanceClasses(updated);
+                        this.danceClasses.set(updated);
                     });
                 });
             }
         });
     }
 
-    private toDanceClasses(danceClassesDto: Array<DanceClassWithTeachersDto>): Array<DanceClass> {
-        return danceClassesDto.map((danceClassDto: DanceClassWithTeachersDto)=> ({
-            schoolName: danceClassDto.school!.name,
-            name: danceClassDto.name,
-            level: danceClassDto.level,
-            dayOfWeek: daysOfWeek.find(dayOfWeek => dayOfWeek.code === danceClassDto.dayOfWeek)?.label,
-            startTime: danceClassDto.startTime,
-            duration: danceClassDto.duration
-        }));
+    private extractSchools(danceClasses: Array<DanceClassWithTeachersDto>): string[] {
+        const schoolsNames: string[] = [];
+        danceClasses.filter(danceClass => danceClass.school).forEach(danceClass => {
+            if (!schoolsNames!.find(schoolName => schoolName === danceClass.school!.name)) {
+                schoolsNames!.push(danceClass.school!.name!);
+            }
+        });
+
+        schoolsNames.sort((name1, name2) => name1.localeCompare(name2));
+        return schoolsNames;
     }
 
-    /**
-     * Recherche dans les cours l'ensemble des écoles et jours de cours.
-     */
-    private extractRoomsAndDaysOfWeek(danceClasses: Array<DanceClass>) {
-        // Ecoles
-        this.schoolsNames = [];
-        danceClasses.forEach(danceClass => {
-            if (!this.schoolsNames!.find(schoolName => schoolName === danceClass.schoolName)) {
-                this.schoolsNames!.push(danceClass.schoolName!);
-            }
-        });
-        this.schoolsNames.sort((name1, name2) => {
-            if (name1 < name2) {
-                return -1;
-            }
-            return 1;
-        });
-
-        this.danceClassesByDay = [];
-        this.refDaysOfWeek.forEach((dayOfWeek: CodeLabel) => {
-            const danceClassesOfADay = danceClasses.filter((danceClass: DanceClass) => danceClass.dayOfWeek === dayOfWeek.label);
+    private extractDanceClassesByDay(danceClasses: Array<DanceClassWithTeachersDto>, schoolsNames: string[]): DanceClassesOfADay[] {
+        const danceClassesByDay: DanceClassesOfADay[] = [];
+        daysOfWeek.forEach((dayOfWeek: CodeLabel) => {
+            const danceClassesOfADay = danceClasses.filter((danceClass: DanceClassWithTeachersDto) => danceClass.dayOfWeek === dayOfWeek.code);
             if (danceClassesOfADay.length > 0) {
-                const danceClassesBySchool: Map<string, Array<DanceClass>> = new Map();
-                this.schoolsNames!.forEach((schoolName: string)=> {
-                    const danceClassesOfASchool = danceClassesOfADay.filter((danceClass: DanceClass)=> danceClass.schoolName === schoolName);
+                const danceClassesBySchool: Map<string, Array<DanceClassWithTeachersDto>> = new Map();
+                schoolsNames!.forEach((schoolName: string)=> {
+                    const danceClassesOfASchool = danceClassesOfADay.filter((danceClass: DanceClassWithTeachersDto)=> danceClass.school!.name === schoolName);
                     if (danceClassesOfASchool.length > 0) {
                         danceClassesBySchool.set(
                             schoolName!,
@@ -127,11 +99,12 @@ export class TeacherDanceClasses {
                         );
                     }
                 });
-                this.danceClassesByDay!.push({
+                danceClassesByDay!.push({
                     dayOfWeek: dayOfWeek.label,
                     danceClassesBySchool: danceClassesBySchool
                 });
             }
         });
+        return danceClassesByDay;
     }
 }

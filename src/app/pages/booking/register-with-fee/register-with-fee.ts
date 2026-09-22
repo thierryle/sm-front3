@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {SecurityService} from "@/security/security-service";
 import {
@@ -13,7 +13,7 @@ import {
     StripeControllerService
 } from "sm-swagger-client";
 import {FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {CodeLabel, genders} from "@/services/referentiel-service";
+import {CodeLabel, genders, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {Button} from "primeng/button";
 import {DatePicker} from "primeng/datepicker";
 import {GradientCard} from "@/pages/common/gradient-card/gradient-card";
@@ -27,6 +27,8 @@ import {UserPrincipal} from "@/security/user-principal";
 import {FileUpload} from "primeng/fileupload";
 import {RegistrationFormService} from "@/pages/service/registration-form-service";
 import {BaseForm} from "@/pages/common/base-form";
+import {map} from "rxjs/operators";
+import {toSignal} from "@angular/core/rxjs-interop";
 
 @Component({
     selector: 'app-register-with-fee',
@@ -54,21 +56,25 @@ export class RegisterWithFee extends BaseForm{
     private stripeControllerService = inject(StripeControllerService);
     private personControllerService = inject(PersonControllerService);
 
+    // Resolver
+    // school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
+    // prices: PriceDto[] | undefined;
+    school = toSignal(this.route.parent!.data.pipe(map(data => data['school'] as SchoolWithPricesAndClosedDatesDto)));
+    prices = computed(() => this.school()?.prices?.filter(price => price.subscriptionType === 'REGISTRATION_ONLY'));
+    renewPrices = computed(() => this.school()?.prices?.filter(price => (price.newcomer === undefined || !price.newcomer) && price.subscriptionType === 'REGISTRATION_ONLY'));
+
     registerForm: FormGroup | undefined;
     renewForm: FormGroup | undefined;
     authError: boolean = false;
-    school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
+
     user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
     person: PersonDetailDto | undefined;
-    prices: PriceDto[] | undefined;
+
 
     readonly genders: CodeLabel[] = genders;
 
     constructor() {
         super();
-        if (this.school.prices) {
-            this.prices = this.school.prices.filter(price => price.subscriptionType === 'REGISTRATION_ONLY');
-        }
         if (this.user) {
             this.personControllerService.findConnectedPerson().subscribe((person: PersonDetailDto)=> {
                 this.person = person;
@@ -108,8 +114,8 @@ export class RegisterWithFee extends BaseForm{
     private prepareSubscriptionPayment(selectedPrice: PriceDto): void {
         const cartDto: CartDto = {
             school: {
-                id: this.school!.id,
-                name: this.school!.name!
+                id: this.school()!.id,
+                name: this.school()!.name!
             },
             type: 'REGISTRATION_ONLY',
             cartItems: [{
@@ -117,8 +123,8 @@ export class RegisterWithFee extends BaseForm{
                 name: selectedPrice.name,
                 quantity: 1
             }],
-            successUrl: '/booking/' + this.school!.id + '/result/{CART_ID}/{SESSION_ID}',
-            cancelUrl: '/booking/' + this.school!.id + '/planning',
+            successUrl: `/${STRUCTURE_PATH}/${this.school()!.id}/result/{CART_ID}/{SESSION_ID}`,
+            cancelUrl: `/${STRUCTURE_PATH}/${this.school()!.id}`,
             attachment: this.registerForm ? this.registerForm.get('attachment')?.value : this.renewForm!.get('attachment')?.value,
             attachmentName: this.registerForm ? this.registerForm.get('attachmentName')?.value : this.renewForm!.get('attachmentName')?.value
         };

@@ -40,10 +40,10 @@ export class EventRegistrations {
     confirmationService = inject(ConfirmationService);
 
     // formBuilder = inject(FormBuilder);
-    submitted: boolean = false;
+    // submitted: boolean = false;
 
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.object;
-    valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
+    // valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
 
     // eventWithStudents: EventWithStudentsDto | undefined;
     registrations: Array<Registration> | undefined;
@@ -80,7 +80,7 @@ export class EventRegistrations {
         this.eventControllerService.findEventByIdWithStudents(this.event().id!).subscribe((eventWithStudents: EventWithStudentsDto) => {
             this.registrations = eventWithStudents.registrations!.map(registration => ({
                 id: registration.person!.id!,
-                name: registration.person!.firstName + ' ' + registration.person!.lastName,
+                name: `${registration.person!.firstName} ${registration.person!.lastName}`,
                 email: registration.person!.email,
                 phoneNumber: registration.person!.phoneNumber,
                 status: this.getStatusLabel(registration.status!)

@@ -15,7 +15,7 @@ import {
 export class EventFormService {
     formBuilder = inject(FormBuilder);
 
-    new(event?: EventWithTeachersDto): FormGroup {
+    new(schoolId?: number, event?: EventWithTeachersDto): FormGroup {
         const teacherFormArray: FormGroup[] = event?.teachers ? event.teachers.map(teacher => this.newTeacherForm(teacher)) : [];
         const optionFormArray: FormGroup[] = event?.options ? event.options.map(option => this.newOptionForm(option)) : [];
         const serviceFormArray: FormGroup[] = event?.services ? event.services.map(service => this.newServiceForm(service)) : [];
@@ -27,9 +27,12 @@ export class EventFormService {
         const endDate: Date | undefined = event?.endDate ? new Date(event!.endDate) : undefined;
         const endTime: string | undefined = endDate ? this.getTime(endDate) : undefined;
 
+        const bookingDeadline: Date | undefined = event?.bookingDeadline ? new Date(event!.bookingDeadline) : undefined;
+        console.log('bookingDeadline', bookingDeadline);
+
         return this.formBuilder.group({
             id: event?.id,
-            schoolId: event?.school?.id,
+            schoolId: schoolId ?? event?.school?.id,
             name: [event?.name, Validators.required],
             restriction: [event?.restriction, Validators.required],
             roomId: event?.room?.id,
@@ -39,6 +42,7 @@ export class EventFormService {
             startTime: [startTime, Validators.required],
             endDate: [endDate, Validators.required],
             endTime: [endTime, Validators.required],
+            bookingDeadline: bookingDeadline,
             price: event?.price,
             subscriberPrice: event?.subscriberPrice,
             maxStudents: event?.maxStudents,
@@ -106,6 +110,7 @@ export class EventFormService {
             description: form.get('description')?.value,
             startDate: this.getDateAndTime(form.get('startDate')?.value, form.get('startTime')?.value),
             endDate: this.getDateAndTime(form.get('endDate')?.value, form.get('endTime')?.value),
+            bookingDeadline: form.get('bookingDeadline')?.value ? this.getDate(form.get('bookingDeadline')?.value) : undefined,
             price: form.get('price')?.value,
             subscriberPrice: form.get('subscriberPrice')?.value,
             maxStudents: form.get('maxStudents')?.value,
@@ -150,5 +155,12 @@ export class EventFormService {
 
     private getTime(date: Date): string {
         return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+    }
+
+    private getDate(date: Date): string {
+        const result = new Date();
+        result.setUTCFullYear(date.getFullYear());
+        result.setUTCMonth(date.getMonth(), date.getDate());
+        return result.toISOString();
     }
 }

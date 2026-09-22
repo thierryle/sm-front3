@@ -3,8 +3,9 @@
         @if (userAndDanceClasses) {
             <ul style="list-style-type: square; padding-inline-start: 40px;">
                 @for (danceClass of userAndDanceClasses.danceClasses; track danceClass.id) {
-                    <li>{{danceClass | danceClass:'complete'}}</li>
-<!--                    {{displayDanceClass(danceClass)}}-->
+                    <li>
+                        {{danceClass | danceClass2:'name level le dayOfWeek à startTime (duration) at'}}
+                    </li>
                 }
             </ul>
         }

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, WritableSignal} from '@angular/core';
 import {BaseEdit} from "@/pages/common/base-edit";
 import {CodeLabel, EditTab, genders} from "@/services/referentiel-service";
 import {FormGroup, ReactiveFormsModule} from "@angular/forms";
@@ -30,7 +30,7 @@ export class EditContact extends BaseEdit<PersonDetailDto> {
 
     readonly genders: CodeLabel[] = genders;
 
-    schools: Array<SchoolDetailDto> = this.dialogConfig.data.schools;
+    school: WritableSignal<SchoolDetailDto | undefined> = this.dialogConfig.data.school;
 
     // Formulaires
     form: FormGroup = this.contactFormService.new(this.object());
@@ -42,17 +42,22 @@ export class EditContact extends BaseEdit<PersonDetailDto> {
 
     private handleValidity() {
         this.valid.set(this.form.valid);
-        this.form.statusChanges.subscribe(status => this.checkStatus(EditTab.Infos, status));
+        this.form.statusChanges.subscribe(status => this.valid.set(status === 'VALID'));
     }
 
     save(): Observable<boolean> {
         const personDetailDto: PersonDetailDto = this.contactFormService.toBean(this.form);
         if (this.object() === undefined) {
-            return this.personControllerService.createPerson(personDetailDto).pipe(
+            personDetailDto.schoolRelations = [{
+                school: {
+                    id: this.school()!.id
+                }
+            }];
+            return this.personControllerService.createContact(personDetailDto).pipe(
                 map(() => true)
             );
         }
-        return this.personControllerService.updatePerson(personDetailDto).pipe(
+        return this.personControllerService.createContact(personDetailDto).pipe(
             map(() => true)
         );
     }

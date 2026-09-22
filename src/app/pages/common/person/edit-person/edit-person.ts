@@ -1,4 +1,4 @@
-import {Component, effect, inject} from '@angular/core';
+import {Component, effect, inject, Signal} from '@angular/core';
 import {FormArray, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {InputText} from "primeng/inputtext";
 import {Message} from "primeng/message";
@@ -24,6 +24,7 @@ import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {map} from "rxjs/operators";
 import {PersonFormService} from "@/pages/service/person-form-service";
 import {BaseEdit} from "@/pages/common/base-edit";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 @Component({
     selector: 'app-edit-person',
@@ -36,7 +37,8 @@ import {BaseEdit} from "@/pages/common/base-edit";
         Button,
         UploadImage,
         Password,
-        InputFrame
+        InputFrame,
+        DanceClass2Pipe
     ],
     templateUrl: './edit-person.html',
     standalone: true,
@@ -53,9 +55,9 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     readonly genders: CodeLabel[] = genders;
     readonly personStatuses: CodeLabel[] = personStatuses;
 
-    schools: Array<SchoolDetailDto> = this.dialogConfig.data.schools;
-    allDanceClasses: Array<DanceClassDto> | undefined;
-    personDanceClasses: Array<DanceClassDto> | undefined;
+    schools: Signal<Array<SchoolDetailDto>> = this.dialogConfig.data.schools;
+    allDanceClasses?: Array<DanceClassDto>;
+    personDanceClasses?: Array<DanceClassDto>;
 
     // Formulaires
     form: FormGroup = this.personFormService.new(this.object());
@@ -176,14 +178,6 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
         this.schoolRelations.removeAt(index);
     }
 
-    isSchoolRelationInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`schoolRelations.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
     get danceClasses(): FormArray {
         return this.form.get('danceClasses') as FormArray;
     }
@@ -194,13 +188,5 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
 
     deleteDanceClass(index: number) {
         this.danceClasses.removeAt(index);
-    }
-
-    isDanceClassInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`danceClasses.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 }

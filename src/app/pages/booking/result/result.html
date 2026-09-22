@@ -42,7 +42,7 @@
             <div class="flex gap-4 mt-1">
 <!--                <p-button label="Save" class="w-full" styleClass="w-full" />-->
                 @if (schoolId) {
-                    <a [routerLink]="['/booking', schoolId, 'planning']" pButton>
+                    <a [routerLink]="'/' + structurePath + '/' + schoolId" pButton>
                         <span pButtonLabel>Faire une autre réservation</span>
                     </a>
                 }

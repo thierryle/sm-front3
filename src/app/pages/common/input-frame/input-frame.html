@@ -1,8 +1,15 @@
 <div [class]="class()">
-    <p-floatlabel variant="on">
+    @if (for()) {
+        <p-floatlabel variant="on">
+            <ng-container *ngTemplateOutlet="content" />
+            <label [for]="for()">{{label()}}</label>
+        </p-floatlabel>
+    } @else {
+        <ng-container *ngTemplateOutlet="content" />
+    }
+    <ng-template #content>
         <ng-content />
-        <label [for]="for()">{{label()}}</label>
-    </p-floatlabel>
+    </ng-template>
 </div>
 @if (invalid()) {
     @if (errors()) {

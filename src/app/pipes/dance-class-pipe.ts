@@ -1,6 +1,5 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import {Pipe, PipeTransform} from '@angular/core';
 import {DanceClassDto, DanceClassWithTeachersDto} from "sm-swagger-client";
-import {formatDate} from "@angular/common";
 import {daysOfWeek} from "@/services/referentiel-service";
 
 @Pipe({
@@ -17,17 +16,25 @@ export class DanceClassPipe implements PipeTransform {
                 }
                 return danceClass.school!.address || '';
             case 'nameLevel':
-                let result: string = danceClass.name;
+                let nameLevel: string = danceClass.name;
                 if (danceClass.level) {
-                    result += ' ' + danceClass.level;
+                    nameLevel += ' ' + danceClass.level;
                 }
-                return result;
+                return nameLevel;
+            case 'nameLevelPlace':
+                let nameLevelPlace: string = danceClass.name;
+                if (danceClass.level) {
+                    nameLevelPlace += ' ' + danceClass.level;
+                }
+                if (danceClass.room) {
+                    nameLevelPlace += ' ' + danceClass.room.name;
+                }
+                return nameLevelPlace;
             case 'complete':
                 let complete: string = danceClass.name;
                 if (danceClass.level) {
                     complete += ' ' + danceClass.level;
                 }
-                // complete += ' à ' + formatDate(danceClass.startTime!, 'HH:mm', 'fr-FR');
                 complete += ' le ' + daysOfWeek.find(dayOfWeek => dayOfWeek.code === danceClass.dayOfWeek)?.label.toLowerCase();
                 complete += ' à ' + danceClass.startTime;
                 complete += ' (' + this.getDurationAsString(danceClass.duration!) + ')';

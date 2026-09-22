@@ -18,7 +18,7 @@ import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {Select} from "primeng/select";
 import {AutoCompleteCompleteEvent, AutoCompleteModule} from 'primeng/autocomplete';
 import {Checkbox} from "primeng/checkbox";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 
 interface DateWrapper {
     label: string;
@@ -32,9 +32,9 @@ interface DateWrapper {
         ReactiveFormsModule,
         AutoCompleteModule,
         Select,
-        Checkbox
+        Checkbox,
+        DanceClass2Pipe
     ],
-    providers: [DanceClassPipe],
     templateUrl: './add-student.html',
     styleUrl: './add-student.scss',
     standalone: true
@@ -43,7 +43,6 @@ export class AddStudent {
     classInstanceControllerService = inject(ClassInstanceControllerService);
     danceClassControllerService = inject(DanceClassControllerService);
     personControllerService = inject(PersonControllerService);
-    danceClassPipe = inject(DanceClassPipe);
 
     dialogRef = inject(DynamicDialogRef);
     dialogConfig = inject(DynamicDialogConfig);
@@ -58,7 +57,7 @@ export class AddStudent {
     formBuilder = inject(FormBuilder);
     submitted: boolean = false;
     danceClassDates: DateWrapper[] | undefined;
-    danceClasses: IdNameDto[] | undefined;
+    danceClasses?: Array<DanceClassWithTeachersDto>;
     students: IdNameDto[] | undefined;
     filteredStudents: IdNameDto[] | undefined;
 
@@ -83,10 +82,7 @@ export class AddStudent {
 
         // Cours
         this.danceClassControllerService.findDanceClassesAsRole('TEACHER').subscribe((danceClasses: Array<DanceClassWithTeachersDto>) => {
-            this.danceClasses = danceClasses.map(danceClass => ({
-                id: danceClass.id,
-                name: this.danceClassPipe.transform(danceClass, 'nameLevel')
-            }));
+            this.danceClasses = danceClasses;
         });
 
         // Elèves

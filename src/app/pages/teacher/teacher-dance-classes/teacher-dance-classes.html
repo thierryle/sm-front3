@@ -16,49 +16,54 @@
 <p-toast />
 
 @if (viewMode === 'LIST') {
-    <p-table #dt [value]="danceClasses" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+    <p-table #dt [value]="danceClasses()" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
         <ng-template #caption>
             <div class="flex items-center justify-between">
-                <h5 class="m-0">Cours ({{danceClasses.length}})</h5>
+                <h5 class="m-0">Cours ({{danceClasses().length}})</h5>
             </div>
         </ng-template>
         <ng-template #header>
             <tr>
-                <th pSortableColumn="schoolName" style="min-width: 12rem">
+                <th pSortableColumn="school.name" style="min-width: 12rem">
                     Ecole
-                    <p-sortIcon field="schoolName" />
+                    <p-sortIcon field="school.name" />
                 </th>
                 <th pSortableColumn="name" style="min-width: 16rem">
                     Nom
                     <p-sortIcon field="name" />
                 </th>
-                <th pSortableColumn="level" style="min-width: 12rem">
+                <th pSortableColumn="level" style="min-width: 10rem">
                     Niveau
                     <p-sortIcon field="level" />
                 </th>
-                <th pSortableColumn="dayOfWeek" style="min-width: 12rem">
+                <th pSortableColumn="dayOfWeek" style="min-width: 10rem">
                     Jour
                     <p-sortIcon field="dayOfWeek" />
                 </th>
-                <th pSortableColumn="startTime" style="min-width: 10rem">
+                <th pSortableColumn="startTime" style="min-width: 8rem">
                     Heure
                     <p-sortIcon field="startTime" />
                 </th>
-                <th pSortableColumn="duration" style="min-width: 10rem">
+                <th pSortableColumn="duration" style="min-width: 8rem">
                     Durée
                     <p-sortIcon field="duration" />
+                </th>
+                <th pSortableColumn="online" style="min-width: 8rem">
+                    En ligne
+                    <p-sortIcon field="online" />
                 </th>
                 <th style="min-width: 10rem"></th>
             </tr>
         </ng-template>
         <ng-template #body let-danceClass>
             <tr>
-                <td>{{danceClass.schoolName}}</td>
+                <td>{{danceClass.school?.name}}</td>
                 <td>{{danceClass.name}}</td>
                 <td>{{danceClass.level}}</td>
-                <td>{{danceClass.dayOfWeek}}</td>
+                <td>{{danceClass.dayOfWeek | dayOfWeek}}</td>
                 <td>{{danceClass.startTime}}</td>
                 <td>{{danceClass.duration}}</td>
+                <td>{{danceClass.online ? 'Oui' : 'Non'}}</td>
                 <td>
                     <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteDanceClass(danceClass)" />
                 </td>
@@ -66,12 +71,12 @@
         </ng-template>
     </p-table>
 } @else {
-    @if (danceClassesByDay) {
-        <p-table [value]="danceClassesByDay" stripedRows [tableStyle]="{'min-width': '50rem'}">
+    @if (danceClassesByDay()) {
+        <p-table [value]="danceClassesByDay()!" stripedRows [tableStyle]="{'min-width': '50rem'}">
             <ng-template #header>
                 <tr>
                     <th></th>
-                    @for (schoolName of schoolsNames; track schoolName) {
+                    @for (schoolName of schoolsNames(); track schoolName) {
                         <th>{{schoolName}}</th>
                     }
                 </tr>
@@ -79,7 +84,7 @@
             <ng-template #body let-danceClassesOfADay>
                 <tr>
                     <th>{{danceClassesOfADay.dayOfWeek}}</th>
-                    @for (schoolName of schoolsNames; track schoolName; let i = $index) {
+                    @for (schoolName of schoolsNames(); track schoolName; let i = $index) {
                         <td>
                             @for (danceClass of danceClassesOfADay.danceClassesBySchool.get(schoolName); track danceClass.id) {
                                 {{danceClass.startTime}} : {{danceClass.name}} {{danceClass.level}}

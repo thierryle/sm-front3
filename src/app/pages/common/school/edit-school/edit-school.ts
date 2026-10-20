@@ -150,14 +150,6 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
         this.closedDates.removeAt(index);
     }
 
-    isClosedDateInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`closedDates.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
     // Tarifs des cartes
 
     get cardPrices(): FormArray {
@@ -170,14 +162,6 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
 
     deleteCardPrice(index: number) {
         this.cardPrices.removeAt(index);
-    }
-
-    isCardPriceInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`cardPrices.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 
     // Tarifs des cours d'essai
@@ -194,14 +178,6 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
         this.trialPrices.removeAt(index);
     }
 
-    isTrialPriceInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`trialPrices.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
     // Tarifs des cours particuliers
 
     get privatePrices(): FormArray {
@@ -214,14 +190,6 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
 
     deletePrivatePrice(index: number) {
         this.privatePrices.removeAt(index);
-    }
-
-    isPrivatePriceInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`privatePrices.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 
     // Tarifs des cours à l'année
@@ -238,14 +206,6 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
         this.annualPrices.removeAt(index);
     }
 
-    isAnnualPriceInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`annualPrices.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
-    }
-
     // Tarifs adhésion uniquement
 
     get registrationOnlyPrices(): FormArray {
@@ -258,13 +218,5 @@ export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
 
     deleteRegistrationOnlyPrice(index: number) {
         this.registrationOnlyPrices.removeAt(index);
-    }
-
-    isRegistrationOnlyPriceInvalid(controlName: string, index: number): boolean {
-        const control = this.form?.get(`registrationOnlyPrices.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 }

@@ -16,5 +16,6 @@ export interface EventServDto {
     id?: number;
     name?: string;
     provider?: string;
+    price?: number;
 }
 

@@ -1,11 +1,10 @@
-import {Component, inject} from '@angular/core';
+import {Component, effect, inject, Signal} from '@angular/core';
 import {FormArray, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {Observable} from "rxjs";
 import {DanceClassFormService} from "@/pages/service/dance-class-form-service";
 import {
     DanceClassControllerService,
     DanceClassWithTeachersDto,
-    IdNameDto,
     PersonControllerService,
     PersonDto,
     RoomControllerService,
@@ -23,6 +22,7 @@ import {InputText} from "primeng/inputtext";
 import {Select} from "primeng/select";
 import {CodeLabel, daysOfWeek} from "@/services/referentiel-service";
 import {Checkbox} from "primeng/checkbox";
+import {PersonPipe} from "@/pipes/person-pipe";
 
 @Component({
     selector: 'app-edit-dance-class',
@@ -35,7 +35,8 @@ import {Checkbox} from "primeng/checkbox";
         InputText,
         ReactiveFormsModule,
         Select,
-        Checkbox
+        Checkbox,
+        PersonPipe
     ],
     templateUrl: './edit-dance-class.html',
     styleUrl: './edit-dance-class.scss',
@@ -49,28 +50,27 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
 
     readonly daysOfWeek: CodeLabel[] = daysOfWeek;
 
-    schools: Array<SchoolWithPricesDto> = this.dialogConfig.data.schools;
-    rooms: Array<RoomDto> | undefined;
-    teachers: Array<IdNameDto> | undefined;
+    schools: Signal<Array<SchoolWithPricesDto>> = this.dialogConfig.data.schools; // Toutes les écoles de l'utilisateur
+    school: Signal<SchoolWithPricesDto | undefined> = this.dialogConfig.data.school; // Ecole sélectionnée
+
+    rooms?: Array<RoomDto>;
+    teachers?: Array<PersonDto>;
     minDate: Date = new Date();
 
     // Formulaires
-    form: FormGroup = this.danceClassFormService.new(this.object());
+    form: FormGroup = this.danceClassFormService.new(this.school()?.id, this.object());
 
     constructor() {
         super();
         this.minDate.setHours(0, 0, 0);
-        if (this.object()) {
-            this.onSchoolChange(this.object()!.school!.id!);
-        } else if (this.schools.length === 1) {
-            this.onSchoolChange(this.schools[0].id!);
+        if (this.school()) {
+            this.onSchoolChange(this.school()!.id!);
         }
         this.handleValidity();
     }
 
     private handleValidity() {
         this.valid.set(this.form.valid);
-
         this.form.statusChanges.subscribe(status => this.valid.set(status === 'VALID'));
     }
 
@@ -88,17 +88,14 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
 
     /**
      * Lorsqu'on sélectionne une école, il faut récupérer les salles et les profs.
-     * @param eventId
+     * @param schoolId
      */
-    onSchoolChange(eventId: number) {
-        this.roomControllerService.findRoomsBySchoolId(eventId).subscribe((rooms: Array<RoomDto>)=> {
+    onSchoolChange(schoolId: number) {
+        this.roomControllerService.findRoomsBySchoolId(schoolId).subscribe((rooms: Array<RoomDto>)=> {
             this.rooms = rooms;
         });
-        this.personControllerService.findPeopleByCriteria(undefined, undefined, undefined, eventId, 'DIRECTOR').subscribe((teachers: Array<PersonDto>) => {
-            this.teachers = teachers.map(teacher => ({
-                id: teacher.id,
-                name: teacher.firstName + ' ' + teacher.lastName
-            }));
+        this.personControllerService.findPeopleByCriteria(undefined, undefined, undefined, schoolId, 'TEACHER').subscribe((teachers: Array<PersonDto>) => {
+            this.teachers = teachers;
         });
     }
 
@@ -112,13 +109,5 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
 
     deleteTeacher(index: number) {
         this.teachersForm.removeAt(index);
-    }
-
-    isTeacherInvalid(controlName: string, index: number): boolean {
-        const control = this.form.get(`teachers.${index}.${controlName}`);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 }

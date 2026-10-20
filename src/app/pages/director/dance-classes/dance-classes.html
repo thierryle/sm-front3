@@ -17,7 +17,7 @@
         </div>
     </ng-template>
     <ng-template #end>
-        <p-select [ngModel]="selectedSchoolId()" (ngModelChange)="selectedSchoolId.set($event)" inputId="school" [options]="schools()" optionLabel="name" optionValue="id" fluid />
+        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools()" optionLabel="name" fluid />
     </ng-template>
 </p-toolbar>
 
@@ -66,10 +66,10 @@
                 <td>{{danceClass.duration}}</td>
                 <td>{{danceClass.online ? 'Oui' : 'Non'}}</td>
                 <td>
-                    <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="editDanceClass(danceClass)" />
-                    <p-button icon="pi pi-fw pi-users" class="ml-2" [rounded]="true" [outlined]="true" (click)="onViewStudents(danceClass)" />
+                    <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(danceClass)" />
+                    <p-button icon="pi pi-users" class="ml-2" [rounded]="true" [outlined]="true" (click)="onViewStudents(danceClass)" />
                     <p-button icon="pi pi-chart-bar" class="ml-2" [rounded]="true" [outlined]="true" (click)="onStats(danceClass)" />
-                    <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDeleteDanceClass(danceClass)" />
+                    <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(danceClass)" />
                 </td>
             </tr>
         </ng-template>

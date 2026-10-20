@@ -11,14 +11,15 @@ import {futureEventsResolver} from "@/pages/resolvers/future-events-resolver";
 import {StudentDanceClasses} from "@/pages/student/student-dance-classes/student-dance-classes";
 import {danceClassesByFamilyResolver} from "@/pages/resolvers/dance-classes-by-family-resolver";
 import {bookableSchoolsWithAnnualResolver} from "@/pages/resolvers/bookable-schools-with-annual-resolver";
+import {schoolsWithCardsResolver} from "@/pages/resolvers/schools-with-cards-resolver";
 
 export default [
     {
         path: 'bookings',
         component: StudentBookings,
         resolve: {
-            classInstances: classInstancesResolver
-            // schools: schoolsAsRoleResolver
+            objects: classInstancesResolver,
+            schools: schoolsWithCardsResolver
         }
     },
     {
@@ -27,7 +28,8 @@ export default [
         resolve: {
             subscriptions: subscriptionsOfUserResolver,
             registrationsOnly: registrationsOnlyOfUserResolver,
-            schoolsWithRegistrationsOnly: schoolsWithRegistrationsOnlyResolver
+            schoolsWithRegistrationsOnly: schoolsWithRegistrationsOnlyResolver,
+            schoolsWithCards: schoolsWithCardsResolver
         }
     },
     {
@@ -43,7 +45,7 @@ export default [
         component: StudentDanceClasses,
         resolve: {
             peopleAndDanceClasses: danceClassesByFamilyResolver,
-            bookableSchoolsWithAnnual: bookableSchoolsWithAnnualResolver
+            schools: bookableSchoolsWithAnnualResolver
         }
     }
 ] as Routes;

@@ -120,8 +120,8 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-6">
-                                <app-input-frame for="date{{i}}" label="Date de fermeture" [invalid]="isClosedDateInvalid('date', i)">
-                                    <p-datepicker formControlName="date" inputId="date{{i}}" [invalid]="isClosedDateInvalid('date', i)" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
+                                <app-input-frame for="date{{i}}" label="Date de fermeture" [invalid]="isInvalid(asFormGroup(closedDate), 'date')">
+                                    <p-datepicker formControlName="date" inputId="date{{i}}" [invalid]="isInvalid(asFormGroup(closedDate), 'date')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">
@@ -141,23 +141,23 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-4">
-                                <app-input-frame for="card-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isCardPriceInvalid('subscriptionType', i)">
-                                    <p-select formControlName="subscriptionType" inputId="card-subscription-type{{i}}" [options]="cardSubscriptionTypes" [invalid]="isCardPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
+                                <app-input-frame for="card-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isInvalid(asFormGroup(cardPrice), 'subscriptionType')">
+                                    <p-select formControlName="subscriptionType" inputId="card-subscription-type{{i}}" [options]="cardSubscriptionTypes" [invalid]="isInvalid(asFormGroup(cardPrice), 'subscriptionType')" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="card-number{{i}}" label="Nb de cours" [invalid]="isCardPriceInvalid('number', i)">
-                                    <p-inputnumber inputId="card-number{{i}}" formControlName="number" [invalid]="isCardPriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>
+                                <app-input-frame for="card-number{{i}}" label="Nb de cours" [invalid]="isInvalid(asFormGroup(cardPrice), 'number')">
+                                    <p-inputnumber inputId="card-number{{i}}" formControlName="number" [invalid]="isInvalid(asFormGroup(cardPrice), 'number')" [showButtons]="true" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="card-value{{i}}" label="Prix" [invalid]="isCardPriceInvalid('value', i)">
-                                    <p-inputnumber inputId="card-value{{i}}" formControlName="value" [invalid]="isCardPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                <app-input-frame for="card-value{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(cardPrice), 'value')">
+                                    <p-inputnumber inputId="card-value{{i}}" formControlName="value" [invalid]="isInvalid(asFormGroup(cardPrice), 'value')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-3">
-                                <app-input-frame for="card-name{{i}}" label="Commentaire" [invalid]="isInvalid(form, 'name')">
-                                    <input type="text" pInputText id="card-name{{i}}" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
+                                <app-input-frame for="card-name{{i}}" label="Commentaire" [invalid]="isInvalid(asFormGroup(cardPrice), 'name')">
+                                    <input type="text" pInputText id="card-name{{i}}" formControlName="name" [invalid]="isInvalid(asFormGroup(cardPrice), 'name')" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">
@@ -177,18 +177,18 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-4">
-                                <app-input-frame for="trial-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isTrialPriceInvalid('subscriptionType', i)">
-                                    <p-select formControlName="subscriptionType" inputId="trial-subscription-type{{i}}" [options]="trialSubscriptionTypes" [invalid]="isTrialPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
+                                <app-input-frame for="trial-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isInvalid(asFormGroup(trialPrice), 'subscriptionType')">
+                                    <p-select formControlName="subscriptionType" inputId="trial-subscription-type{{i}}" [options]="trialSubscriptionTypes" [invalid]="isInvalid(asFormGroup(trialPrice), 'subscriptionType')" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="trial-number{{i}}" label="Nb de cours" [invalid]="isTrialPriceInvalid('number', i)">
-                                    <p-inputnumber inputId="trial-number{{i}}" formControlName="number" [invalid]="isTrialPriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>
+                                <app-input-frame for="trial-number{{i}}" label="Nb de cours" [invalid]="isInvalid(asFormGroup(trialPrice), 'number')">
+                                    <p-inputnumber inputId="trial-number{{i}}" formControlName="number" [invalid]="isInvalid(asFormGroup(trialPrice), 'number')" [showButtons]="true" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="trial-value{{i}}" label="Prix" [invalid]="isTrialPriceInvalid('value', i)">
-                                    <p-inputnumber inputId="trial-value{{i}}" formControlName="value" [invalid]="isTrialPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                <app-input-frame for="trial-value{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(trialPrice), 'value')">
+                                    <p-inputnumber inputId="trial-value{{i}}" formControlName="value" [invalid]="isInvalid(asFormGroup(trialPrice), 'value')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">
@@ -208,23 +208,23 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-4">
-                                <app-input-frame for="private-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isPrivatePriceInvalid('subscriptionType', i)">
-                                    <p-select formControlName="subscriptionType" inputId="private-subscription-type{{i}}" [options]="privateSubscriptionTypes" [invalid]="isPrivatePriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
+                                <app-input-frame for="private-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isInvalid(asFormGroup(privatePrice), 'subscriptionType')">
+                                    <p-select formControlName="subscriptionType" inputId="private-subscription-type{{i}}" [options]="privateSubscriptionTypes" [invalid]="isInvalid(asFormGroup(privatePrice), 'subscriptionType')" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="private-number{{i}}" label="Nb de cours" [invalid]="isPrivatePriceInvalid('number', i)">
-                                    <p-inputnumber inputId="private-number{{i}}" formControlName="number" [invalid]="isPrivatePriceInvalid('number', i)" [showButtons]="true" fluid></p-inputnumber>
+                                <app-input-frame for="private-number{{i}}" label="Nb de cours" [invalid]="isInvalid(asFormGroup(privatePrice), 'number')">
+                                    <p-inputnumber inputId="private-number{{i}}" formControlName="number" [invalid]="isInvalid(asFormGroup(privatePrice), 'number')" [showButtons]="true" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="private-value{{i}}" label="Prix" [invalid]="isPrivatePriceInvalid('value', i)">
-                                    <p-inputnumber inputId="private-value{{i}}" formControlName="value" [invalid]="isPrivatePriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                <app-input-frame for="private-value{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(privatePrice), 'value')">
+                                    <p-inputnumber inputId="private-value{{i}}" formControlName="value" [invalid]="isInvalid(asFormGroup(privatePrice), 'value')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-3">
-                                <app-input-frame for="private-name{{i}}" label="Commentaire" [invalid]="isInvalid(form, 'name')">
-                                    <input type="text" pInputText id="private-name{{i}}" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
+                                <app-input-frame for="private-name{{i}}" label="Commentaire" [invalid]="isInvalid(asFormGroup(privatePrice), 'name')">
+                                    <input type="text" pInputText id="private-name{{i}}" formControlName="name" [invalid]="isInvalid(asFormGroup(privatePrice), 'name')" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">
@@ -244,23 +244,23 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-4">
-                                <app-input-frame for="annual-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isAnnualPriceInvalid('subscriptionType', i)">
-                                    <p-select formControlName="subscriptionType" inputId="annual-subscription-type{{i}}" [options]="annualSubscriptionTypes" [invalid]="isAnnualPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
+                                <app-input-frame for="annual-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isInvalid(asFormGroup(annualPrice), 'subscriptionType')">
+                                    <p-select formControlName="subscriptionType" inputId="annual-subscription-type{{i}}" [options]="annualSubscriptionTypes" [invalid]="isInvalid(asFormGroup(annualPrice), 'subscriptionType')" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="annual-duration{{i}}" label="Durée des cours" [invalid]="isAnnualPriceInvalid('duration', i)">
-                                    <p-inputnumber inputId="annual-duration{{i}}" formControlName="duration" [invalid]="isAnnualPriceInvalid('duration', i)" [showButtons]="true" suffix=" mn" fluid></p-inputnumber>
+                                <app-input-frame for="annual-duration{{i}}" label="Durée des cours" [invalid]="isInvalid(asFormGroup(annualPrice), 'duration')">
+                                    <p-inputnumber inputId="annual-duration{{i}}" formControlName="duration" [invalid]="isInvalid(asFormGroup(annualPrice), 'duration')" [showButtons]="true" suffix=" mn" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="annual-rank{{i}}" label="Rang" [invalid]="isAnnualPriceInvalid('rank', i)">
-                                    <p-inputnumber inputId="annual-rank{{i}}" formControlName="rank" [invalid]="isAnnualPriceInvalid('rank', i)" [showButtons]="true" fluid></p-inputnumber>
+                                <app-input-frame for="annual-rank{{i}}" label="Rang" [invalid]="isInvalid(asFormGroup(annualPrice), 'rank')">
+                                    <p-inputnumber inputId="annual-rank{{i}}" formControlName="rank" [invalid]="isInvalid(asFormGroup(annualPrice), 'rank')" [showButtons]="true" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="annual-value{{i}}" label="Prix" [invalid]="isAnnualPriceInvalid('value', i)">
-                                    <p-inputnumber inputId="annual-value{{i}}" formControlName="value" [invalid]="isAnnualPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                <app-input-frame for="annual-value{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(annualPrice), 'value')">
+                                    <p-inputnumber inputId="annual-value{{i}}" formControlName="value" [invalid]="isInvalid(asFormGroup(annualPrice), 'value')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">
@@ -280,18 +280,18 @@
                     <div [formGroupName]="i">
                         <div class="grid grid-cols-12 gap-4 mb-2">
                             <div class="col-span-4">
-                                <app-input-frame for="registration-only-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isRegistrationOnlyPriceInvalid('subscriptionType', i)">
-                                    <p-select formControlName="subscriptionType" inputId="registration-only-subscription-type{{i}}" [options]="registrationOnlySubscriptionTypes" [invalid]="isRegistrationOnlyPriceInvalid('subscriptionType', i)" optionLabel="label" optionValue="code" fluid />
+                                <app-input-frame for="registration-only-subscription-type{{i}}" label="Type d'abonnement" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'subscriptionType')">
+                                    <p-select formControlName="subscriptionType" inputId="registration-only-subscription-type{{i}}" [options]="registrationOnlySubscriptionTypes" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'subscriptionType')" optionLabel="label" optionValue="code" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-3">
-                                <app-input-frame for="registration-only-name{{i}}" label="Nom" [invalid]="isRegistrationOnlyPriceInvalid('name', i)">
-                                    <input type="text" pInputText id="registration-only-name{{i}}" formControlName="name" [invalid]="isRegistrationOnlyPriceInvalid('name', i)" fluid />
+                                <app-input-frame for="registration-only-name{{i}}" label="Nom" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'name')">
+                                    <input type="text" pInputText id="registration-only-name{{i}}" formControlName="name" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'name')" fluid />
                                 </app-input-frame>
                             </div>
                             <div class="col-span-2">
-                                <app-input-frame for="registration-only-value{{i}}" label="Prix" [invalid]="isRegistrationOnlyPriceInvalid('value', i)">
-                                    <p-inputnumber inputId="registration-only-value{{i}}" formControlName="value" [invalid]="isRegistrationOnlyPriceInvalid('value', i)" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                <app-input-frame for="registration-only-value{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'value')">
+                                    <p-inputnumber inputId="registration-only-value{{i}}" formControlName="value" [invalid]="isInvalid(asFormGroup(registrationOnlyPrice), 'value')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
                                 </app-input-frame>
                             </div>
                             <div class="col-span-1">

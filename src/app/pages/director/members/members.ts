@@ -1,4 +1,4 @@
-import {Component, computed, effect, inject, input, linkedSignal, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
@@ -16,17 +16,16 @@ import {ToolbarModule} from "primeng/toolbar";
 import {DialogModule} from "primeng/dialog";
 import {IconFieldModule} from "primeng/iconfield";
 import {ConfirmDialogModule} from "primeng/confirmdialog";
-import {PersonControllerService, PersonDetailDto, SchoolWithPricesDto, PriceDto} from "sm-swagger-client";
+import {PersonControllerService, PersonDetailDto, PriceDto, SchoolWithPricesDto} from "sm-swagger-client";
 import {Select} from "primeng/select";
 import {FormsModule} from "@angular/forms";
 import {BaseList2} from "@/pages/common/base-list2";
 import {DirectorPersonStats} from "@/pages/common/person/director-person-stats/director-person-stats";
-import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 import {InputGroup} from "primeng/inputgroup";
 import {InputGroupAddon} from "primeng/inputgroupaddon";
 import {PersonPipe} from "@/pipes/person-pipe";
-import {SendMail} from "@/pages/common/send-mail/send-mail";
 import {HttpResponse} from "@angular/common/http";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 
 @Component({
     selector: 'app-members',
@@ -54,11 +53,6 @@ import {HttpResponse} from "@angular/common/http";
 })
 export class Members extends BaseList2<PersonDetailDto> {
     personControllerService = inject(PersonControllerService);
-
-    // Resolver
-    // schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
-    readonly schools = input.required<Array<SchoolWithPricesDto>>();
-    selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
 
     // selectedSchool = signal<SchoolWithPricesDto | undefined>(undefined);
     filteredMembers = computed(() => this.filterMembers(this.objects(), this.selectedSchool(), this.selectedActivity(), this.nbInactivityDays()));
@@ -161,31 +155,30 @@ export class Members extends BaseList2<PersonDetailDto> {
     }
 
     onSendMail() {
-        // const emails: Array<string> = this.filteredMembers().filter(member => member.email).map(member => member.email!);
         if (this.selectedMembers().length > 0) {
             const emails: Array<string> = this.selectedMembers().filter(member => member.email).map(member => member.email!);
-            const dialogRef: DynamicDialogRef | null = this.dialogService.open(SendMail, {
-                data: {
-                    object: signal<Array<string> | undefined>(emails),
-                    submit: new Subject<boolean>(),
-                    valid: signal<boolean>(false)
-                },
-                focusOnShow: false,
-                width: SIZE_MD,
-                templates: {
-                    footer: Footer
-                }
-            });
-
-            dialogRef?.onClose.subscribe((sent: boolean) => {
-                if (sent) {
-                    this.messageService.add({
-                        severity: 'success',
-                        summary: 'Envoi',
-                        detail: 'Le mail a été envoyé avec succès'
-                    });
-                }
-            });
+            // const dialogRef: DynamicDialogRef | null = this.dialogService.open(SendMail, {
+            //     data: {
+            //         object: signal<Array<string> | undefined>(emails),
+            //         submit: new Subject<boolean>(),
+            //         valid: signal<boolean>(false)
+            //     },
+            //     focusOnShow: false,
+            //     width: SIZE_MD,
+            //     templates: {
+            //         footer: Footer
+            //     }
+            // });
+            //
+            // dialogRef?.onClose.subscribe((sent: boolean) => {
+            //     if (sent) {
+            //         this.messageService.add({
+            //             severity: 'success',
+            //             summary: 'Envoi',
+            //             detail: 'Le mail a été envoyé avec succès'
+            //         });
+            //     }
+            // });
         }
     }
 

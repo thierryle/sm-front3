@@ -1,20 +1,36 @@
-<p-card header="Mes cours">
-    <p class="m-0">
-        @if (userAndDanceClasses) {
-            <ul style="list-style-type: square; padding-inline-start: 40px;">
-                @for (danceClass of userAndDanceClasses.danceClasses; track danceClass.id) {
-                    <li>
-                        {{danceClass | danceClass2:'name level le dayOfWeek à startTime (duration) at'}}
-                    </li>
-                }
-            </ul>
-        }
+<p-toolbar class="mb-6">
+    <ng-template #start>
+        <p-button label="S'inscrire à des cours à l'année" icon="pi pi-book" severity="secondary" (onClick)="onRegister()" />
+    </ng-template>
+</p-toolbar>
 
-<!--        <div *ngFor="let childAndDanceClasses of childrenAndDanceClasses">-->
-<!--            <h6>{{childAndDanceClasses.person.firstName}} {{childAndDanceClasses.person.lastName}}</h6>-->
-<!--            <ul>-->
-<!--                <li *ngFor="let danceClass of childAndDanceClasses.danceClasses">{{displayDanceClass(danceClass)}}</li>-->
-<!--            </ul>-->
-<!--        </div>-->
-    </p>
+<p-card header="Mes cours">
+    @if (userAndDanceClasses) {
+        <ul style="list-style-type: square; padding-inline-start: 40px;">
+            @for (danceClass of userAndDanceClasses.danceClasses; track danceClass.id) {
+                <li>{{danceClass | danceClass2:'name level le dayOfWeek à startTime (duration) at'}}</li>
+            }
+        </ul>
+    }
 </p-card>
+
+@if (childrenAndDanceClasses) {
+    <p-card header="Mes enfants" class="mt-4">
+        <div class="flex flex-col gap-2">
+            @for (childAndDanceClasses of childrenAndDanceClasses; track childAndDanceClasses) {
+                <div>
+                    {{childAndDanceClasses.person! | person:'completeName'}}
+                    <ul style="list-style-type: square; padding-inline-start: 40px;">
+                        @if (childAndDanceClasses.danceClasses!.length > 0) {
+                            @for (danceClass of childAndDanceClasses.danceClasses; track danceClass.id) {
+                                <li>{{danceClass | danceClass2:'name level le dayOfWeek à startTime (duration) at'}}</li>
+                            }
+                        } @else {
+                            Aucun cours.
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </p-card>
+}

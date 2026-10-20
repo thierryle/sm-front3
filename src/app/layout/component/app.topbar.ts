@@ -3,7 +3,6 @@ import {MenuItem, MessageService} from 'primeng/api';
 import {Router, RouterModule} from '@angular/router';
 import {CommonModule} from '@angular/common';
 import {StyleClassModule} from 'primeng/styleclass';
-import {AppConfigurator} from './app.configurator';
 import {LayoutService} from '../service/layout.service';
 import {SecurityService} from "@/security/security-service";
 import {Button} from "primeng/button";
@@ -19,17 +18,18 @@ import {Avatar} from "primeng/avatar";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
 import {Subject} from "rxjs";
-import {APPLICATION_NAME, EditTab, ReferentielService, SIZE_MD} from "@/services/referentiel-service";
+import {APPLICATION_NAME, EditTab, SIZE_MD} from "@/services/referentiel-service";
 import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
 import {Footer} from "@/pages/common/footer/footer";
 import {Toast} from "primeng/toast";
 import {Image} from "primeng/image";
 import {SendMail} from "@/pages/common/send-mail/send-mail";
+import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurator";
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, AppConfigurator, Button, Avatar, Toast, Image],
+    imports: [RouterModule, CommonModule, StyleClassModule, Button, Avatar, Toast, Image, AppFloatingConfigurator],
     providers: [DialogService, MessageService],
     template: `
     <p-toast />
@@ -70,23 +70,24 @@ import {SendMail} from "@/pages/common/send-mail/send-mail";
                 @if (viewAsMode()) {
                     <p-button label="Stop view as" variant="outlined" severity="danger" (click)="stopViewAs()" />
                 }
-                <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">
-                    <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>
-                </button>
-                <div class="relative">
-                    <button
-                        class="layout-topbar-action layout-topbar-action-highlight"
-                        pStyleClass="@next"
-                        enterFromClass="hidden"
-                        enterActiveClass="animate-scalein"
-                        leaveToClass="hidden"
-                        leaveActiveClass="animate-fadeout"
-                        [hideOnOutsideClick]="true"
-                    >
-                        <i class="pi pi-palette"></i>
-                    </button>
-                    <app-configurator />
-                </div>
+<!--                <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">-->
+<!--                    <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>-->
+<!--                </button>-->
+<!--                <div class="relative">-->
+<!--                    <button-->
+<!--                        class="layout-topbar-action layout-topbar-action-highlight"-->
+<!--                        pStyleClass="@next"-->
+<!--                        enterFromClass="hidden"-->
+<!--                        enterActiveClass="animate-scalein"-->
+<!--                        leaveToClass="hidden"-->
+<!--                        leaveActiveClass="animate-fadeout"-->
+<!--                        [hideOnOutsideClick]="true"-->
+<!--                    >-->
+<!--                        <i class="pi pi-palette"></i>-->
+<!--                    </button>-->
+<!--                    <app-configurator />-->
+<!--                </div>-->
+                <app-floating-configurator [float]="false" [hidden]="true" />
             </div>
 
             <button class="layout-topbar-menu-button layout-topbar-action" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">
@@ -163,9 +164,9 @@ export class AppTopbar implements OnInit {
         });
     }
 
-    toggleDarkMode() {
-        this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));
-    }
+    // toggleDarkMode() {
+    //     this.layoutService.layoutConfig.update((state) => ({ ...state, darkTheme: !state.darkTheme }));
+    // }
 
     logout() {
         this.securityService.logout();
@@ -230,7 +231,7 @@ export class AppTopbar implements OnInit {
                 this.schoolControllerService.findSchoolById(schoolId).subscribe(school => {
                     this.schoolName = school.name;
                     if (school.thumbnail) {
-                        this.logoData = 'data:image/png;base64,' + school.thumbnail.data;
+                        this.logoData = `data:image/png;base64,${school.thumbnail.data}`;
                     }
                 });
             }

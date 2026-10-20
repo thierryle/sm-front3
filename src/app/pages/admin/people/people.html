@@ -6,7 +6,7 @@
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" [showClear]="true" inputId="school" [options]="schools()" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange()" />
+        <p-select [(ngModel)]="selectedSchool" placeholder="Toutes les écoles" [showClear]="true" inputId="school" [options]="schools()" optionLabel="name" fluid />
     </ng-template>
 <!--    <ng-template #end>-->
 <!--        <p-button label="Export" icon="pi pi-upload" severity="secondary" (onClick)="exportCSV()" />-->
@@ -15,7 +15,7 @@
 
 <p-table
     #dt
-    [value]="objects"
+    [value]="objects()"
     [rows]="10"
     [paginator]="true"
     [globalFilterFields]="['firstName', 'lastName', 'email']"
@@ -28,7 +28,7 @@
 >
     <ng-template #caption>
         <div class="flex items-center justify-between">
-            <h5 class="m-0">Personnes ({{objects.length}})</h5>
+            <h5 class="m-0">Personnes ({{objects().length}})</h5>
             <p-iconfield>
                 <p-inputicon class="pi pi-search" />
                 <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Chercher..." />

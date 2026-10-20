@@ -1,4 +1,4 @@
-import {Component, computed, inject, WritableSignal} from '@angular/core';
+import {Component, computed, inject, signal, WritableSignal} from '@angular/core';
 import {DynamicDialogConfig, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Subject} from "rxjs";
 import {
@@ -43,23 +43,21 @@ export class EventDetail {
     dialogConfig = inject(DynamicDialogConfig);
     eventControllerService = inject(EventControllerService);
     imageControllerService = inject(ImageControllerService);
-    // stripeControllerService = inject(StripeControllerService);
-    // securityService = inject(SecurityService);
     formBuilder = inject(FormBuilder);
     router = inject(Router);
 
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.event;
     valid: WritableSignal<boolean> = this.dialogConfig.data.valid;
-    hasServices: WritableSignal<boolean> = this.dialogConfig.data.hasServices;
     user: WritableSignal<UserPrincipal | null> = this.dialogConfig.data.user;
     inside: WritableSignal<boolean> = this.dialogConfig.data.inside;
+    servicesAndTimes: WritableSignal<Array<EventServAndTimesDto>> = this.dialogConfig.data.servicesAndTimes;
 
     imageData: string | undefined;
     serviceForm: FormGroup | undefined;
-    servicesAndTimes: Array<EventServAndTimesDto> | undefined;
     nbChecked: number = 0;
+    hasServices: boolean = false;
 
-    teacherImageData = computed(() => this.event().teachers && this.event().teachers!.length > 0 ? 'data:image/png;base64,' + this.event().teachers![0].thumbnail!.data : undefined);
+    teacherImageData = computed(() => this.event().teachers && this.event().teachers!.length > 0 ? `data:image/png;base64,${this.event().teachers![0].thumbnail!.data}` : undefined);
     description = computed(() => this.event().description?.replace(/\n/g, '<br />'));
 
     constructor() {
@@ -106,16 +104,6 @@ export class EventDetail {
                             } else {
                                 eventAction.cart = this.preparePayment(eventAction);
                                 this.dialogRef.close(eventAction);
-                                // const user = this.securityService.getStoredUser();
-                                // if (user) {
-                                //     this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {
-                                //         console.log('URL Stripe : ' + sessionIdDto.url);
-                                //         window.location.href = sessionIdDto.url!;
-                                //     });
-                                // } else {
-                                //     this.dialogRef.close();
-                                //     this.router.navigate(['booking', this.event().school!.id, 'connexion'], {state: {cart: cartDto}});
-                                // }
                             }
                         }
                         break;
@@ -127,22 +115,18 @@ export class EventDetail {
 
         this.imageControllerService.findImageByObjectId(undefined, this.event().id, undefined).subscribe((image: ImageDetailDto) => {
             if (image) {
-                this.imageData = 'data:' + image.contentType + ';base64,' + image.data;
+                this.imageData = `data:${image.contentType};base64,${image.data}`;
             }
         });
 
-        this.eventControllerService.findServicesAndTimesByEventId(this.event().id!).subscribe((servicesAndTimes: Array<EventServAndTimesDto>) => {
-            this.servicesAndTimes = servicesAndTimes;
-
-            if (servicesAndTimes && servicesAndTimes.length > 0) {
-                this.valid.set(false);
-                this.hasServices.set(true);
-                const serviceFormArray: FormGroup[] = servicesAndTimes.map(serviceAndTimes => this.newServiceAndTimesForm(serviceAndTimes));
-                this.serviceForm = this.formBuilder.group({
-                    services: this.formBuilder.array(serviceFormArray),
-                });
-            }
-        });
+        if (this.servicesAndTimes().length > 0) {
+            this.valid.set(false);
+            this.hasServices = true;
+            const serviceFormArray: FormGroup[] = this.servicesAndTimes().map(serviceAndTimes => this.newServiceAndTimesForm(serviceAndTimes));
+            this.serviceForm = this.formBuilder.group({
+                services: this.formBuilder.array(serviceFormArray),
+            });
+        }
     }
 
     private newServiceAndTimesForm(serviceAndTimes: EventServAndTimesDto): FormGroup {
@@ -197,7 +181,7 @@ export class EventDetail {
             successUrl: `/${STRUCTURE_PATH}/${this.event().school!.id}/result/{CART_ID}/{SESSION_ID}`,
             cancelUrl: this.inside() ? '/student/events' : `/${STRUCTURE_PATH}/${this.event().school!.id}`
         };
-        if (this.servicesAndTimes && this.servicesAndTimes.length > 0) {
+        if (this.servicesAndTimes() && this.servicesAndTimes().length > 0) {
             const cartItems: CartItemDto[] = this.toBean();
             cartDto.cartItems!.push(...cartItems);
         }

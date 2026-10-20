@@ -14,7 +14,7 @@ import {FormsModule} from "@angular/forms";
 import {Toast} from "primeng/toast";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {DayOfWeekPipe} from "@/pipes/day-of-week-pipe";
-import {UtilService} from "@/services/util-service";
+import {DanceClassService} from "@/services/dance-class.service";
 import {RadioButton} from "primeng/radiobutton";
 import {DanceClassItem} from "@/pages/common/dance-class/dance-class-item/dance-class-item";
 import {DanceClassStudents} from "@/pages/common/dance-class/dance-class-students/dance-class-students";
@@ -42,16 +42,12 @@ import {BaseList2} from "@/pages/common/base-list2";
 })
 export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
     danceClassControllerService = inject(DanceClassControllerService);
-    utilService = inject(UtilService);
+    danceClassService = inject(DanceClassService);
 
-    // Resolvers
-    schools = signal<Array<SchoolWithPricesDto>>(this.route.snapshot.data['schools']);
+    filteredDanceClasses = computed(() => this.filterDanceClasses(this.objects(), this.selectedSchool()));
 
-    selectedSchoolId = signal<number | undefined>(this.schools() && this.schools().length > 0 ? this.schools()[0].id : undefined);
-    filteredDanceClasses = computed(() => this.selectedSchoolId() ? this.objects().filter(object => object.school!.id === this.selectedSchoolId()) : this.objects());
-
-    rooms = computed(() => this.utilService.extractRooms(this.filteredDanceClasses()));
-    danceClassesByDay = computed(() => this.utilService.extractDaysOfWeek(this.filteredDanceClasses(), this.rooms()));
+    rooms = computed(() => this.danceClassService.extractRooms(this.filteredDanceClasses()));
+    danceClassesByDay = computed(() => this.danceClassService.extractDanceClassesByRoom(this.filteredDanceClasses(), this.rooms()));
 
     viewMode: string = 'LIST';
 
@@ -60,9 +56,11 @@ export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
             header: 'Nouveau cours',
             data: {
                 object: signal<DanceClassWithTeachersDto | undefined>(undefined),
-                schools: this.schools(),
+                schools: this.schools,
+                school: this.selectedSchool,
                 submit: new Subject<boolean>(),
-                valid: signal<boolean>(false)
+                valid: signal<boolean>(false),
+                role: signal<string>('DIRECTOR')
             },
             focusOnShow: false,
             width: SIZE_MD,
@@ -78,14 +76,16 @@ export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
         });
     }
 
-    editDanceClass(danceClass: DanceClassWithTeachersDto) {
+    onEdit(danceClass: DanceClassWithTeachersDto) {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
             header: 'Modification',
             data: {
                 object: signal<DanceClassWithTeachersDto | undefined>(danceClass),
-                schools: this.schools(),
+                schools: this.schools,
+                school: this.selectedSchool,
                 submit: new Subject<boolean>(),
-                valid: signal<boolean>(false)
+                valid: signal<boolean>(false),
+                role: signal<string>('DIRECTOR')
             },
             focusOnShow: false,
             width: SIZE_MD,
@@ -102,7 +102,7 @@ export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
         });
     }
 
-    onDeleteDanceClass(danceClass: DanceClassWithTeachersDto) {
+    onDelete(danceClass: DanceClassWithTeachersDto) {
         this.confirmationService.confirm({
             message: `Etes-vous sûr de vouloir supprimer le cours de ${danceClass.name} ?`,
             header: 'Suppression',
@@ -144,5 +144,12 @@ export class DanceClasses extends BaseList2<DanceClassWithTeachersDto> {
         this.danceClassControllerService.findDanceClassesAsRole('DIRECTOR').subscribe(updated => {
             this.objects.set(updated);
         });
+    }
+
+    private filterDanceClasses(danceClasses: Array<DanceClassWithTeachersDto>, school: SchoolWithPricesDto | undefined): Array<DanceClassWithTeachersDto> {
+        if (!danceClasses || !school) {
+            return [];
+        }
+        return danceClasses.filter(danceClass => danceClass.school!.id === school.id);
     }
 }

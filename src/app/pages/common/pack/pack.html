@@ -7,7 +7,7 @@
                         <p-select formControlName="price" inputId="price" [options]="prices" [invalid]="isInvalid(form, 'price')" optionLabel="name" fluid />
                     </app-input-frame>
                 }
-                <p-button type="submit" label="Valider" styleClass="mt-8" fluid [disabled]="!this.form!.valid || submitted"></p-button>
+                <p-button type="submit" label="Valider" styleClass="mt-8" fluid [disabled]="!form!.valid || submitted"></p-button>
             </form>
         </div>
     </p-card>

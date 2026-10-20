@@ -1,14 +1,13 @@
-<p-toolbar styleClass="mb-6">
+<p-toolbar class="mb-6">
     <ng-template #start>
         <p-button label="Acheter une carte" icon="pi pi-credit-card" severity="secondary" class="mr-2" (onClick)="onBuyCard()" />
         <p-button label="Adhérer à une structure" icon="pi pi-book" severity="secondary" (onClick)="onSubscribe()" />
     </ng-template>
-
 </p-toolbar>
 
 <p-table
     #dt
-    [value]="subscriptions"
+    [value]="subscriptions()"
     [tableStyle]="{'min-width': '75rem'}"
     [rowHover]="true"
     dataKey="id"
@@ -45,7 +44,7 @@
 
 <p-table
     #dt
-    [value]="registrationsOnly"
+    [value]="registrationsOnly()"
     [tableStyle]="{'min-width': '75rem'}"
     [rowHover]="true"
     dataKey="id"

@@ -1,4 +1,4 @@
-import {Component, inject, input, OnInit} from '@angular/core';
+import {Component, computed, inject, input, OnInit} from '@angular/core';
 import {Router} from "@angular/router";
 import {CodeLabel, daysOfWeek, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {LocalTime} from "@/pages/common/local-time";
@@ -9,11 +9,7 @@ import {Checkbox, CheckboxChangeEvent} from "primeng/checkbox";
 import {Button} from "primeng/button";
 import {UserPrincipal} from "@/security/user-principal";
 import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
-
-interface DanceClassesOfADay {
-    day: CodeLabel;
-    danceClasses: Array<DanceClassWithTeachersDto>;
-}
+import {DanceClassesOfADay, DanceClassService} from "@/services/dance-class.service";
 
 @Component({
     selector: 'app-annual-planning',
@@ -32,28 +28,24 @@ interface DanceClassesOfADay {
 export class AnnualPlanning implements OnInit {
     router = inject(Router);
     formBuilder = inject(FormBuilder);
+    danceClassService = inject(DanceClassService);
+
+    // Paramètres input
     user = input<UserPrincipal | null>(null);
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     school = input.required<SchoolWithPricesAndClosedDatesDto>();
 
-    // danceClassesByDay: Map<string, Map<string, Array<DanceClassWithTeachersDto>>> = new Map();
-    danceClassesByDay?: DanceClassesOfADay[];
+    danceClassesByDay = computed(() => this.danceClassService.extractDanceClassesByDay(this.danceClasses()));
+
     form?: FormGroup;
     nbChecked: number = 0;
 
     ngOnInit(): void {
-        this.danceClassesByDay = this.extractDaysOfWeek(this.danceClasses());
-
-        const formArray: FormGroup[] = this.danceClassesByDay.map(day => this.newDayForm(day));
+        const formArray: FormGroup[] = this.danceClassesByDay().map(day => this.newDayForm(day));
         this.form = this.formBuilder.group({
             days: this.formBuilder.array(formArray),
             forChild: [false]
         });
-
-        // const formArray: FormGroup[] = this.danceClasses().map(danceClass => this.newCheckBoxForm(danceClass));
-        // this.danceClassesForm = this.formBuilder.group({
-        //     danceClasses: this.formBuilder.array(formArray)
-        // });
     }
 
     private newDayForm(day: DanceClassesOfADay): FormGroup {
@@ -68,25 +60,6 @@ export class AnnualPlanning implements OnInit {
             danceClass: [danceClass],
             checked: [false]
         });
-    }
-
-    private extractDaysOfWeek(danceClasses: Array<DanceClassWithTeachersDto>): Array<DanceClassesOfADay> {
-        const danceClassesByDay: Array<DanceClassesOfADay> = new Array<DanceClassesOfADay>();
-        daysOfWeek.forEach((dayOfWeek: CodeLabel) => {
-            const danceClassesOfADay = danceClasses.filter((danceClass: DanceClassWithTeachersDto) => danceClass.dayOfWeek === dayOfWeek.code);
-            if (danceClassesOfADay.length > 0) {
-                danceClassesOfADay.sort((danceClass1, danceClass2) => {
-                    const localTime1 = new LocalTime(danceClass1.startTime!);
-                    const localTime2 = new LocalTime(danceClass2.startTime!);
-                    return localTime1.compareTo(localTime2);
-                });
-                danceClassesByDay.push({
-                    day: dayOfWeek,
-                    danceClasses: danceClassesOfADay
-                });
-            }
-        });
-        return danceClassesByDay;
     }
 
     /**
@@ -104,20 +77,20 @@ export class AnnualPlanning implements OnInit {
 
     validate() {
         // const danceClasses: Array<DanceClassWithTeachersDto> = new Array<DanceClassWithTeachersDto>();
-        const danceClasses: Array<number> = new Array<number>();
+        const danceClasses: Array<DanceClassWithTeachersDto> = new Array<DanceClassWithTeachersDto>();
         this.form!.get('days')?.value.forEach((day: any) => {
             day.danceClasses.filter((danceClassForm: any) => danceClassForm.checked).forEach((danceClassForm: any) => {
-                // console.log('danceClass', danceClassForm);
-                danceClasses.push(danceClassForm.danceClass.id);
+                danceClasses.push(danceClassForm.danceClass);
             });
         });
+        const forChild: boolean = this.form!.get('forChild')?.value;
 
         if (this.user()) {
             // Utilisateur connecté
-            this.router.navigate([STRUCTURE_PATH, this.school().id, 'summary'], {state: {danceClassesList: danceClasses}});
+            this.router.navigate([STRUCTURE_PATH, this.school().id, 'summary'], {state: {danceClassesList: danceClasses, forChild: forChild}});
         } else {
             // Utilisateur non-connecté
-            this.router.navigate([STRUCTURE_PATH, this.school().id, 'connexion'], {state: {danceClassesList: danceClasses}});
+            this.router.navigate([STRUCTURE_PATH, this.school().id, 'connexion'], {state: {danceClassesList: danceClasses, forChild: forChild}});
         }
     }
 }

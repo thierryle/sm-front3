@@ -19,7 +19,7 @@ import {UserPrincipal} from "@/security/user-principal";
 import {BookAction} from "@/pages/common/book-action";
 import {BreakpointObserver, Breakpoints} from "@angular/cdk/layout";
 import {DanceClassSelect} from "@/pages/common/dance-class/dance-class-select/dance-class-select";
-import {UtilService} from "@/services/util-service";
+import {DanceClassService} from "@/services/dance-class.service";
 
 @Component({
     selector: 'app-dance-class-planning',
@@ -38,14 +38,14 @@ export class DanceClassPlanning implements OnInit {
     private dialogService = inject(DialogService);
     private breakpointObserver = inject(BreakpointObserver);
     private stripeControllerService = inject(StripeControllerService)
-    private utilService = inject(UtilService);
+    private danceClassService = inject(DanceClassService);
 
     user = input<UserPrincipal | null>(null);
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     school = input.required<SchoolWithPricesAndClosedDatesDto>();
 
-    rooms = computed(() => this.utilService.extractRooms(this.danceClasses()));
-    danceClassesByDay = computed(() => this.utilService.extractDaysOfWeek(this.danceClasses(), this.rooms()));
+    rooms = computed(() => this.danceClassService.extractRooms(this.danceClasses()));
+    danceClassesByDay = computed(() => this.danceClassService.extractDanceClassesByRoom(this.danceClasses(), this.rooms()));
     isOff = computed(() => this.school().bookingEndDate && new Date(this.school().bookingEndDate!) < (new Date()));
     isMobile: boolean = false;
 
@@ -92,7 +92,7 @@ export class DanceClassPlanning implements OnInit {
         });
     }
 
-    replay() {
+    onReplay() {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(DanceClassSelect, {
             header: `Sélection du cours`,
             data: {
@@ -128,7 +128,7 @@ export class DanceClassPlanning implements OnInit {
                 quantity: 1
             }],
             successUrl: `/${STRUCTURE_PATH}/${this.school()!.id}/result/{CART_ID}/{SESSION_ID}`,
-            cancelUrl: `/${STRUCTURE_PATH}/${this.school()!.id}/planning`
+            cancelUrl: `/${STRUCTURE_PATH}/${this.school()!.id}`
         };
 
         this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {

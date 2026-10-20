@@ -32,7 +32,7 @@ export class PersonFormService {
             email: [person?.email, {validators: Validators.email, asyncValidators: existingEmailValidator(this.personControllerService, person?.id), updateOn: 'blur'}],
             phoneNumber: [person?.phoneNumber],
             address: [person?.address],
-            birthdate: [person?.birthdate ? new Date(person.birthdate) : null, Validators.required],
+            birthdate: [person?.birthdate ? new Date(person.birthdate) : undefined, Validators.required],
             role: [person?.role],
             status: [person?.status],
             schoolRelations: this.formBuilder.array(formArray),
@@ -72,7 +72,8 @@ export class PersonFormService {
     newSchoolRelationForm(schoolRelation?: SchoolRelationDto): FormGroup {
         return this.formBuilder.group({
             schoolId: [schoolRelation?.school?.id, Validators.required],
-            role: [schoolRelation?.role, Validators.required]
+            role: [schoolRelation?.role, Validators.required],
+            lastSubscriptionDate: schoolRelation?.lastSubscriptionDate ? new Date(schoolRelation.lastSubscriptionDate) : undefined
         });
     }
 
@@ -111,16 +112,11 @@ export class PersonFormService {
             status: form.get('status')?.value,
             schoolRelations: form.get('schoolRelations')?.value.map((schoolRelation: any) => ({
                 school: {id: schoolRelation.schoolId},
-                role: schoolRelation.role
+                role: schoolRelation.role,
+                lastSubscriptionDate: schoolRelation.lastSubscriptionDate ? this.getDate(schoolRelation.lastSubscriptionDate) : undefined
             }))
         }
     }
-
-    // toDanceClassesBean(form: FormGroup): Array<DanceClassDto> {
-    //     return form.get('danceClasses')?.value.map((danceClass: any) => ({
-    //         id: danceClass.danceClassId
-    //     }));
-    // }
 
     toBeanWithDanceClasses(form: FormGroup): PersonDetailAndDanceClassesDto {
         return {
@@ -143,5 +139,12 @@ export class PersonFormService {
             contentType: form.get('contentType')?.value,
             data: form.get('data')?.value
         }
+    }
+
+    private getDate(date: Date): string {
+        const result = new Date();
+        result.setUTCFullYear(date.getFullYear());
+        result.setUTCMonth(date.getMonth(), date.getDate());
+        return result.toISOString();
     }
 }

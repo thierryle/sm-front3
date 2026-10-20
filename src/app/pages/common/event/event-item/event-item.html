@@ -14,7 +14,7 @@
                 <p-tag value="COMPLET" severity="danger"></p-tag>
             }
             @if (event().userState === 'REGISTERED') {
-                <p-tag [value]="'INSCRIT' + (event().nbStudentsForUser && event().nbStudentsForUser! > 1 ? ' (' + this.event().nbStudentsForUser + ')' : '')" severity="danger"></p-tag>
+                <p-tag [value]="'INSCRIT' + (event().nbStudentsForUser && event().nbStudentsForUser! > 1 ? ' (' + event().nbStudentsForUser + ')' : '')" severity="danger"></p-tag>
 <!--                <p-tag [value]="registeredTag()" severity="danger"></p-tag>-->
             }
         </div>

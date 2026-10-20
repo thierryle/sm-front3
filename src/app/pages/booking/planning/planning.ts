@@ -1,11 +1,11 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject, input, OnInit, signal} from '@angular/core';
 import {
     DanceClassWithTeachersDto,
-    EventWithTeachersDto,
+    EventWithTeachersDto, PersonDto,
     PriceDto,
     SchoolWithPricesAndClosedDatesDto
 } from "sm-swagger-client";
-import {ActivatedRoute, RouterLink} from "@angular/router";
+import {RouterLink} from "@angular/router";
 import {EventPlanning} from "@/pages/common/event/event-planning/event-planning";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
 import {CardModule} from "primeng/card";
@@ -13,8 +13,12 @@ import {DanceClassPlanning} from "@/pages/common/dance-class/dance-class-plannin
 import {UserPrincipal} from "@/security/user-principal";
 import {TabInfo} from "@/services/referentiel-service";
 import {AnnualPlanning} from "@/pages/common/dance-class/annual-planning/annual-planning";
-import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 import {Pack} from "@/pages/common/pack/pack";
+import {EventService} from "@/services/event.service";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
+import {PersonPipe} from "@/pipes/person-pipe";
+import {Select} from "primeng/select";
+import {FormsModule} from "@angular/forms";
 
 @Component({
     selector: 'app-planning',
@@ -29,28 +33,42 @@ import {Pack} from "@/pages/common/pack/pack";
         DanceClassPlanning,
         AnnualPlanning,
         RouterLink,
-        Pack
+        Pack,
+        PersonPipe,
+        Select,
+        FormsModule
     ],
     templateUrl: './planning.html',
     standalone: true,
     styleUrl: './planning.scss'
 })
-export class Planning {
-    route = inject(ActivatedRoute);
-    school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
-    user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
+export class Planning implements OnInit {
+    // private route = inject(ActivatedRoute);
+    private eventService = inject(EventService);
+
+    // Resolvers parents
+    school = input.required<SchoolWithPricesAndClosedDatesDto>();
+    user = input.required<UserPrincipal | null>();
 
     // Resolvers
-    danceClasses: Array<DanceClassWithTeachersDto> = this.route.snapshot.data['danceClasses'];
-    events: Array<EventWithTeachersDto> = this.route.snapshot.data['events'];
-    nbDaysLeft: number = this.route.snapshot.data['nbDaysLeft'];
+    danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
+    events = input.required<Array<EventWithTeachersDto>>();
+    nbDaysLeft = input.required<number>();
 
-    hasRegistrationOnlyPrices: boolean = this.school!.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.RegistrationOnly) || false;
+    // Search parameters
+    tab = input<string | undefined>(undefined);
+
+    hasRegistrationOnlyPrices = computed(() => this.school().prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.RegistrationOnly) || false);
+    teachers = computed(() => this.eventService.extractTeachers(this.events()));
+    selectedTeacher = signal<PersonDto | null>(null);
     tabsInfos: TabInfo[] = [];
+    tabIndex: string = '0';
 
-    constructor() {
-        if (this.danceClasses && this.danceClasses.length > 0) {
-            if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Number || price.subscriptionType === SubscriptionTypeEnum.NumberOnline)) {
+    filteredEvents = computed(() => this.events().filter(event => this.selectedTeacher() === null || event.teachers?.some(teacher => teacher.id === this.selectedTeacher()!.id)));
+
+    ngOnInit(): void {
+        if (this.danceClasses() && this.danceClasses().length > 0) {
+            if (this.school().prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Number || price.subscriptionType === SubscriptionTypeEnum.NumberOnline)) {
                 // Cours à l'unité
                 this.tabsInfos.push({
                     code: 'CLASS',
@@ -58,7 +76,7 @@ export class Planning {
                     index: 0
                 });
             }
-            if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Annual)) {
+            if (this.school().prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.Annual)) {
                 // Cours à l'année
                 this.tabsInfos.push({
                     code: 'ANNUAL',
@@ -67,7 +85,7 @@ export class Planning {
                 });
             }
         }
-        if (this.events && this.events.length > 0) {
+        if (this.events() && this.events().length > 0) {
             // Evénements
             this.tabsInfos.push({
                 code: 'EVENT',
@@ -75,13 +93,19 @@ export class Planning {
                 index: this.tabsInfos.length
             });
         }
-        if (this.school.prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.NumberPrivate)) {
+        if (this.school().prices?.some(price => price.subscriptionType === SubscriptionTypeEnum.NumberPrivate)) {
             // Packs
             this.tabsInfos.push({
                 code: 'PACK',
                 title: 'Packs',
                 index: this.tabsInfos.length
             });
+        }
+        if (this.tab()) {
+            const tabInfo: TabInfo | undefined = this.tabsInfos.find(tabInfo => tabInfo.code === this.tab());
+            if (tabInfo) {
+                this.tabIndex = tabInfo.index.toString();
+            }
         }
     }
 }

@@ -9,12 +9,12 @@
         <div class="py-6 px-6 mx-0 md:mx-12 lg:mx-20 lg:px-20 flex items-center justify-between relative lg:static">
 <!--            <a class="flex items-center" [href]="'/booking/' + school.id + '/planning'">-->
 <!--            <a class="flex items-center" [routerLink]="['/', structurePath, school.id]">-->
-            <a class="flex items-center" [routerLink]="'/' + structurePath + '/' + school.id">
-                @if (school.thumbnail) {
-                    <p-image [src]="'data:image/png;base64,' + school.thumbnail!.data" alt="Logo" width="50" class="mr-3" />
+            <a class="flex items-center" [routerLink]="'/' + structurePath + '/' + school().id">
+                @if (school().thumbnail) {
+                    <p-image [src]="'data:image/png;base64,' + school().thumbnail!.data" alt="Logo" width="50" class="mr-3" />
                 }
 <!--            <img class="logo mr-3" [src]="imageData"  alt="Logo"/>-->
-                <span class="text-surface-900 dark:text-surface-0 font-medium text-2xl leading-normal mr-20">{{school.name}}</span>
+                <span class="text-surface-900 dark:text-surface-0 font-medium text-2xl leading-normal mr-20">{{school().name}}</span>
             </a>
 
 <!--            <a pButton [text]="true" severity="secondary" [rounded]="true" pRipple class="lg:hidden!" pStyleClass="@next" enterFromClass="hidden" leaveToClass="hidden" [hideOnOutsideClick]="true">-->
@@ -46,12 +46,12 @@
 <!--                </li>-->
 <!--            </ul>-->
                 <div class="flex border-t lg:border-t-0 border-surface py-4 lg:py-0 mt-4 lg:mt-0 gap-2">
-                    @if (user) {
+                    @if (user()) {
                         <button pButton pRipple routerLink="/" [rounded]="true" [text]="true"><span pButtonLabel>Mon espace</span></button>
                     }
 <!--                <button pButton pRipple label="Login" routerLink="/auth/login" [rounded]="true" [text]="true"></button>-->
 <!--                <button pButton pRipple label="Register" routerLink="/auth/login" [rounded]="true"></button>-->
-                    <app-floating-configurator [float]="false"[hidden]="true" />
+                    <app-floating-configurator [float]="false" [hidden]="true" />
                 </div>
             </div>
         </div>

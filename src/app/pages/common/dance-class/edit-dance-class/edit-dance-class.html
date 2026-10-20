@@ -4,7 +4,7 @@
         <div class="grid grid-cols-12 gap-4">
             <div class="col-span-6">
                 <app-input-frame for="schoolId" label="Ecole" [invalid]="isInvalid(form, 'schoolId')">
-                    <p-select [disabled]="object() !== undefined" formControlName="schoolId" inputId="schoolId" [options]="schools" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
+                    <p-select [disabled]="object() !== undefined" formControlName="schoolId" inputId="schoolId" [options]="schools()" [invalid]="isInvalid(form, 'schoolId')" optionLabel="name" optionValue="id" fluid (onChange)="onSchoolChange($event.value)" />
                 </app-input-frame>
             </div>
             <div class="col-span-6">
@@ -22,7 +22,7 @@
                 </app-input-frame>
             </div>
             <div class="col-span-6">
-                <app-input-frame for="level" label="Nom" [invalid]="isInvalid(form, 'level')">
+                <app-input-frame for="level" label="Niveau" [invalid]="isInvalid(form, 'level')">
                     <input type="text" pInputText id="level" formControlName="level" [invalid]="isInvalid(form, 'level')" fluid />
                 </app-input-frame>
             </div>
@@ -74,25 +74,34 @@
         </div>
 
         <!-- Professeurs -->
-        <h6 class="mb-0!">Professeurs</h6>
-        @if (teachersForm.controls && teachersForm.controls.length > 0) {
-            <div formArrayName="teachers">
-                @for (teacher of teachersForm.controls; track teacher; let i = $index) {
-                    <div [formGroupName]="i">
-                        <div class="grid grid-cols-12 gap-4 mb-2">
-                            <div class="col-span-11">
-                                <app-input-frame [for]="'teacher-id' + i" label="Professeur" [invalid]="isTeacherInvalid('id', i)">
-                                    <p-select formControlName="id" [inputId]="'teacher-id' + i" [options]="teachers" [invalid]="isTeacherInvalid('id', i)" optionLabel="name" optionValue="id" fluid />
-                                </app-input-frame>
-                            </div>
-                            <div class="col-span-1">
-                                <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteTeacher(i)" [rounded]="true" [outlined]="true" />
+        @if (role() === 'DIRECTOR') {
+            <h6 class="mb-0!">Professeurs</h6>
+            @if (teachersForm.controls && teachersForm.controls.length > 0) {
+                <div formArrayName="teachers">
+                    @for (teacher of teachersForm.controls; track teacher; let i = $index) {
+                        <div [formGroupName]="i">
+                            <div class="grid grid-cols-12 gap-4 mb-2">
+                                <div class="col-span-11">
+                                    <app-input-frame [for]="'teacher-id' + i" label="Professeur" [invalid]="isInvalid(asFormGroup(teacher), 'id')">
+                                        <p-select formControlName="id" [inputId]="'teacher-id' + i" [options]="teachers" [invalid]="isInvalid(asFormGroup(teacher), 'id')" optionValue="id" fluid>
+                                            <ng-template #item let-teacher>
+                                                {{teacher | person:'completeName'}}
+                                            </ng-template>
+                                            <ng-template #selectedItem let-teacher>
+                                                {{teacher | person:'completeName'}}
+                                            </ng-template>
+                                        </p-select>
+                                    </app-input-frame>
+                                </div>
+                                <div class="col-span-1">
+                                    <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteTeacher(i)" [rounded]="true" [outlined]="true" />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
+                    }
+                </div>
+            }
+            <p-button label="Ajouter un professeur" (click)="addTeacher()" />
         }
-        <p-button label="Ajouter un professeur" (click)="addTeacher()" />
     </div>
 </form>

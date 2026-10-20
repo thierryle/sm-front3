@@ -1,4 +1,4 @@
-import {Component, computed, effect, inject, input, signal} from '@angular/core';
+import {Component, computed, inject, signal} from '@angular/core';
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {Subject} from "rxjs";
 import {SIZE_MD} from "@/services/referentiel-service";
@@ -43,18 +43,7 @@ import {PersonPipe} from "@/pipes/person-pipe";
 export class Contacts extends BaseList2<PersonDetailDto> {
     personControllerService = inject(PersonControllerService);
 
-    readonly schools = input<Array<SchoolWithPricesDto>>();
-    // schools = signal<Array<SchoolWithPricesDto>>(this.route.snapshot.data['schools']);
-
-    selectedSchool = signal<SchoolWithPricesDto | undefined>(undefined);
     filteredContacts = computed(() => this.filterContacts(this.objects(), this.selectedSchool()));
-
-    constructor() {
-        super();
-        effect(() => {
-            this.selectedSchool.set(this.schools() && this.schools()!.length > 0 ? this.schools()![0] : undefined);
-        });
-    }
 
     onCreate() {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditContact, {

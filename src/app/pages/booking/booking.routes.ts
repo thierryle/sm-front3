@@ -14,6 +14,7 @@ import {Subscription} from "@/pages/booking/subscription/subscription";
 import {Summary} from "@/pages/booking/summary/summary";
 import {Empty} from "@/pages/empty/empty";
 import {schoolRedirectGuard} from "@/pages/booking/school-redirect-guard";
+import {childrenResolver} from "@/pages/resolvers/children-resolver";
 
 export default [
     {
@@ -42,7 +43,7 @@ export default [
                 resolve: {
                     danceClasses: danceClassesOfSchoolResolver,
                     events: futureEventOfSchoolsResolver,
-                    nbDaysLeft: nbDaysLeftResolver,
+                    nbDaysLeft: nbDaysLeftResolver
                     // privateSessions: PrivateSessionsOfSchoolResolver
                 }
             },
@@ -60,7 +61,10 @@ export default [
             },
             {
                 path: 'summary',
-                component: Summary
+                component: Summary,
+                resolve: {
+                    children: childrenResolver
+                }
             },
             {
                 path: 'result/:cartId/:sessionId',

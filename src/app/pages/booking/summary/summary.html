@@ -1,4 +1,5 @@
 <div class="pt-8 px-64">
+    <!-- Panier -->
     <p-card header="Votre sélection">
         <div class="px-64 py-4">
             @if (danceClassesAndPrices) {
@@ -8,12 +9,84 @@
                         {{danceClassAndPrice.price!.value}} &euro; (cours N°{{danceClassAndPrice.rank}})<br />
                     </p>
                 }
+                @if (administrationFee) {
+                    <p>Frais d'adhésion : {{administrationFee}}</p>
+                }
+                <p>Total : {{total}}</p>
+                <p-button label="Valider" styleClass="mt-8" fluid (click)="validate()"></p-button>
+            } @else {
+                @for (danceClass of danceClasses; track danceClass.id) {
+                    <p>
+                        {{danceClass! | danceClass2:"name level le dayOfWeek à startTime (duration) avec teachers"}}
+                    </p>
+                }
             }
-            @if (administrationFee) {
-                <p>Frais d'adhésion : {{administrationFee}}</p>
-            }
-            <p>Total : {{total}}</p>
-            <p-button label="Valider" styleClass="mt-8" fluid (click)="validate()"></p-button>
         </div>
     </p-card>
+    <!-- Enfant -->
+    @if (!danceClassesAndPrices) {
+        <p-card header="Enfant à inscrire" class="mt-4">
+            <p-tabs [value]="tabIndex">
+                <p-tablist>
+                    @for (tabInfo of tabsInfos; track tabInfo.index) {
+                        <p-tab value="{{tabInfo.index}}">{{tabInfo.title}}</p-tab>
+                    }
+                </p-tablist>
+                <p-tabpanels>
+                    @for (tabInfo of tabsInfos; track tabInfo.index) {
+                        <p-tabpanel value="{{tabInfo.index}}">
+                            @switch (tabInfo.code) {
+                                @case ('EXISTING') {
+                                    <div class="flex flex-col gap-4 mt-2 px-64">
+                                        @for (child of children(); track child.id) {
+                                            <div class="field-checkbox">
+                                                <p-radiobutton inputId="child-{{child.id}}" [value]="child" [(ngModel)]="selectedChild"></p-radiobutton>
+                                                <label for="child-{{child.id}}" class="ml-2">{{child.firstName}} {{child.lastName}}</label>
+                                            </div>
+                                        }
+                                        <p-button label="Valider" styleClass="mt-8" fluid (click)="validateSelectedChild()" [disabled]="!selectedChild"></p-button>
+                                    </div>
+                                }
+                                @case ('NEW') {
+                                    <form [formGroup]="form!">
+                                        <div class="flex flex-col gap-6 mt-2 px-64">
+                                            <!-- Prénom et  nom -->
+                                            <div class="grid grid-cols-12 gap-4">
+                                                <div class="col-span-6">
+                                                    <app-input-frame for="firstName" label="Prénom" [invalid]="isInvalid(form!, 'firstName')">
+                                                        <input type="text" pInputText id="firstName" formControlName="firstName" [invalid]="isInvalid(form!, 'firstName')" fluid />
+                                                    </app-input-frame>
+                                                </div>
+                                                <div class="col-span-6">
+                                                    <app-input-frame for="lastName" label="Nom" [invalid]="isInvalid(form!, 'lastName')">
+                                                        <input type="text" pInputText id="lastName" formControlName="lastName" [invalid]="isInvalid(form!, 'lastName')" fluid />
+                                                    </app-input-frame>
+                                                </div>
+                                            </div>
+
+                                            <!-- Genre et date de naissance -->
+                                            <div class="grid grid-cols-12 gap-4">
+                                                <div class="col-span-6">
+                                                    <app-input-frame for="gender" label="Genre" [invalid]="isInvalid(form!, 'gender')">
+                                                        <p-select formControlName="gender" inputId="gender" [options]="genders" [invalid]="isInvalid(form!, 'gender')" optionLabel="label" optionValue="code" fluid />
+                                                    </app-input-frame>
+                                                </div>
+                                                <div class="col-span-6">
+                                                    <app-input-frame for="birthdate" label="Date de naissance" [invalid]="isInvalid(form!, 'birthdate')">
+                                                        <p-datepicker formControlName="birthdate" inputId="birthdate" [invalid]="isInvalid(form!, 'birthdate')" iconDisplay="input" [showIcon]="true" fluid></p-datepicker>
+                                                    </app-input-frame>
+                                                </div>
+                                            </div>
+
+                                            <p-button label="Valider" styleClass="mt-8" fluid (click)="validateNewChild()" [disabled]="!form!.valid || submitted"></p-button>
+                                        </div>
+                                    </form>
+                                }
+                            }
+                        </p-tabpanel>
+                    }
+                </p-tabpanels>
+            </p-tabs>
+        </p-card>
+    }
 </div>

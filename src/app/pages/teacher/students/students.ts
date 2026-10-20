@@ -1,17 +1,32 @@
-import {Component, inject} from '@angular/core';
-import {DialogService} from "primeng/dynamicdialog";
+import {Component, computed, effect, inject, signal} from '@angular/core';
+import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
-import {BaseList} from "@/pages/common/base-list";
 import {Table, TableModule} from "primeng/table";
-import {DanceClassControllerService, DanceClassWithStudentsDto, PersonDto} from "sm-swagger-client";
+import {
+    DanceClassControllerService,
+    DanceClassWithStudentsDto,
+    PersonControllerService,
+    PersonDetailDto,
+    PersonDto,
+    SchoolWithPricesDto
+} from "sm-swagger-client";
 import {DanceClassPipe} from "@/pipes/dance-class-pipe";
-import {map} from "rxjs/operators";
 import {Button} from "primeng/button";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {IconField} from "primeng/iconfield";
 import {InputIcon} from "primeng/inputicon";
 import {InputText} from "primeng/inputtext";
 import {Toast} from "primeng/toast";
+import {Select} from "primeng/select";
+import {Toolbar} from "primeng/toolbar";
+import {FormsModule} from "@angular/forms";
+import {BaseList2} from "@/pages/common/base-list2";
+import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
+import {Subject} from "rxjs";
+import {SIZE_MD} from "@/services/referentiel-service";
+import {EditStudent} from "@/pages/common/person/edit-student/edit-student";
+import {Footer} from "@/pages/common/footer/footer";
+import {SendMail} from "@/pages/common/send-mail/send-mail";
 
 export interface Student {
     id: number;
@@ -34,26 +49,36 @@ export interface Student {
         InputIcon,
         InputText,
         TableModule,
-        Toast
+        Toast,
+        Select,
+        Toolbar,
+        FormsModule,
+        DanceClass2Pipe
     ],
     providers: [DialogService, MessageService, ConfirmationService, DanceClassPipe],
     templateUrl: './students.html',
     styleUrl: './students.scss',
     standalone: true
 })
-export class Students extends BaseList<DanceClassWithStudentsDto> {
-    // personControllerService = inject(PersonControllerService);
+export class Students extends BaseList2<DanceClassWithStudentsDto> {
+    personControllerService = inject(PersonControllerService);
     danceClassControllerService = inject(DanceClassControllerService);
-    danceClassPipe = inject(DanceClassPipe);
-    students: Array<Student>;
+
+    selectedDanceClass = signal<DanceClassWithStudentsDto | undefined>(undefined);
+    filteredDanceClasses = signal<Array<DanceClassWithStudentsDto>>([]);
+    filteredStudents = computed(() => this.filterObjects(this.objects(), this.selectedSchool(), this.selectedDanceClass()));
+
+    selectedStudents = signal<PersonDetailDto[]>([]);
+    hasSelected = computed(() => this.selectedStudents().length > 0);
 
     constructor() {
         super();
-        this.students = this.getStudentsFromDanceClasses(this.objects);
+        effect(() => {
+            this.selectedDanceClass.set(undefined);
+            this.filteredDanceClasses.set(this.filterDanceClass(this.objects(), this.selectedSchool()));
+        });
     }
 
-    // schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
-    //
     // onCreate() {
     //     const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
     //         data: {
@@ -84,31 +109,35 @@ export class Students extends BaseList<DanceClassWithStudentsDto> {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
     }
 
-    // onEdit(person: PersonDetailDto) {
-    //     const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
-    //         data: {
-    //             object: signal<PersonDetailDto | undefined>(person),
-    //             schools: this.schools,
-    //             submit: new Subject<boolean>(),
-    //             valid: signal<boolean>(false),
-    //             tab: signal<EditTab>(EditTab.Infos),
-    //             role: signal<string>('DIRECTOR')
-    //         },
-    //         focusOnShow: false,
-    //         width: SIZE_MD,
-    //         templates: {
-    //             header: HeaderPerson,
-    //             footer: Footer
-    //         }
-    //     });
-    //
-    //     dialogRef?.onClose.subscribe((updated: boolean) => {
-    //         if (updated) {
-    //             this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
-    //             this.refresh();
-    //         }
-    //     });
-    // }
+    onEdit(person: PersonDto) {
+        const personDanceClasses: Array<DanceClassWithStudentsDto> = this.objects().filter((danceClass: DanceClassWithStudentsDto) => danceClass.students!.some(student => student.id! === person.id!));
+
+        this.personControllerService.findPersonById(person.id!).subscribe((personDetail: PersonDetailDto) => {
+            const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditStudent, {
+                header: `${person.firstName} ${person.lastName}`,
+                data: {
+                    object: signal<PersonDetailDto | undefined>(personDetail),
+                    schools: this.schools,
+                    allDanceClasses: this.objects,
+                    personDanceClasses: signal<Array<DanceClassWithStudentsDto>>(personDanceClasses),
+                    submit: new Subject<boolean>(),
+                    valid: signal<boolean>(false)
+                },
+                focusOnShow: false,
+                width: SIZE_MD,
+                templates: {
+                    footer: Footer
+                }
+            });
+
+            dialogRef?.onClose.subscribe((updated: boolean) => {
+                if (updated) {
+                    this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
+                    this.refresh();
+                }
+            });
+        });
+    }
 
     onDelete(student: Student) {
         this.confirmationService.confirm({
@@ -124,35 +153,57 @@ export class Students extends BaseList<DanceClassWithStudentsDto> {
         });
     }
 
+    onSendMail() {
+        if (this.selectedStudents().length > 0) {
+            const emails: Array<string> = this.selectedStudents().filter(member => member.email).map(member => member.email!);
+            const dialogRef: DynamicDialogRef | null = this.dialogService.open(SendMail, {
+                data: {
+                    object: signal<Array<string> | undefined>(emails),
+                    submit: new Subject<boolean>(),
+                    valid: signal<boolean>(false)
+                },
+                focusOnShow: false,
+                width: SIZE_MD,
+                templates: {
+                    footer: Footer
+                }
+            });
+
+            dialogRef?.onClose.subscribe((sent: boolean) => {
+                if (sent) {
+                    this.messageService.add({
+                        severity: 'success',
+                        summary: 'Envoi',
+                        detail: 'Le mail a été envoyé avec succès'
+                    });
+                }
+            });
+        }
+    }
+
     private refresh() {
-        this.danceClassControllerService.findDanceClassesAsTeacherWithStudents().pipe(
-            map((danceClasses: Array<DanceClassWithStudentsDto>)=> this.getStudentsFromDanceClasses(danceClasses))
-        ).subscribe((result: Array<Student>) => {
-           this.students = result;
+        this.danceClassControllerService.findDanceClassesAsTeacherWithStudents().subscribe(updated => {
+            this.objects.set(updated);
         });
     }
 
-    /**
-     * Retourne la liste des élèves à partir de la liste des cours.
-     * @param danceClasses
-     */
-    private getStudentsFromDanceClasses(danceClasses: Array<DanceClassWithStudentsDto>): Array<Student> {
-        const students: Array<Student> = new Array<Student>();
-        danceClasses.forEach((danceClass: DanceClassWithStudentsDto) => {
-            danceClass.students!.forEach((student: PersonDto) => {
-                students.push({
-                    id: student.id!,
-                    firstName: student.firstName,
-                    lastName: student.lastName,
-                    email: student.email,
-                    phoneNumber: student.phoneNumber,
-                    gender: student.gender,
-                    schoolName: danceClass.school ? danceClass.school.name : '',
-                    danceClassId: danceClass.id,
-                    danceClassName: this.danceClassPipe.transform(danceClass, 'nameLevel')
-                });
-            })
+    private filterDanceClass(danceClasses: Array<DanceClassWithStudentsDto>, school: SchoolWithPricesDto | undefined): Array<DanceClassWithStudentsDto> {
+        if (!danceClasses || !school) {
+            return [];
+        }
+        return danceClasses.filter(danceClass => danceClass.school!.id === school.id);
+    }
+
+    private filterObjects(danceClasses: Array<DanceClassWithStudentsDto>, school: SchoolWithPricesDto | undefined, selectedDanceClass: DanceClassWithStudentsDto | undefined): Array<PersonDto> {
+        if (!danceClasses || !school) {
+            return [];
+        }
+        const students: Map<number, PersonDto> = new Map();
+        danceClasses.forEach(danceClass => {
+            if (danceClass.school!.id === school!.id && (!selectedDanceClass || danceClass.id === selectedDanceClass.id)) {
+                danceClass.students!.forEach(student => students.set(student.id!, student))
+            }
         });
-        return students;
+        return Array.from(students.values());
     }
 }

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, input} from '@angular/core';
 import {ActivatedRoute, RouterLink, RouterOutlet} from "@angular/router";
 import {ButtonDirective, ButtonLabel} from "primeng/button";
 import {Ripple} from "primeng/ripple";
@@ -34,6 +34,7 @@ export class Booking {
     route: ActivatedRoute = inject(ActivatedRoute);
     layoutService: LayoutService = inject(LayoutService);
 
-    user: UserPrincipal | null = this.route.snapshot.data['user'];
-    school: SchoolWithPricesAndClosedDatesDto = this.route.snapshot.data['school'];
+    // Resolvers
+    user  = input.required<UserPrincipal | null>();
+    school = input.required<SchoolWithPricesAndClosedDatesDto>();
 }

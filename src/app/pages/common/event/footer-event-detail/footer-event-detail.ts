@@ -3,7 +3,7 @@ import {DynamicDialogConfig} from "primeng/dynamicdialog";
 import {ActionEnum, EditTab} from "@/services/referentiel-service";
 import {Subject} from "rxjs";
 import {Button} from "primeng/button";
-import {EventControllerService, EventOptionDto, EventWithTeachersDto} from "sm-swagger-client";
+import {EventControllerService, EventOptionDto, EventServAndTimesDto, EventWithTeachersDto} from "sm-swagger-client";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {Select} from "primeng/select";
 import {EventAction} from "@/pages/common/event-action";
@@ -26,11 +26,12 @@ export class FooterEventDetail {
 
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.event;
     valid: WritableSignal<EditTab> = this.dialogConfig.data.valid;
-    hasServices: WritableSignal<boolean> = this.dialogConfig.data.hasServices;
     submit: Subject<EventAction | null> = this.dialogConfig.data.submit;
+    servicesAndTimes: WritableSignal<Array<EventServAndTimesDto>> = this.dialogConfig.data.servicesAndTimes;
+    hasServices = computed(() => this.servicesAndTimes().length > 0);
+
     selectedNbStudents: number = 1;
     selectedOption: number | undefined;
-
     options: Array<{label: string, value?: number}> | undefined;
 
     possibleNbStudents = computed(() => {

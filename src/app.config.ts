@@ -4,7 +4,7 @@ import {
     provideRouter,
     withComponentInputBinding,
     withEnabledBlockingInitialNavigation,
-    withInMemoryScrolling
+    withInMemoryScrolling, withRouterConfig
 } from '@angular/router';
 import Aura from '@primeuix/themes/aura';
 import {providePrimeNG} from 'primeng/config';
@@ -30,7 +30,13 @@ const apiConfigFactory: () => Configuration = () => {
 export const appConfig: ApplicationConfig = {
     providers: [
         provideAppInitializer(() => redirectLegacyHashUrl()),
-        provideRouter(appRoutes, withInMemoryScrolling({anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled'}), withEnabledBlockingInitialNavigation(), withComponentInputBinding()),
+        provideRouter(
+            appRoutes,
+            withInMemoryScrolling({anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled'}),
+            withEnabledBlockingInitialNavigation(),
+            withComponentInputBinding(),
+            withRouterConfig({paramsInheritanceStrategy: 'always'})
+        ),
         provideHttpClient(withFetch(), withInterceptors([backendInterceptor, authInterceptor])),
         provideAnimationsAsync(),
         providePrimeNG({
@@ -40,6 +46,6 @@ export const appConfig: ApplicationConfig = {
                 options: {darkModeSelector: '.app-dark'}
             }
         }),
-        importProvidersFrom(ApiModule.forRoot(apiConfigFactory)),
+        importProvidersFrom(ApiModule.forRoot(apiConfigFactory))
     ]
 };

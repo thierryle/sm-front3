@@ -68,7 +68,8 @@ export class AppMenu implements OnInit {
                 items: [
                     {label: 'Mes cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/teacher/dance-classes']},
                     {label: 'Mes élèves', icon: 'pi pi-fw pi-users', routerLink: ['/teacher/students']},
-                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/teacher/bookings']}
+                    {label: 'Réservations', icon: 'pi pi-fw pi-book', routerLink: ['/teacher/bookings']},
+                    {label: 'Cours particuliers', icon: 'pi pi-fw pi-user', routerLink: ['/teacher/private-sessions']},
                 ],
                 visible: user?.hasRole('DIRECTOR')
             },
@@ -77,7 +78,7 @@ export class AppMenu implements OnInit {
                 items: [
                     {label: 'Mes réservations', icon: 'pi pi-fw pi-book', routerLink: ['/student/bookings']},
                     {label: 'Mes abonnements', icon: 'pi pi-fw pi-credit-card', routerLink: ['/student/subscriptions']},
-                    {label: 'Mes cours', icon: 'pi pi-fw pi-sparkles', routerLink: ['/student/dance-classes']},
+                    {label: 'Mes cours à l\'année', icon: 'pi pi-fw pi-sparkles', routerLink: ['/student/dance-classes']},
                     {label: 'Evénements', icon: 'pi pi-fw pi-star', routerLink: ['/student/events']}
                 ],
                 visible: user?.hasRole('DIRECTOR')
@@ -213,12 +214,6 @@ export class AppMenu implements OnInit {
                         label: 'Documentation',
                         icon: 'pi pi-fw pi-book',
                         routerLink: ['/documentation']
-                    },
-                    {
-                        label: 'View Source',
-                        icon: 'pi pi-fw pi-github',
-                        url: 'https://github.com/primefaces/sakai-ng',
-                        target: '_blank'
                     }
                 ]
             }

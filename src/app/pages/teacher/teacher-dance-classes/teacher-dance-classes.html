@@ -1,6 +1,10 @@
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
 <p-toolbar class="mb-6">
     <ng-template #start>
-        <div class="flex flex-wrap gap-4 my-2">
+        <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
+
+        <div class="flex flex-wrap gap-4 my-2 ml-4">
             <div class="flex items-center">
                 <p-radiobutton name="viewMode" value="LIST" [(ngModel)]="viewMode" inputId="view-mode-list"></p-radiobutton>
                 <label for="view-mode-list" class="ml-2">Liste</label>
@@ -11,15 +15,18 @@
             </div>
         </div>
     </ng-template>
+    <ng-template #end>
+        <p-select [(ngModel)]="selectedSchool" inputId="school" name="school" [options]="schools()" optionLabel="name" class="w-50!" />
+    </ng-template>
 </p-toolbar>
 
 <p-toast />
 
 @if (viewMode === 'LIST') {
-    <p-table #dt [value]="danceClasses()" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
+    <p-table #dt [value]="filteredDanceClasses()" [tableStyle]="{'min-width': '75rem'}" [rowHover]="true" dataKey="id">
         <ng-template #caption>
             <div class="flex items-center justify-between">
-                <h5 class="m-0">Cours ({{danceClasses().length}})</h5>
+                <h5 class="m-0">Cours ({{filteredDanceClasses().length}})</h5>
             </div>
         </ng-template>
         <ng-template #header>
@@ -65,7 +72,8 @@
                 <td>{{danceClass.duration}}</td>
                 <td>{{danceClass.online ? 'Oui' : 'Non'}}</td>
                 <td>
-                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="deleteDanceClass(danceClass)" />
+                    <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(danceClass)" />
+                    <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(danceClass)" />
                 </td>
             </tr>
         </ng-template>
@@ -96,7 +104,5 @@
             </ng-template>
         </p-table>
     }
-
 }
 
-<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>

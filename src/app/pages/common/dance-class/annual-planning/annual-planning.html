@@ -1,9 +1,9 @@
-@if (danceClassesByDay && form) {
+@if (form) {
     <form [formGroup]="form!" (ngSubmit)="validate()">
         <div formArrayName="days">
             <div class="wrapper">
                 <!-- Parcours des jours -->
-                @for (day of danceClassesByDay; track day.day.code; let i = $index) {
+                @for (day of danceClassesByDay(); track day.day.code; let i = $index) {
                     <div [formGroupName]="i">
                         <p-card [header]="day.day.label" class="m-2">
                             <div formArrayName="danceClasses">

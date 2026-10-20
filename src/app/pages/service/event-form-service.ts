@@ -28,7 +28,6 @@ export class EventFormService {
         const endTime: string | undefined = endDate ? this.getTime(endDate) : undefined;
 
         const bookingDeadline: Date | undefined = event?.bookingDeadline ? new Date(event!.bookingDeadline) : undefined;
-        console.log('bookingDeadline', bookingDeadline);
 
         return this.formBuilder.group({
             id: event?.id,
@@ -54,9 +53,9 @@ export class EventFormService {
         });
     }
 
-    updateSchoolId(form: FormGroup, schoolId: number) {
-        form.get('schoolId')?.patchValue(schoolId, {onlySelf:true, emitEvent:false});
-    }
+    // updateSchoolId(form: FormGroup, schoolId: number) {
+    //     form.get('schoolId')?.patchValue(schoolId, {onlySelf:true, emitEvent:false});
+    // }
 
     updateEndDate(form: FormGroup, endDate: Date) {
         form.get('endDate')?.patchValue(endDate, {onlySelf:true, emitEvent:false});
@@ -80,7 +79,8 @@ export class EventFormService {
         return this.formBuilder.group({
             id: service?.id,
             name: [service?.name, Validators.required],
-            provider: [service?.provider, Validators.required]
+            provider: [service?.provider, Validators.required],
+            price: service?.price
         });
     }
 
@@ -126,7 +126,8 @@ export class EventFormService {
             services: form.get('services')?.value.map((service: any) => ({
                 id: service.id,
                 name: service.name,
-                provider: service.provider
+                provider: service.provider,
+                price: service.price
             })),
             times: form.get('times')?.value.map((time: any) => ({
                 id: time.id,

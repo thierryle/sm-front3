@@ -48,12 +48,13 @@
             <div class="grid grid-cols-12 gap-4">
                 <div class="col-span-6">
                     <app-input-frame for="price" label="Tarif" [invalid]="isInvalid(form, 'price')">
-                        <p-inputnumber inputId="price" formControlName="price" [invalid]="isInvalid(form, 'price')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                        <p-inputnumber inputId="price" formControlName="price" [invalid]="isInvalid(form, 'price')" [showButtons]="true" fluid></p-inputnumber>
+<!--                        <p-inputnumber inputId="price" formControlName="price" [invalid]="isInvalid(form, 'price')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>-->
                     </app-input-frame>
                 </div>
                 <div class="col-span-6">
                     <app-input-frame for="subscriberPrice" label="Tarif adhérent" [invalid]="isInvalid(form, 'subscriberPrice')">
-                        <p-inputnumber inputId="subscriberPrice" formControlName="subscriberPrice" [invalid]="isInvalid(form, 'subscriberPrice')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                        <p-inputnumber inputId="subscriberPrice" formControlName="subscriberPrice" [invalid]="isInvalid(form, 'subscriberPrice')" [showButtons]="true" fluid></p-inputnumber>
                     </app-input-frame>
                 </div>
             </div>
@@ -122,8 +123,8 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-11">
-                                    <app-input-frame [for]="'teacher-id' + i" label="Professeur" [invalid]="isInvalid(asFormGroup(teacher), 'id')">
-                                        <p-select formControlName="id" [inputId]="'teacher-id' + i" [options]="teachers" [invalid]="isInvalid(asFormGroup(teacher), 'id')" optionValue="id" fluid>
+                                    <app-input-frame for="teacher-id{{i}}" label="Professeur" [invalid]="isInvalid(asFormGroup(teacher), 'id')">
+                                        <p-select formControlName="id" inputId="teacher-id{{i}}" [options]="teachers" [invalid]="isInvalid(asFormGroup(teacher), 'id')" optionValue="id" fluid>
                                             <ng-template #item let-teacher>
                                                 {{teacher | person:'completeName'}}
                                             </ng-template>
@@ -151,13 +152,13 @@
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
                                 <div class="col-span-6">
-                                    <app-input-frame [for]="'option-description' + i" label="Description" [invalid]="isInvalid(asFormGroup(option), 'description')">
+                                    <app-input-frame for="option-description{{i}}" label="Description" [invalid]="isInvalid(asFormGroup(option), 'description')">
                                         <input type="text" pInputText id="option-description{{i}}" formControlName="description" [invalid]="isInvalid(asFormGroup(option), 'description')" fluid />
                                     </app-input-frame>
                                 </div>
                                 <div class="col-span-5">
-                                    <app-input-frame [for]="'option-price' + i" label="Tarif" [invalid]="isInvalid(asFormGroup(option), 'price')">
-                                        <p-inputnumber inputId="option-price{{i}}" formControlName="price" [invalid]="isInvalid(asFormGroup(option), 'price')" mode="decimal" [showButtons]="true" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                                    <app-input-frame for="option-price{{i}}" label="Tarif" [invalid]="isInvalid(asFormGroup(option), 'price')">
+                                        <p-inputnumber inputId="option-price{{i}}" formControlName="price" [invalid]="isInvalid(asFormGroup(option), 'price')" fluid></p-inputnumber>
                                     </app-input-frame>
                                 </div>
                                 @if (!option.value?.id || nbRegistered === 0) {
@@ -205,14 +206,19 @@
                     @for (service of servicesForm.controls; track service; let i = $index) {
                         <div [formGroupName]="i">
                             <div class="grid grid-cols-12 gap-4 mb-2">
-                                <div class="col-span-6">
-                                    <app-input-frame [for]="'service-name' + i" label="Nom de la prestation" [invalid]="isInvalid(asFormGroup(service), 'name')">
-                                        <input type="text" pInputText [id]="'service-name' + i" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
+                                <div class="col-span-5">
+                                    <app-input-frame for="service-name{{i}}" label="Nom de la prestation" [invalid]="isInvalid(asFormGroup(service), 'name')">
+                                        <input type="text" pInputText id="service-name{{i}}" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
                                     </app-input-frame>
                                 </div>
-                                <div class="col-span-5">
-                                    <app-input-frame [for]="'service-provider' + i" label="Nom de l'intervenant" [invalid]="isInvalid(asFormGroup(service), 'provider')">
-                                        <input type="text" pInputText [id]="'service-provider' + i" formControlName="provider" [invalid]="isInvalid(form, 'provider')" fluid />
+                                <div class="col-span-4">
+                                    <app-input-frame for="service-provider{{i}}" label="Nom de l'intervenant" [invalid]="isInvalid(asFormGroup(service), 'provider')">
+                                        <input type="text" pInputText id="service-provider{{i}}" formControlName="provider" [invalid]="isInvalid(form, 'provider')" fluid />
+                                    </app-input-frame>
+                                </div>
+                                <div class="col-span-2">
+                                    <app-input-frame for="service-price{{i}}" label="Prix" [invalid]="isInvalid(asFormGroup(service), 'price')">
+                                        <p-inputnumber inputId="option-price{{i}}" formControlName="price" [invalid]="isInvalid(asFormGroup(service), 'price')" [showButtons]="true" fluid></p-inputnumber>
                                     </app-input-frame>
                                 </div>
                                 @if (!service.value?.id || nbRegistered === 0) {

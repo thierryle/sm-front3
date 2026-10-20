@@ -1,8 +1,7 @@
 import {Component, computed, inject, signal} from '@angular/core';
-import {DialogService} from "primeng/dynamicdialog";
+import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
-import {ActivatedRoute} from "@angular/router";
-import {CodeLabel, daysOfWeek} from "@/services/referentiel-service";
+import {SIZE_MD} from "@/services/referentiel-service";
 import {DanceClassControllerService, DanceClassWithTeachersDto} from "sm-swagger-client";
 import {Button} from "primeng/button";
 import {TableModule} from "primeng/table";
@@ -11,14 +10,14 @@ import {Toast} from "primeng/toast";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {RadioButton} from "primeng/radiobutton";
 import {FormsModule} from "@angular/forms";
-import {LocalTime} from "@/pages/common/local-time";
 import {DayOfWeekPipe} from "@/pipes/day-of-week-pipe";
-
-// Une ligne du planning
-interface DanceClassesOfADay {
-    dayOfWeek: string;
-    danceClassesBySchool: Map<string, Array<DanceClassWithTeachersDto>>;
-}
+import {BaseList2} from "@/pages/common/base-list2";
+import {DanceClassService} from "@/services/dance-class.service";
+import {Select} from "primeng/select";
+import {SchoolWithPricesDto} from "../../../../../projects/sm-swagger-client/src";
+import {EditDanceClass} from "@/pages/common/dance-class/edit-dance-class/edit-dance-class";
+import {Subject} from "rxjs";
+import {Footer} from "@/pages/common/footer/footer";
 
 @Component({
     selector: 'app-teacher-dance-classes',
@@ -30,29 +29,77 @@ interface DanceClassesOfADay {
         ConfirmDialog,
         RadioButton,
         FormsModule,
-        DayOfWeekPipe
+        DayOfWeekPipe,
+        Select
     ],
     providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './teacher-dance-classes.html',
     styleUrl: './teacher-dance-classes.scss',
     standalone: true
 })
-export class TeacherDanceClasses {
+export class TeacherDanceClasses extends BaseList2<DanceClassWithTeachersDto>{
     private danceClassControllerService = inject(DanceClassControllerService);
-    private route = inject(ActivatedRoute);
-    private messageService = inject(MessageService);
-    private confirmationService = inject(ConfirmationService);
+    private danceClassService = inject(DanceClassService);
 
-    // Resolver
-    danceClasses = signal<Array<DanceClassWithTeachersDto>>(this.route.snapshot.data['danceClasses']);
-    // danceClasses = toSignal(this.route.data.pipe(map(data => data['danceClasses'] as Array<DanceClassWithTeachersDto>)));
+    filteredDanceClasses = computed(() => this.filterDanceClasses(this.objects(), this.selectedSchool()));
 
-    schoolsNames = computed(() => this.extractSchools(this.danceClasses()));
-    danceClassesByDay = computed(() => this.extractDanceClassesByDay(this.danceClasses(), this.schoolsNames()));
+    schoolsNames = computed(() => this.danceClassService.extractSchools(this.objects()));
+    danceClassesByDay = computed(() => this.danceClassService.extractDanceClassesBySchool(this.objects(), this.schoolsNames()));
 
     viewMode: string = 'LIST';
 
-    deleteDanceClass(danceClass: DanceClassWithTeachersDto) {
+    onCreate() {
+        const danceClassDialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
+            header: 'Nouveau cours',
+            data: {
+                object: signal<DanceClassWithTeachersDto | undefined>(undefined),
+                schools: this.schools,
+                school: this.selectedSchool,
+                submit: new Subject<boolean>(),
+                valid: signal<boolean>(false),
+                role: signal<string>('TEACHER')
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            templates: {
+                footer: Footer
+            }
+        });
+
+        danceClassDialogRef?.onClose.subscribe((updated: boolean) => {
+            if (updated) {
+                this.refresh();
+            }
+        });
+    }
+
+    onEdit(danceClass: DanceClassWithTeachersDto) {
+        const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditDanceClass, {
+            header: 'Modification',
+            data: {
+                object: signal<DanceClassWithTeachersDto | undefined>(danceClass),
+                schools: this.schools,
+                school: this.selectedSchool,
+                submit: new Subject<boolean>(),
+                valid: signal<boolean>(false),
+                role: signal<string>('TEACHER')
+            },
+            focusOnShow: false,
+            width: SIZE_MD,
+            templates: {
+                footer: Footer
+            }
+        });
+
+        dialogRef?.onClose.subscribe((updated: boolean) => {
+            if (updated) {
+                this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
+                this.refresh();
+            }
+        });
+    }
+
+    onDelete(danceClass: DanceClassWithTeachersDto) {
         this.confirmationService.confirm({
             message: `Voulez-vous retirer de vos cours ${danceClass.name} ?`,
             header: 'Suppression',
@@ -60,51 +107,22 @@ export class TeacherDanceClasses {
             accept: () => {
                 this.danceClassControllerService.deleteAsTeacher(danceClass.id!).subscribe(() => {
                     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                    this.danceClassControllerService.findDanceClassesAsRole('TEACHER').subscribe(updated => {
-                        this.danceClasses.set(updated);
-                    });
+                    this.refresh();
                 });
             }
         });
     }
 
-    private extractSchools(danceClasses: Array<DanceClassWithTeachersDto>): string[] {
-        const schoolsNames: string[] = [];
-        danceClasses.filter(danceClass => danceClass.school).forEach(danceClass => {
-            if (!schoolsNames!.find(schoolName => schoolName === danceClass.school!.name)) {
-                schoolsNames!.push(danceClass.school!.name!);
-            }
+    private refresh() {
+        this.danceClassControllerService.findDanceClassesAsRole('TEACHER').subscribe(updated => {
+            this.objects.set(updated);
         });
-
-        schoolsNames.sort((name1, name2) => name1.localeCompare(name2));
-        return schoolsNames;
     }
 
-    private extractDanceClassesByDay(danceClasses: Array<DanceClassWithTeachersDto>, schoolsNames: string[]): DanceClassesOfADay[] {
-        const danceClassesByDay: DanceClassesOfADay[] = [];
-        daysOfWeek.forEach((dayOfWeek: CodeLabel) => {
-            const danceClassesOfADay = danceClasses.filter((danceClass: DanceClassWithTeachersDto) => danceClass.dayOfWeek === dayOfWeek.code);
-            if (danceClassesOfADay.length > 0) {
-                const danceClassesBySchool: Map<string, Array<DanceClassWithTeachersDto>> = new Map();
-                schoolsNames!.forEach((schoolName: string)=> {
-                    const danceClassesOfASchool = danceClassesOfADay.filter((danceClass: DanceClassWithTeachersDto)=> danceClass.school!.name === schoolName);
-                    if (danceClassesOfASchool.length > 0) {
-                        danceClassesBySchool.set(
-                            schoolName!,
-                            danceClassesOfASchool.sort((danceClass1, danceClass2) => {
-                                const localTime1 = new LocalTime(danceClass1.startTime!);
-                                const localTime2 = new LocalTime(danceClass2.startTime!);
-                                return localTime1.compareTo(localTime2);
-                            })
-                        );
-                    }
-                });
-                danceClassesByDay!.push({
-                    dayOfWeek: dayOfWeek.label,
-                    danceClassesBySchool: danceClassesBySchool
-                });
-            }
-        });
-        return danceClassesByDay;
+    private filterDanceClasses(danceClasses: Array<DanceClassWithTeachersDto>, school: SchoolWithPricesDto | undefined): Array<DanceClassWithTeachersDto> {
+        if (!danceClasses || !school) {
+            return [];
+        }
+        return danceClasses.filter(danceClass => danceClass.school!.id === school.id);
     }
 }

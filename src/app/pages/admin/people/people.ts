@@ -1,17 +1,11 @@
-import {Component, inject, input, signal} from '@angular/core';
+import {Component, effect, inject, input, linkedSignal, signal} from '@angular/core';
 import {ButtonModule} from "primeng/button";
 import {ConfirmDialogModule} from "primeng/confirmdialog";
 import {CommonModule} from "@angular/common";
 import {IconFieldModule} from "primeng/iconfield";
 import {Table, TableModule} from "primeng/table";
 import {ToolbarModule} from "primeng/toolbar";
-import {
-    PersonControllerService,
-    PersonDetailDto,
-    PersonDto,
-    SchoolDetailDto,
-    SchoolWithPricesDto
-} from "sm-swagger-client";
+import {PersonControllerService, PersonDetailDto, PersonDto, SchoolWithPricesDto} from "sm-swagger-client";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {HeaderPerson} from "@/pages/common/person/header-person/header-person";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
@@ -23,11 +17,11 @@ import {EditTab, SIZE_MD} from "@/services/referentiel-service";
 import {DialogModule} from "primeng/dialog";
 import {InputTextModule} from "primeng/inputtext";
 import {InputIconModule} from "primeng/inputicon";
-import {BaseList} from "@/pages/common/base-list";
 import {PersonStats} from "@/pages/common/person/person-stats/person-stats";
 import {SecurityService} from "@/security/security-service";
 import {Select} from "primeng/select";
 import {FormsModule} from "@angular/forms";
+import {BaseList2} from "@/pages/common/base-list2";
 
 @Component({
     selector: 'app-people',
@@ -50,14 +44,30 @@ import {FormsModule} from "@angular/forms";
     standalone: true,
     styleUrl: './people.scss'
 })
-export class People extends BaseList<PersonDto> {
+export class People extends BaseList2<PersonDto> {
     personControllerService = inject(PersonControllerService);
     securityService = inject(SecurityService);
 
     // schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
-    // schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
-    readonly schools = input.required<Array<SchoolWithPricesDto>>();
-    selectedSchool?: number;
+    // readonly schools = input.required<Array<SchoolWithPricesDto>>();
+    override selectedSchool = signal<SchoolWithPricesDto | undefined>(undefined);
+
+    constructor() {
+        super();
+
+        effect(() => {
+            if (this.selectedSchool()) {
+                this.personControllerService.findPeopleBySchoolsIds([this.selectedSchool()!.id!]).subscribe((people: Array<PersonDetailDto>) => {
+                    this.objects.set(people);
+                });
+            } else {
+                // Si aucune école n'est sélectionnée, on récupère tous les élèves
+                this.personControllerService.findPeopleByCriteria().subscribe((people: Array<PersonDto>) => {
+                    this.objects.set(people);
+                });
+            }
+        });
+    }
 
     onCreate() {
         const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
@@ -152,22 +162,9 @@ export class People extends BaseList<PersonDto> {
         });
     }
 
-    onSchoolChange() {
-        if (this.selectedSchool) {
-            this.personControllerService.findPeopleBySchoolsIds([this.selectedSchool]).subscribe((people: Array<PersonDetailDto>) => {
-                this.objects = people;
-            });
-        } else {
-            // Si aucune école n'est sélectionnée, on récupère tous les élèves
-            this.personControllerService.findPeopleByCriteria().subscribe((people: Array<PersonDto>) => {
-                this.objects = people;
-            });
-        }
-    }
-
     private refresh() {
         this.personControllerService.findPeopleByCriteria().subscribe(updated => {
-            this.objects = updated;
+            this.objects.set(updated);
         });
     }
 }

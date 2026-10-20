@@ -1,19 +1,25 @@
-import {Component, inject} from '@angular/core';
+import {Component, computed, inject, input, linkedSignal, signal} from '@angular/core';
 import {EventPlanning} from "@/pages/common/event/event-planning/event-planning";
 import {ActivatedRoute} from "@angular/router";
-import {EventWithTeachersDto} from "sm-swagger-client";
+import {EventControllerService, EventWithTeachersDto, PersonDto, SchoolWithPricesDto} from "sm-swagger-client";
 import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
 import {Card} from "primeng/card";
-import {ConfirmDialog} from "primeng/confirmdialog";
-import {Toast} from "primeng/toast";
-import {EventControllerService} from "../../../../../projects/sm-swagger-client/src";
+import {PersonPipe} from "@/pipes/person-pipe";
+import {Select} from "primeng/select";
+import {Toolbar} from "primeng/toolbar";
+import {FormsModule} from "@angular/forms";
+import {EventService} from "@/services/event.service";
 
 @Component({
     selector: 'app-student-events',
     imports: [
         EventPlanning,
-        Card
+        Card,
+        PersonPipe,
+        Select,
+        Toolbar,
+        FormsModule
     ],
     templateUrl: './student-events.html',
     styleUrl: './student-events.scss',
@@ -23,13 +29,29 @@ export class StudentEvents {
     route = inject(ActivatedRoute);
     securityService = inject(SecurityService);
     eventControllerService = inject(EventControllerService);
+    eventService = inject(EventService);
 
-    objects: Array<EventWithTeachersDto> = this.route.snapshot.data['objects'];
+    // Resolvers
+    objectsInput = input.required<Array<EventWithTeachersDto>>({alias: 'objects'});
+    objects = linkedSignal(() => this.objectsInput());
+    schools = input.required<Array<SchoolWithPricesDto>>();
+
+    teachers = computed(() => this.eventService.extractTeachers(this.objects()));
+    selectedTeacher = signal<PersonDto | null>(null);
+    selectedSchool = signal<SchoolWithPricesDto | null>(null);
+
+    filteredObjects = computed(() => this.filterObjects(this.objects(), this.selectedSchool(), this.selectedTeacher()));
+
     user: UserPrincipal | null = this.securityService.getStoredUser();
 
     refresh() {
         this.eventControllerService.findFutureEvents().subscribe((result: Array<EventWithTeachersDto>)=> {
-           this.objects = result;
+           this.objects.set(result);
         });
+    }
+
+    private filterObjects(events: Array<EventWithTeachersDto>, selectedSchool: SchoolWithPricesDto | null, selectedTeacher: PersonDto | null): Array<EventWithTeachersDto> {
+        return events.filter(event => (selectedSchool === null || event.school!.id === selectedSchool.id)
+            && (selectedTeacher === null || event.teachers?.some(teacher => teacher.id === selectedTeacher.id)));
     }
 }

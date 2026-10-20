@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, input, signal} from '@angular/core';
 import {RegistrationOnlyDto, SchoolWithPricesDto, SubscriptionDto} from "sm-swagger-client";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Button} from "primeng/button";
@@ -33,12 +33,13 @@ export class StudentSubscriptions {
     router = inject(Router);
     dialogService = inject(DialogService);
 
-    subscriptions: Array<SubscriptionDto> = this.route.snapshot.data['subscriptions'];
-    registrationsOnly: Array<RegistrationOnlyDto> = this.route.snapshot.data['registrationsOnly'];
-    schoolsWithRegistrationsOnly: Array<SchoolWithPricesDto> = this.route.snapshot.data['schoolsWithRegistrationsOnly'];
+    subscriptions = input.required<Array<SubscriptionDto>>();
+    registrationsOnly = input.required<Array<RegistrationOnlyDto>>();
+    schoolsWithRegistrationsOnly = input.required<Array<SchoolWithPricesDto>>();
+    schoolsWithCards = input.required<Array<SchoolWithPricesDto>>();
 
     onSubscribe() {
-        const dialogRef: DynamicDialogRef | null = this.openDialog();
+        const dialogRef: DynamicDialogRef | null = this.openDialog(this.schoolsWithRegistrationsOnly());
         dialogRef?.onClose.subscribe((schoolId: number | undefined) => {
             if (schoolId) {
                 this.router.navigate([STRUCTURE_PATH, schoolId, 'register-with-fee']);
@@ -47,7 +48,7 @@ export class StudentSubscriptions {
     }
 
     onBuyCard() {
-        const dialogRef: DynamicDialogRef | null = this.openDialog();
+        const dialogRef: DynamicDialogRef | null = this.openDialog(this.schoolsWithCards());
         dialogRef?.onClose.subscribe((schoolId: number | undefined) => {
             if (schoolId) {
                 this.router.navigate([STRUCTURE_PATH, schoolId, 'subscription']);
@@ -55,11 +56,11 @@ export class StudentSubscriptions {
         });
     }
 
-    private openDialog(): DynamicDialogRef | null {
+    private openDialog(schools: Array<SchoolWithPricesDto>): DynamicDialogRef | null {
         return this.dialogService.open(SelectSchool, {
             header: 'Veuillez choisir une structure',
             data: {
-                schools: signal<Array<SchoolWithPricesDto>>(this.schoolsWithRegistrationsOnly),
+                schools: signal<Array<SchoolWithPricesDto>>(schools),
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false)
             },

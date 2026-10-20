@@ -6,12 +6,12 @@
         <div [innerHTML]="description()" class="mt-3"></div>
 
         <!-- Prestations -->
-        @if (servicesAndTimes && servicesAndTimes.length > 0) {
+        @if (servicesAndTimes().length > 0) {
             <div class="mt-3">Veuillez choisir des prestations :</div>
 
             <form [formGroup]="serviceForm!">
                 <div formArrayName="services">
-                    @for (serviceAndTime of servicesAndTimes; track serviceAndTime; let i = $index) {
+                    @for (serviceAndTime of servicesAndTimes(); track serviceAndTime; let i = $index) {
                         <div [formGroupName]="i">
                             <h6 class="mt-5!">{{serviceAndTime.service?.name}}</h6>
                             <div formArrayName="times" class="flex">

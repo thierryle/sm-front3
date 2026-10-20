@@ -1,7 +1,7 @@
 <div class="pt-8 md:px-64">
     <p-card header="Planning">
         <p class="m-0">
-            <p-tabs value="0">
+            <p-tabs [value]="tabIndex">
                 <p-tablist>
                     @for (tabInfo of tabsInfos; track tabInfo.index) {
                         <p-tab value="{{tabInfo.index}}">{{tabInfo.title}}</p-tab>
@@ -13,31 +13,35 @@
                             @switch (tabInfo.code) {
                                 @case ('CLASS') {
                                     <p class="m-0 px-16">
-                                        <app-dance-class-planning [user]="user" [school]="school" [danceClasses]="danceClasses"></app-dance-class-planning>
+                                        <app-dance-class-planning [user]="user()" [school]="school()" [danceClasses]="danceClasses()"></app-dance-class-planning>
                                     </p>
                                 }
                                 @case ('ANNUAL') {
                                     <p class="m-0 px-8">
-                                        <app-annual-planning [user]="user" [school]="school" [danceClasses]="danceClasses"></app-annual-planning>
+                                        <app-annual-planning [user]="user()" [school]="school()" [danceClasses]="danceClasses()"></app-annual-planning>
                                     </p>
                                 }
                                 @case ('EVENT') {
                                     <p class="m-0 px-16">
-                                        @if (hasRegistrationOnlyPrices) {
+                                        @if (hasRegistrationOnlyPrices()) {
                                             <div class="text-right mb-2">
-                                                @if (nbDaysLeft && nbDaysLeft <= 30 && nbDaysLeft > 0) {
+                                                @if (nbDaysLeft() && nbDaysLeft() <= 30 && nbDaysLeft() > 0) {
                                                     Votre adhésion expire bientôt. Vous pouvez renouveler votre adhésion <a class="text-primary" [routerLink]="['../register-with-fee']">en cliquant ici</a>
-                                                } @else if (!nbDaysLeft || nbDaysLeft <= 0) {
+                                                } @else if (!nbDaysLeft() || nbDaysLeft() <= 0) {
                                                     Pour adhérer à l'association et bénéficier du tarif adhérent, <a class="text-primary" [routerLink]="['../register-with-fee']">cliquez ici</a>
                                                 }
                                             </div>
                                         }
-                                        <app-event-planning [user]="user" [events]="events" [inside]="false"></app-event-planning>
+                                        <p-select inputId="teacher" name="teacher" [(ngModel)]="selectedTeacher" [options]="teachers()" [showClear]="true" placeholder="Organisateur" class="w-50 ml-2">
+                                            <ng-template #item let-teacher>{{teacher | person:'completeName'}}</ng-template>
+                                            <ng-template #selectedItem let-teacher>{{teacher | person:'completeName'}}</ng-template>
+                                        </p-select>
+                                        <app-event-planning [user]="user()" [events]="filteredEvents()" [inside]="false"></app-event-planning>
                                     </p>
                                 }
                                 @case ('PACK') {
                                     <p class="m-0 px-16">
-                                        <app-pack [school]="school"></app-pack>
+                                        <app-pack [school]="school()"></app-pack>
                                     </p>
                                 }
                             }

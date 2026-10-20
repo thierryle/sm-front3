@@ -1,0 +1,27 @@
+<p-toolbar class="mb-6">
+    <ng-template #start>
+    </ng-template>
+    <ng-template #end>
+        <p-select [(ngModel)]="selectedSchool" inputId="school" name="school" [options]="schools()" optionLabel="name" class="w-50!" />
+    </ng-template>
+</p-toolbar>
+
+<p-card header="Cours particuliers">
+    <p class="m-0">
+        <p-tabs [value]="tabIndex">
+            <p-tablist>
+                <p-tab value="0">Planning</p-tab>
+                <p-tab value="1">Configuration</p-tab>
+            </p-tablist>
+            <p-tabpanels>
+                <p-tabpanel value="0">
+                    @if (privateSession) {
+                        <app-private-session-planning [privateSession]="privateSession"/>
+                    }
+                </p-tabpanel>
+                <p-tabpanel value="1">
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
+    </p>
+</p-card>

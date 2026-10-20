@@ -118,7 +118,7 @@ export class SchoolFormService {
             subscriptionType: [price?.subscriptionType, Validators.required],
             duration: [price?.duration, Validators.required],
             rank: [price?.number, Validators.required],
-            value: [price?.value]
+            value: [price?.value, Validators.required]
         });
     }
 
@@ -128,7 +128,7 @@ export class SchoolFormService {
             name: [price?.name, Validators.required],
             attachment: [price?.attachment],
             newcomer: [price?.newcomer],
-            value: [price?.value]
+            value: [price?.value, Validators.required]
         });
     }
 

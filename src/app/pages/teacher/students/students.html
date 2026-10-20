@@ -1,13 +1,31 @@
 <p-toast />
 <p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
 
+<p-toolbar class="mb-6">
+    <ng-template #start>
+        <p-button label="E-mail" icon="pi pi-envelope" severity="secondary" (onClick)="onSendMail()" [disabled]="!hasSelected()" />
+    </ng-template>
+    <ng-template #end>
+        <p-select [(ngModel)]="selectedSchool" inputId="school" name="school" [options]="schools()" optionLabel="name" class="w-50!" />
+        <p-select [(ngModel)]="selectedDanceClass" [showClear]="true" inputId="danceClass" name="danceClass" [options]="filteredDanceClasses()" placeholder="Cours" class="w-50! ml-2">
+            <ng-template #item let-danceClass>
+                {{danceClass | danceClass2:'name level'}}
+            </ng-template>
+            <ng-template #selectedItem let-danceClass>
+                {{danceClass | danceClass2:'name level'}}
+            </ng-template>
+        </p-select>
+    </ng-template>
+</p-toolbar>
+
 <p-table
     #dt
-    [value]="students"
+    [value]="filteredStudents()"
     [rows]="10"
     [paginator]="true"
     [globalFilterFields]="['firstName', 'lastName', 'email']"
     [tableStyle]="{'min-width': '75rem'}"
+    [(selection)]="selectedStudents"
     [rowHover]="true"
     dataKey="id"
     currentPageReportTemplate="{first} à {last} sur {totalRecords} personnes"
@@ -16,7 +34,7 @@
 >
     <ng-template #caption>
         <div class="flex items-center justify-between">
-            <h5 class="m-0">Elèves ({{objects.length}})</h5>
+            <h5 class="m-0">Elèves ({{filteredStudents().length}})</h5>
             <p-iconfield>
                 <p-inputicon class="pi pi-search" />
                 <input pInputText type="text" (input)="onGlobalFilter(dt, $event)" placeholder="Chercher..." />
@@ -25,38 +43,40 @@
     </ng-template>
     <ng-template #header>
         <tr>
+            <th style="width: 3rem">
+                <p-tableHeaderCheckbox />
+            </th>
             <th pSortableColumn="lastName" style="min-width: 16rem">
-                Nom
-                <p-sortIcon field="lastName" />
+                Nom <p-sortIcon field="lastName" />
             </th>
             <th pSortableColumn="firstName" style="min-width: 16rem">
-                Prénom
-                <p-sortIcon field="firstName" />
-            </th>
-            <th pSortableColumn="email" style="min-width: 10rem">
-                E-mail
-                <p-sortIcon field="email" />
+                Prénom <p-sortIcon field="firstName" />
             </th>
             <th pSortableColumn="gender" style="min-width: 8rem">
-                Genre
-                <p-sortIcon field="gender" />
+                Genre <p-sortIcon field="gender" />
             </th>
-            <th pSortableColumn="danceClassName" style="min-width: 16rem">
-                Cours
-                <p-sortIcon field="danceClassName" />
+            <th pSortableColumn="email" style="min-width: 10rem">
+                E-mail <p-sortIcon field="email" />
+            </th>
+            <th pSortableColumn="phoneNumber" style="min-width: 10rem">
+                Téléphone <p-sortIcon field="phoneNumber" />
             </th>
             <th style="min-width: 12rem"></th>
         </tr>
     </ng-template>
     <ng-template #body let-student>
         <tr>
+            <td style="width: 3rem">
+                <p-tableCheckbox [value]="student" />
+            </td>
             <td>{{student.lastName}}</td>
             <td>{{student.firstName}}</td>
-            <td>{{student.email}}</td>
             <td>{{student.gender}}</td>
-            <td>{{student.danceClassName}}</td>
+            <td>{{student.email}}</td>
+            <td>{{student.phoneNumber}}</td>
             <td>
-                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(student)" />
+                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(student)" />
+                <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(student)" />
             </td>
         </tr>
     </ng-template>

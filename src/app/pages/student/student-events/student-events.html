@@ -1,5 +1,17 @@
+@if (teachers().length > 1) {
+    <p-toolbar class="mb-6">
+        <ng-template #start>
+        </ng-template>
+        <ng-template #end>
+            <p-select inputId="school" name="school" [(ngModel)]="selectedSchool" [options]="schools()" [showClear]="true" placeholder="Structure" optionLabel="name" class="w-50!" />
+            <p-select inputId="teacher" name="teacher" [(ngModel)]="selectedTeacher" [options]="teachers()" [showClear]="true" placeholder="Organisateur" class="w-50 ml-2">
+                <ng-template #item let-teacher>{{teacher | person:'completeName'}}</ng-template>
+                <ng-template #selectedItem let-teacher>{{teacher | person:'completeName'}}</ng-template>
+            </p-select>
+        </ng-template>
+    </p-toolbar>
+}
+
 <p-card header="Evénements">
-    <p class="m-0">
-        <app-event-planning [user]="user" [events]="objects" [inside]="true" (registered)="refresh()" )></app-event-planning>
-    </p>
+    <app-event-planning [user]="user" [events]="filteredObjects()" [inside]="true" [schools]="schools()" (registered)="refresh()"></app-event-planning>
 </p-card>

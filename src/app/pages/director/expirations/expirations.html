@@ -3,14 +3,14 @@
 
 <p-toolbar class="mb-6">
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools" optionLabel="name" fluid (onChange)="onSchoolChange()" />
+        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools()" optionLabel="name" fluid />
     </ng-template>
 </p-toolbar>
 
-@if (hasSchoolWithCard) {
+@if (hasSchoolWithCard()) {
     <p-table
         #dt
-        [value]="peopleWithExpiredSubscription!"
+        [value]="peopleWithExpiredSubscription()!"
         [(selection)]="selectedPeopleWithExpiredSubscription"
         [tableStyle]="{'min-width': '75rem'}"
         [rowHover]="true"
@@ -32,15 +32,23 @@
                 <th style="width: 3rem">
                     <p-tableHeaderCheckbox />
                 </th>
-                <th pSortableColumn="lastName" style="min-width: 16rem">
+                <th pSortableColumn="lastName" style="min-width: 15rem">
                     Nom
                     <p-sortIcon field="lastName" />
                 </th>
-                <th pSortableColumn="firstName" style="min-width: 16rem">
+                <th pSortableColumn="firstName" style="min-width: 15rem">
                     Prénom
                     <p-sortIcon field="firstName" />
                 </th>
-                <th style="min-width: 12rem"></th>
+                <th pSortableColumn="nbDays" style="min-width: 16rem">
+                    Nombre de jours depuis la fin de l'abonnement
+                    <p-sortIcon field="nbDays" />
+                </th>
+                <th pSortableColumn="date" style="min-width: 16rem">
+                    Date de fin de l'abonnement
+                    <p-sortIcon field="date" />
+                </th>
+                <th style="min-width: 4rem"></th>
             </tr>
         </ng-template>
         <ng-template #body let-person>
@@ -50,6 +58,8 @@
                 </td>
                 <td>{{person.lastName}}</td>
                 <td>{{person.firstName}}</td>
+                <td>{{person.nbDays}}</td>
+                <td>{{person.date | date:'dd/MM/yyyy'}}</td>
                 <td>
                     <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(person)" />
                 </td>
@@ -58,10 +68,10 @@
     </p-table>
 }
 
-@if (hasSchoolWithRegistrationOnly) {
+@if (hasSchoolWithRegistrationOnly()) {
     <p-table
         #dt2
-        [value]="peopleWithAlmostExpiredRegistration!"
+        [value]="peopleWithAlmostExpiredRegistration()!"
         [(selection)]="selectedPeopleWithAlmostExpiredRegistration"
         [tableStyle]="{'min-width': '75rem'}"
         [rowHover]="true"
@@ -84,15 +94,23 @@
                 <th style="width: 3rem">
                     <p-tableHeaderCheckbox />
                 </th>
-                <th pSortableColumn="lastName" style="min-width: 16rem">
+                <th pSortableColumn="lastName" style="min-width: 15rem">
                     Nom
                     <p-sortIcon field="lastName" />
                 </th>
-                <th pSortableColumn="firstName" style="min-width: 16rem">
+                <th pSortableColumn="firstName" style="min-width: 15rem">
                     Prénom
                     <p-sortIcon field="firstName" />
                 </th>
-                <th style="min-width: 12rem"></th>
+                <th pSortableColumn="nbDays" style="min-width: 16rem">
+                    Nombre de jours restants
+                    <p-sortIcon field="nbDays" />
+                </th>
+                <th pSortableColumn="date" style="min-width: 16rem">
+                    Date d'adhésion
+                    <p-sortIcon field="date" />
+                </th>
+                <th style="min-width: 4rem"></th>
             </tr>
         </ng-template>
         <ng-template #body let-person>
@@ -102,6 +120,8 @@
                 </td>
                 <td>{{person.lastName}}</td>
                 <td>{{person.firstName}}</td>
+                <td>{{person.nbDays}}</td>
+                <td>{{person.date | date:'dd/MM/yyyy'}}</td>
                 <td>
                     <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(person)" />
                 </td>
@@ -109,7 +129,7 @@
         </ng-template>
         <ng-template #footer>
             <tr>
-                <td colspan="4"><p-button label="Envoyer un mail de notification" (click)="onSendMail()" /></td>
+                <td colspan="6"><p-button label="Envoyer un mail de notification" (click)="onSendMail()" /></td>
             </tr>
         </ng-template>
     </p-table>

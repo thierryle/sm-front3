@@ -1,12 +1,5 @@
-import {Component, computed, effect, inject, input, linkedSignal, signal} from '@angular/core';
-import {ActivatedRoute} from "@angular/router";
-import {
-    EventControllerService,
-    EventWithTeachersDto,
-    IdDto,
-    PersonDetailDto,
-    SchoolWithPricesDto
-} from "sm-swagger-client";
+import {Component, computed, effect, inject, signal} from '@angular/core';
+import {EventControllerService, EventWithTeachersDto, IdDto, SchoolWithPricesDto} from "sm-swagger-client";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {Subject} from "rxjs";
@@ -56,10 +49,6 @@ import {EventPipe} from "@/pipes/event-pipe";
 })
 export class Events extends BaseList2<EventWithTeachersDto> {
     eventControllerService = inject(EventControllerService);
-
-    // Resolver
-    readonly schools = input.required<Array<SchoolWithPricesDto>>();
-    selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
 
     filteredEvents = computed(() => this.filterEvents(this.objects(), this.selectedSchool()));
     period = signal<string>('FUTURE');

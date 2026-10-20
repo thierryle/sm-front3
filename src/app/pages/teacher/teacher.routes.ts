@@ -5,13 +5,16 @@ import {TeacherBookings} from "@/pages/teacher/teacher-bookings/teacher-bookings
 import {teacherBookingInfoResolver} from "@/pages/resolvers/teacher-booking-info-resolver";
 import {Students} from "@/pages/teacher/students/students";
 import {danceClassesAsTeacherResolver} from "@/pages/resolvers/dance-classes-as-teacher-resolver";
+import {schoolsAsRoleResolver} from "@/pages/resolvers/schools-as-role-resolver";
+import {PrivateSessions} from "@/pages/teacher/private-sessions/private-sessions";
 
 export default [
     {
         path: 'dance-classes',
         component: TeacherDanceClasses,
         resolve: {
-            danceClasses: danceClassesAsRoleResolver
+            objects: danceClassesAsRoleResolver,
+            schools: schoolsAsRoleResolver
         },
         data: {role: 'TEACHER'}
     },
@@ -26,9 +29,19 @@ export default [
         path: 'students',
         component: Students,
         resolve: {
-            objects: danceClassesAsTeacherResolver
+            objects: danceClassesAsTeacherResolver,
+            schools: schoolsAsRoleResolver
             // objects: studentsResolver,
             // danceClasses: danceClassesAsRoleResolver
+        },
+        data: {role: 'TEACHER'}
+    },
+    {
+        path: 'private-sessions',
+        component: PrivateSessions,
+        resolve: {
+            // objects: danceClassesAsTeacherResolver,
+            schools: schoolsAsRoleResolver
         },
         data: {role: 'TEACHER'}
     }

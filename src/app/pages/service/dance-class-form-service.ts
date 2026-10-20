@@ -8,14 +8,14 @@ import {DanceClassWithTeachersDto, PersonDto} from "sm-swagger-client";
 export class DanceClassFormService {
     formBuilder = inject(FormBuilder);
 
-    new(danceClass?: DanceClassWithTeachersDto): FormGroup {
+    new(schoolId?: number, danceClass?: DanceClassWithTeachersDto): FormGroup {
         const teacherFormArray: FormGroup[] = danceClass?.teachers ? danceClass.teachers.map(teacher => this.newTeacherForm(teacher)) : [];
 
         const uniqueDate: Date | undefined = danceClass?.uniqueDate ? new Date(danceClass!.uniqueDate) : undefined;
 
         return this.formBuilder.group({
             id: danceClass?.id,
-            schoolId: danceClass?.school?.id,
+            schoolId: schoolId ?? danceClass?.school?.id,
             name: [danceClass?.name, Validators.required],
             level: danceClass?.level,
             roomId: danceClass?.room?.id,

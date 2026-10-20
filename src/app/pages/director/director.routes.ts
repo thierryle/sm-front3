@@ -18,6 +18,7 @@ import {
     schoolsWithRegistrationsOnlyOrCardResolver
 } from "@/pages/resolvers/schools-with-registrations-only-or-card-resolver";
 import {Expirations} from "@/pages/director/expirations/expirations";
+import {schoolsInPerimeterResolver} from "@/pages/resolvers/schools-in-perimeter-resolver";
 
 export default [
     {
@@ -33,7 +34,7 @@ export default [
         component: Members,
         resolve: {
             objects: peopleAsRoleResolver,
-            schools: schoolsAsRoleResolver
+            schools: schoolsInPerimeterResolver
         },
         data: {role: 'DIRECTOR'}
     },

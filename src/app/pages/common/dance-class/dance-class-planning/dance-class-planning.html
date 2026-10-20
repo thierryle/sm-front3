@@ -1,7 +1,7 @@
 @if (isOff()) {
     <div class="flex">
         <span style="position: relative; top: 8px;">Les cours sont fermées pour l'instant.</span>
-        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="replay()" />
+        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="onReplay()" />
     </div>
 } @else if (danceClassesByDay()) {
     @if (isMobile) {
@@ -61,6 +61,6 @@
     }
     <div class="flex mt-4">
         <span style="position: relative; top: 8px;">Pas disponible à ces horaires ?</span>
-        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="replay()" />
+        <p-button label="Demander un replay" [text]="true" [rounded]="true" styleClass="ml-2" (click)="onReplay()" />
     </div>
 }

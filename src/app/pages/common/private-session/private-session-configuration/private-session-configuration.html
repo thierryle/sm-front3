@@ -1,0 +1,84 @@
+<p-toast />
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div>
+        <h5>Horaires</h5>
+        @if (form) {
+            <form [formGroup]="form" (ngSubmit)="validate()">
+                <div formArrayName="days">
+                    <!-- Parcours des jours -->
+                    @for (day of days.controls; track day; let i = $index) {
+                        <div [formGroupName]="i">
+                            <p-card [header]="day.value.dayOfWeek.label" class="m-2">
+                                <div formArrayName="openingHours">
+                                    <!-- Parcours des horaires du jour -->
+                                    @for (openingHour of openingHours(day).controls; track openingHour; let j = $index) {
+                                        <div [formGroupName]="j" class="mr-4 flex">
+                                            <div class="grid grid-cols-12 gap-4 mb-2">
+                                                <div class="col-span-5">
+                                                    <app-input-frame for="opening-time{{i}}-{{j}}" label="Ouverture" [invalid]="isInvalid(asFormGroup(openingHour), 'openingTime')">
+                                                        <p-input-mask inputId="opening-time{{i}}-{{j}}" formControlName="openingTime" [invalid]="isInvalid(asFormGroup(openingHour), 'openingTime')" mask="99:99" fluid></p-input-mask>
+                                                    </app-input-frame>
+                                                </div>
+                                                <div class="col-span-5">
+                                                    <app-input-frame for="closing-time{{i}}-{{j}}" label="Fermeture" [invalid]="isInvalid(asFormGroup(openingHour), 'closingTime')">
+                                                        <p-input-mask inputId="closing-time{{i}}-{{j}}" formControlName="closingTime" [invalid]="isInvalid(asFormGroup(openingHour), 'closingTime')" mask="99:99" fluid></p-input-mask>
+                                                    </app-input-frame>
+                                                </div>
+                                                <div class="col-span-1">
+                                                    <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteOpeningHour(day, j)" [rounded]="true" [outlined]="true" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                                <p-button label="Horaires" icon="pi pi-plus" size="small" variant="outlined" (click)="addOpeningHour(day)" />
+                            </p-card>
+                        </div>
+                    }
+                </div>
+                <p-button type="submit" label="Valider les horaires" styleClass="mt-8" [disabled]="!form.valid || submitted"></p-button>
+            </form>
+        }
+    </div>
+    <div>
+        <p-table #dt [value]="privateSessionClasses()" [rowHover]="true" dataKey="id">
+            <ng-template #caption>
+                <div class="flex items-center justify-between">
+                    <h5 class="m-0">Cours ({{privateSessionClasses().length}})</h5>
+                </div>
+            </ng-template>
+            <ng-template #header>
+                <tr>
+                    <th pSortableColumn="name" style="min-width: 8rem">
+                        Nom <p-sortIcon field="name" />
+                    </th>
+                    <th pSortableColumn="duration">
+                        Durée <p-sortIcon field="duration" />
+                    </th>
+                    <th pSortableColumn="price">
+                        Prix <p-sortIcon field="price" />
+                    </th>
+                    <th></th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-privateSessionClass>
+                <tr>
+                    <td>{{privateSessionClass.name}}</td>
+                    <td>{{privateSessionClass.duration}}</td>
+                    <td>{{privateSessionClass.price}}</td>
+                    <td>
+                        <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(privateSessionClass)" />
+                        <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(privateSessionClass)" />
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+        <p-button label="Ajouter un cours" styleClass="mt-8" (click)="onAddClass()"></p-button>
+    </div>
+</div>
+
+
+
+

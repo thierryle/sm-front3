@@ -36,6 +36,7 @@ export default [
             school: schoolResolver,
             user: userResolver
         },
+        runGuardsAndResolvers: 'always',
         children: [
             {
                 path: '',
@@ -76,6 +77,9 @@ export default [
             {
                 path: 'result',
                 component: Result
+                // resolve: {
+                //     bookingInfo: bookingInfoResolver
+                // }
             }
         ]
     }

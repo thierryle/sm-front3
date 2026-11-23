@@ -2,8 +2,8 @@ import {Component, inject} from '@angular/core';
 import {ActivatedRoute, Router} from "@angular/router";
 import {
     BirthdateVerificationDto,
-    BookListDto,
-    CartDto,
+    BookListDto, BookResultDto,
+    CartDto, ClassInstanceControllerService,
     EventControllerService,
     EventIdAndNbStudentsDto,
     LoginDto,
@@ -53,6 +53,7 @@ export class Connexion extends BaseForm {
     private securityService = inject(SecurityService);
     private stripeControllerService = inject(StripeControllerService);
     private eventControllerService = inject(EventControllerService);
+    private classInstanceControllerService = inject(ClassInstanceControllerService);
     private loginFormService = inject(LoginFormService);
 
     cart?: CartDto = this.router.currentNavigation()?.extras?.state?.['cart'];
@@ -186,7 +187,7 @@ export class Connexion extends BaseForm {
         } else if (this.event) {
             this.handleEvent();
         } else if (this.bookList) {
-            this.router.navigate([STRUCTURE_PATH, this.schoolId, 'subscription'], {state: {bookList: this.bookList}});
+            this.handleBookList();
         } else if (this.danceClasses) {
             this.router.navigate([STRUCTURE_PATH, this.schoolId, 'summary'], {state: {danceClasses: this.danceClasses}});
         } else {
@@ -204,6 +205,19 @@ export class Connexion extends BaseForm {
     private handleEvent() {
         this.eventControllerService.bookEvent(this.event!).subscribe((userState: string) => {
             this.router.navigate([STRUCTURE_PATH, this.schoolId, 'result'], {state: {userState: userState}});
+        });
+    }
+
+    private handleBookList() {
+        // On essaie de réserver, mais l'utilisateur n'a peut-être pas d'abonnement
+        this.classInstanceControllerService.bookClassInstances(this.bookList!).subscribe((result: BookResultDto) => {
+            console.log('bookResult', result);
+            if (result.noMoreSubscriptions === true && result.nbBookings === 0) {
+                // L'utilisateur n'avait pas d'abonnement
+                this.router.navigate([STRUCTURE_PATH, this.schoolId, 'subscription'], {state: {bookList: this.bookList}});
+            } else {
+                this.router.navigate([STRUCTURE_PATH, this.schoolId, 'result'], {state: {bookResult: result}});
+            }
         });
     }
 }

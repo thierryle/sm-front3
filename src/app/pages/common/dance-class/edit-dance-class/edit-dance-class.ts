@@ -43,10 +43,10 @@ import {PersonPipe} from "@/pipes/person-pipe";
     standalone: true
 })
 export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
-    roomControllerService = inject(RoomControllerService);
-    personControllerService = inject(PersonControllerService);
-    danceClassControllerService = inject(DanceClassControllerService);
-    danceClassFormService = inject(DanceClassFormService);
+    private roomControllerService = inject(RoomControllerService);
+    private personControllerService = inject(PersonControllerService);
+    private danceClassControllerService = inject(DanceClassControllerService);
+    private danceClassFormService = inject(DanceClassFormService);
 
     readonly daysOfWeek: CodeLabel[] = daysOfWeek;
 
@@ -57,7 +57,7 @@ export class EditDanceClass extends BaseEdit<DanceClassWithTeachersDto> {
     teachers?: Array<PersonDto>;
     minDate: Date = new Date();
 
-    // Formulaires
+    // Formulaire
     form: FormGroup = this.danceClassFormService.new(this.school()?.id, this.object());
 
     constructor() {

@@ -1,4 +1,4 @@
-<app-gradient-card title="Inscription chez {{school()?.name}}">
+<app-gradient-card title="Inscription chez {{school().name}}">
     @if (renewForm) {
         <form [formGroup]="renewForm" (ngSubmit)="renew()" style="min-width: 420px">
             @if (!person!.address) {
@@ -30,9 +30,9 @@
             }
 
             <!-- Règlement intérieur -->
-            @if (school()?.internalRegulations) {
+            @if (school().internalRegulations) {
                 <div class="mt-5">
-                    Veuillez prendre connaissance du <a style="text-decoration: underline" [href]="school()!.internalRegulations" target="_blank">règlement intérieur</a>.
+                    Veuillez prendre connaissance du <a style="text-decoration: underline" [href]="school().internalRegulations" target="_blank">règlement intérieur</a>.
                 </div>
             }
 

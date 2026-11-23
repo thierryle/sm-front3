@@ -52,12 +52,12 @@ export class EventDetail {
     inside: WritableSignal<boolean> = this.dialogConfig.data.inside;
     servicesAndTimes: WritableSignal<Array<EventServAndTimesDto>> = this.dialogConfig.data.servicesAndTimes;
 
-    imageData: string | undefined;
+    imageData = signal<string | undefined>(undefined);
     serviceForm: FormGroup | undefined;
     nbChecked: number = 0;
     hasServices: boolean = false;
 
-    teacherImageData = computed(() => this.event().teachers && this.event().teachers!.length > 0 ? `data:image/png;base64,${this.event().teachers![0].thumbnail!.data}` : undefined);
+    teacherImageData = computed(() => this.event().teachers && this.event().teachers!.length > 0 && this.event().teachers![0].thumbnail ? `data:image/png;base64,${this.event().teachers![0].thumbnail!.data}` : undefined);
     description = computed(() => this.event().description?.replace(/\n/g, '<br />'));
 
     constructor() {
@@ -115,7 +115,7 @@ export class EventDetail {
 
         this.imageControllerService.findImageByObjectId(undefined, this.event().id, undefined).subscribe((image: ImageDetailDto) => {
             if (image) {
-                this.imageData = `data:${image.contentType};base64,${image.data}`;
+                this.imageData.set(`data:${image.contentType};base64,${image.data}`);
             }
         });
 

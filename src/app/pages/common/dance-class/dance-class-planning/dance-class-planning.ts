@@ -124,7 +124,7 @@ export class DanceClassPlanning implements OnInit {
             subscriptionType: 'REPLAY',
             cartItems: [{
                 objectId: danceClass.id,
-                name: 'Replay de ' + danceClass.name + (danceClass.level ? ' ' + danceClass.level : ''),
+                name: `Replay de ${danceClass.name} ${danceClass.level}`,
                 quantity: 1
             }],
             successUrl: `/${STRUCTURE_PATH}/${this.school()!.id}/result/{CART_ID}/{SESSION_ID}`,

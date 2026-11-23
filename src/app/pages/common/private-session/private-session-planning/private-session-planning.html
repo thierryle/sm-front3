@@ -1,1 +1,118 @@
-<p>private-session-planning works!</p>
+<p-toast />
+<p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
+<div class="grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-center">
+    <!-- Navigation -->
+    <div class="flex justify-center md:justify-start">
+        <div class="inline-flex rounded-md shadow-sm" role="group">
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-l-md border border-blue-600 cursor-pointer"
+                mwlCalendarPreviousView
+                [view]="view"
+                [(viewDate)]="viewDate"
+                (viewDateChange)="closeOpenMonthViewDay()"
+            >
+                Précédent
+            </button>
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white hover:bg-gray-100 border-y border-gray-400 cursor-pointer"
+                mwlCalendarToday
+                [(viewDate)]="viewDate"
+            >
+                Aujourd'hui
+            </button>
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-r-md border border-blue-600 cursor-pointer"
+                mwlCalendarNextView
+                [view]="view"
+                [(viewDate)]="viewDate"
+                (viewDateChange)="closeOpenMonthViewDay()"
+            >
+                Suivant
+            </button>
+        </div>
+    </div>
+
+    <!-- Titre -->
+    <h3 class="text-xl font-semibold capitalize">
+        {{ viewDate | calendarDate:(view + 'ViewTitle'):'fr-FR' }}
+    </h3>
+
+    <!-- Choix de la vue -->
+    <div class="flex justify-center md:justify-end">
+        <div class="inline-flex rounded-md shadow-sm" role="group">
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium border border-blue-600 rounded-l-md cursor-pointer"
+                [ngClass]="view === CalendarView.Month ? 'bg-blue-800 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'"
+                (click)="setView(CalendarView.Month)"
+            >
+                Mois
+            </button>
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium border-y border-blue-600 cursor-pointer"
+                [ngClass]="view === CalendarView.Week ? 'bg-blue-800 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'"
+                (click)="setView(CalendarView.Week)"
+            >
+                Semaine
+            </button>
+            <button
+                type="button"
+                class="px-4 py-2 text-sm font-medium border border-blue-600 rounded-r-md cursor-pointer"
+                [ngClass]="view === CalendarView.Day ? 'bg-blue-800 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'"
+                (click)="setView(CalendarView.Day)"
+            >
+                Jour
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="mt-6">
+    @switch (view) {
+        @case (CalendarView.Month) {
+            <mwl-calendar-month-view
+                [viewDate]="viewDate"
+                [events]="events()"
+                [refresh]="refreshCalendar"
+                [activeDayIsOpen]="activeDayIsOpen"
+                (dayClicked)="dayClicked($event.day)"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)"
+                locale="fr-FR"
+            />
+        }
+        @case (CalendarView.Week) {
+            <mwl-calendar-week-view
+                [viewDate]="viewDate"
+                [events]="events()"
+                [refresh]="refreshCalendar"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)"
+                [weekStartsOn]="1"
+                (hourSegmentClicked)="hourSegmentClicked($event)"
+                locale="fr-FR"
+                [hourSegments]="60 / segmentDuration"
+                [dayStartHour]="minHour"
+                [dayEndHour]="maxHour"
+                (beforeViewRender)="beforeWeekViewRender($event)"
+
+            />
+        }
+        @case (CalendarView.Day) {
+            <mwl-calendar-day-view
+                [viewDate]="viewDate"
+                [events]="events()"
+                [refresh]="refreshCalendar"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)"
+                (hourSegmentClicked)="hourSegmentClicked($event)"
+                locale="fr-FR"
+            />
+        }
+    }
+</div>

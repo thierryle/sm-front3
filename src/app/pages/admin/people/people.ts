@@ -45,8 +45,8 @@ import {BaseList2} from "@/pages/common/base-list2";
     styleUrl: './people.scss'
 })
 export class People extends BaseList2<PersonDto> {
-    personControllerService = inject(PersonControllerService);
-    securityService = inject(SecurityService);
+    private personControllerService = inject(PersonControllerService);
+    private securityService = inject(SecurityService);
 
     // schools: Array<SchoolDetailDto> = this.route.snapshot.data['schools'];
     // readonly schools = input.required<Array<SchoolWithPricesDto>>();

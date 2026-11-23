@@ -45,10 +45,10 @@ import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
     styleUrl: './edit-person.scss',
 })
 export class EditPerson extends BaseEdit<PersonDetailDto> {
-    personControllerService = inject(PersonControllerService);
-    imageControllerService = inject(ImageControllerService);
-    danceClassControllerService = inject(DanceClassControllerService);
-    personFormService = inject(PersonFormService);
+    private personControllerService = inject(PersonControllerService);
+    private imageControllerService = inject(ImageControllerService);
+    private danceClassControllerService = inject(DanceClassControllerService);
+    private personFormService = inject(PersonFormService);
 
     readonly schoolRoles: CodeLabel[] = schoolRoles;
     readonly roles: CodeLabel[] = roles;

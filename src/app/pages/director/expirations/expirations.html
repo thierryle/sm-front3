@@ -22,7 +22,7 @@
             </div>
             <form [formGroup]="nbDaysMinForm!" (ngSubmit)="loadExpiredSubscriptions()" class="flex">
                 <app-input-frame for="nbDaysMin" label="Nb de jours min depuis la fin de l'abonnement" [invalid]="isInvalid(nbDaysMinForm!, 'nbDaysMin')">
-                    <p-inputnumber inputId="nbDaysMin" formControlName="nbDaysMin" [invalid]="isInvalid(nbDaysMinForm!, 'nbDaysMin')" [showButtons]="true" style="min-width: 25rem"></p-inputnumber>
+                    <p-inputnumber inputId="nbDaysMin" formControlName="nbDaysMin" [invalid]="isInvalid(nbDaysMinForm!, 'nbDaysMin')" [showButtons]="true" style="min-width: 20rem"></p-inputnumber>
                 </app-input-frame>
                 <p-button type="submit" label="Valider" class="ml-4" />
             </form>
@@ -84,7 +84,7 @@
             </div>
             <form [formGroup]="nbDaysLeftMaxForm!" (ngSubmit)="loadAlmostExpiredRegistrations()" class="flex">
                 <app-input-frame for="nbDaysLeftMax" label="Nb de jours restants max" [invalid]="isInvalid(nbDaysLeftMaxForm!, 'nbDaysLeftMax')">
-                    <p-inputnumber inputId="nbDaysLeftMax" formControlName="nbDaysLeftMax" [invalid]="isInvalid(nbDaysLeftMaxForm!, 'nbDaysLeftMax')" [showButtons]="true" style="min-width: 25rem"></p-inputnumber>
+                    <p-inputnumber inputId="nbDaysLeftMax" formControlName="nbDaysLeftMax" [invalid]="isInvalid(nbDaysLeftMaxForm!, 'nbDaysLeftMax')" [showButtons]="true" style="min-width: 20rem"></p-inputnumber>
                 </app-input-frame>
                 <p-button type="submit" label="Valider" class="ml-4" />
             </form>

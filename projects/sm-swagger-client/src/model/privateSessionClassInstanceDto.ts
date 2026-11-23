@@ -7,8 +7,8 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { PersonDto } from './personDto';
 import { PrivateSessionClassDto } from './privateSessionClassDto';
+import { NameDto } from './nameDto';
 
 
 /**
@@ -17,7 +17,7 @@ import { PrivateSessionClassDto } from './privateSessionClassDto';
 export interface PrivateSessionClassInstanceDto { 
     id?: number;
     privateSessionClass?: PrivateSessionClassDto;
-    student?: PersonDto;
+    student?: NameDto;
     date?: string;
 }
 

@@ -1,32 +1,14 @@
 <form [formGroup]="form">
     <div class="flex flex-col gap-6 mb-32 mt-2" style="height: 200px">
-<!--        <h6 class="!mb-0 !mt-1">Dates</h6>-->
         @if (noDate) {
             Aucune date disponible.
         } @else {
             Veuillez sélectionner les dates souhaitées :
             <app-input-frame for="date" label="Dates" [invalid]="isInvalid(form, 'date')">
-                <p-multiSelect inputId="date" [options]="danceClassDates" formControlName="date" [invalid]="isInvalid(form, 'address')"
+                <p-multiSelect inputId="date" [options]="danceClassDates()" formControlName="date" [invalid]="isInvalid(form, 'date')"
                                [filter]="false" [showToggleAll]="false" optionLabel="label" optionValue="value" class="w-full md:w-80">
                 </p-multiSelect>
             </app-input-frame>
         }
-<!--        <div formArrayName="dates">-->
-<!--            @for (date of dates.controls; track date; let i = $index) {-->
-<!--                <div [formGroupName]="i">-->
-<!--                    <div class="grid grid-cols-12 gap-4 mb-2">-->
-<!--                        <div class="col-span-6">-->
-<!--                            <app-input-frame for="date{{i}}" label="Date" [invalid]="isDateInvalid('date', i)">-->
-<!--                                <p-select formControlName="date" inputId="date{{i}}" [options]="danceClassDates" [invalid]="isDateInvalid('date', i)" fluid />-->
-<!--                            </app-input-frame>-->
-<!--                        </div>-->
-<!--                        <div class="col-span-1">-->
-<!--                            <p-button icon="pi pi-trash" aria-label="Supprimer" (click)="deleteDate(i)" [rounded]="true" [outlined]="true" />-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                </div>-->
-<!--            }-->
-<!--        </div>-->
-<!--        <p-button label="Ajouter une date de fermeture" (click)="addDate()" />-->
     </div>
 </form>

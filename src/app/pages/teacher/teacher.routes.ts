@@ -7,6 +7,9 @@ import {Students} from "@/pages/teacher/students/students";
 import {danceClassesAsTeacherResolver} from "@/pages/resolvers/dance-classes-as-teacher-resolver";
 import {schoolsAsRoleResolver} from "@/pages/resolvers/schools-as-role-resolver";
 import {PrivateSessions} from "@/pages/teacher/private-sessions/private-sessions";
+import {privateSessionClassInstancesResolver} from "@/pages/resolvers/private-session-class-instances-resolver";
+import {privateSessionsResolver} from "@/pages/resolvers/private-sessions-resolver";
+import {privateSessionClassesResolver} from "@/pages/resolvers/private-session-classes-resolver";
 
 export default [
     {
@@ -31,8 +34,6 @@ export default [
         resolve: {
             objects: danceClassesAsTeacherResolver,
             schools: schoolsAsRoleResolver
-            // objects: studentsResolver,
-            // danceClasses: danceClassesAsRoleResolver
         },
         data: {role: 'TEACHER'}
     },
@@ -40,7 +41,9 @@ export default [
         path: 'private-sessions',
         component: PrivateSessions,
         resolve: {
-            // objects: danceClassesAsTeacherResolver,
+            privateSessions: privateSessionsResolver,
+            privateSessionClasses: privateSessionClassesResolver,
+            privateSessionClassInstances: privateSessionClassInstancesResolver,
             schools: schoolsAsRoleResolver
         },
         data: {role: 'TEACHER'}

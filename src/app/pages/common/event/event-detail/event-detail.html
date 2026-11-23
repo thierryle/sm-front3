@@ -1,7 +1,7 @@
 <div class="grid grid-cols-12 gap-4">
     <div class="col-span-8">
-        @if (imageData) {
-            <img class="event-img" [src]="imageData" alt="Illustration" width="700" />
+        @if (imageData()) {
+            <img class="event-img" [src]="imageData()" alt="Illustration" width="700" />
         }
         <div [innerHTML]="description()" class="mt-3"></div>
 

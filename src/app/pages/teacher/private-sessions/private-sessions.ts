@@ -1,19 +1,22 @@
-import {Component, effect, inject, input, linkedSignal} from '@angular/core';
-import {Button} from "primeng/button";
-import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
+import {Component, computed, effect, inject, input, linkedSignal} from '@angular/core';
 import {Select} from "primeng/select";
 import {Toolbar} from "primeng/toolbar";
-import {SchoolWithPricesDto} from "../../../../../projects/sm-swagger-client/src";
-import {PersonControllerService, PrivateSessionControllerService, PrivateSessionDto} from "sm-swagger-client";
+import {
+    PrivateSessionClassControllerService,
+    PrivateSessionClassDto,
+    PrivateSessionClassInstanceControllerService,
+    PrivateSessionClassInstanceDto,
+    PrivateSessionControllerService,
+    PrivateSessionDto,
+    SchoolWithPricesDto
+} from "sm-swagger-client";
 import {FormsModule} from "@angular/forms";
-import {AnnualPlanning} from "@/pages/common/dance-class/annual-planning/annual-planning";
 import {Card} from "primeng/card";
-import {DanceClassPlanning} from "@/pages/common/dance-class/dance-class-planning/dance-class-planning";
-import {EventPlanning} from "@/pages/common/event/event-planning/event-planning";
-import {Pack} from "@/pages/common/pack/pack";
-import {PersonPipe} from "@/pipes/person-pipe";
 import {Tab, TabList, TabPanel, TabPanels, Tabs} from "primeng/tabs";
 import {PrivateSessionPlanning} from "@/pages/common/private-session/private-session-planning/private-session-planning";
+import {
+    PrivateSessionConfiguration
+} from "@/pages/common/private-session/private-session-configuration/private-session-configuration";
 
 @Component({
     selector: 'app-private-sessions',
@@ -21,38 +24,58 @@ import {PrivateSessionPlanning} from "@/pages/common/private-session/private-ses
         Select,
         Toolbar,
         FormsModule,
-        AnnualPlanning,
         Card,
-        DanceClassPlanning,
-        EventPlanning,
-        Pack,
-        PersonPipe,
         Tab,
         TabList,
         TabPanel,
         TabPanels,
         Tabs,
-        PrivateSessionPlanning
+        PrivateSessionPlanning,
+        PrivateSessionConfiguration
     ],
     templateUrl: './private-sessions.html',
     styleUrl: './private-sessions.scss',
 })
 export class PrivateSessions {
-    privateSessionControllerService = inject(PrivateSessionControllerService);
+    private privateSessionControllerService = inject(PrivateSessionControllerService);
+    private privateSessionClassControllerService = inject(PrivateSessionClassControllerService);
+    private privateSessionClassInstanceControllerService = inject(PrivateSessionClassInstanceControllerService);
 
     // Resolver
-    readonly schools = input.required<Array<SchoolWithPricesDto>>();
-    selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
+    schools = input.required<Array<SchoolWithPricesDto>>();
+    privateSessionsInput = input.required<Array<PrivateSessionDto>>({alias: 'privateSessions'});
+    privateSessions = linkedSignal(() => this.privateSessionsInput());
 
-    privateSession?: PrivateSessionDto;
+    privateSessionClassesInput = input.required<Array<PrivateSessionClassDto>>({alias: 'privateSessionClasses'});
+    privateSessionClasses = linkedSignal(() => this.privateSessionClassesInput());
+
+    privateSessionClassInstancesInput = input.required<Array<PrivateSessionClassInstanceDto>>({alias: 'privateSessionClassInstances'});
+    privateSessionClassInstances = linkedSignal(() => this.privateSessionClassInstancesInput());
+
+    selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
+    privateSession = computed(() => this.selectedSchool() ? this.privateSessions().find(session => session.school!.id === this.selectedSchool()!.id) : undefined);
+
     tabIndex: string = '0';
 
     constructor() {
         effect(() => {
-            this.privateSessionControllerService.findPrivateSessionsOfTeacherAndSchool(this.selectedSchool()!.id!).subscribe((result: PrivateSessionDto) => {
-                this.privateSession = result;
-            });
+            if (this.privateSession()) {
+                this.tabIndex = '0';
+            } else {
+                this.tabIndex = '1';
+            }
         });
     }
 
+    refresh() {
+        this.privateSessionControllerService.findPrivateSessionsOfTeacher().subscribe((result: Array<PrivateSessionDto>)=> {
+            this.privateSessions.set(result);
+        });
+        this.privateSessionClassControllerService.findPrivateSessionClassesByTeacher().subscribe((result: Array<PrivateSessionClassDto>) => {
+            this.privateSessionClasses.set(result);
+        });
+        this.privateSessionClassInstanceControllerService.findPrivateSessionClassInstances().subscribe((result: Array<PrivateSessionClassInstanceDto>) => {
+            this.privateSessionClassInstances.set(result);
+        });
+    }
 }

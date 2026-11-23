@@ -23,7 +23,6 @@ export abstract class BaseEditReturn<T> {
             if (save) {
                 this.submitted = true;
                 this.save().subscribe((result: T) => {
-                    console.log('Save result:', result);
                     this.submitted = false;
                     this.dialogRef.close(result);
                 });

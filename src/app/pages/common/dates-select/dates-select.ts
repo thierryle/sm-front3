@@ -1,15 +1,12 @@
-import {Component, inject, WritableSignal} from '@angular/core';
-import {DynamicDialogConfig, DynamicDialogRef} from "primeng/dynamicdialog";
-import {Observable, of, Subject, switchMap} from "rxjs";
+import {Component, inject, signal, WritableSignal} from '@angular/core';
+import {Observable, of} from "rxjs";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {
     BookListDto,
     BookResultDto,
     ClassInstanceControllerService,
     DanceClassControllerService,
-    DanceClassWithTeachersDto,
-    SubscriptionControllerService,
-    SubscriptionDto
+    DanceClassWithTeachersDto
 } from "sm-swagger-client";
 import {map} from "rxjs/operators";
 import {InputFrame} from "@/pages/common/input-frame/input-frame";
@@ -17,7 +14,6 @@ import {formatDate} from "@angular/common";
 import {MultiSelectModule} from "primeng/multiselect";
 import {UserPrincipal} from "@/security/user-principal";
 import {BookAction} from "@/pages/common/book-action";
-import TypeEnum = SubscriptionDto.TypeEnum;
 import {BaseEditReturn} from "@/pages/common/base-edit-return";
 
 interface DateWrapper {
@@ -38,16 +34,15 @@ interface DateWrapper {
     standalone: true
 })
 export class DatesSelect extends BaseEditReturn<BookAction>{
-    subscriptionControllerService = inject(SubscriptionControllerService);
-    danceClassControllerService = inject(DanceClassControllerService);
-    classInstanceControllerService = inject(ClassInstanceControllerService);
+    private danceClassControllerService = inject(DanceClassControllerService);
+    private classInstanceControllerService = inject(ClassInstanceControllerService);
 
     danceClass: WritableSignal<DanceClassWithTeachersDto> = this.dialogConfig.data.danceClass;
     user: WritableSignal<UserPrincipal | null> = this.dialogConfig.data.user;
 
     form: FormGroup;
     formBuilder = inject(FormBuilder);
-    danceClassDates: DateWrapper[] | undefined;
+    danceClassDates = signal<DateWrapper[]>([]);
     noDate: boolean = false;
 
     constructor() {
@@ -59,10 +54,10 @@ export class DatesSelect extends BaseEditReturn<BookAction>{
             const today = new Date();
             today.setHours(0, 0, 0);
             if (date >= today) {
-                this.danceClassDates = [{
+                this.danceClassDates.set([{
                     label: formatDate(date, 'dd/MM/yyyy', 'fr-FR'),
                     value: date
-                }];
+                }]);
             } else {
                 this.noDate = true;
             }
@@ -77,7 +72,7 @@ export class DatesSelect extends BaseEditReturn<BookAction>{
                 }))
             ).subscribe(dates => {
                 if (dates.length > 0) {
-                    this.danceClassDates = dates;
+                    this.danceClassDates.set(dates);
                 } else {
                     this.noDate = true;
                 }
@@ -101,38 +96,17 @@ export class DatesSelect extends BaseEditReturn<BookAction>{
             return of(bookAction);
         }
 
-        return this.subscriptionControllerService.findSubscriptionsOfUser().pipe(
-            switchMap((subscriptions: Array<SubscriptionDto>) => {
-                if (this.hasSubscriptionForDanceClass(subscriptions)) {
-                    return this.classInstanceControllerService.bookClassInstances(bookList).pipe(
-                        map((bookResult: BookResultDto) => {
-                            bookAction.bookResult = bookResult;
-                            return bookAction;
-                        })
-                    );
-                } else {
+        return this.classInstanceControllerService.bookClassInstances(bookList).pipe(
+            map((bookResult: BookResultDto) => {
+                if (bookResult.noMoreSubscriptions === true && bookResult.nbBookings === 0) {
                     // L'utilisateur n'a pas suffisamment de crédit
                     bookAction.bookList = bookList;
-                    return of(bookAction);
+                    return bookAction;
                 }
-            }
-        ));
-    }
-
-    /**
-     * Indique si l'utilisateur possède l'abonnement adéquat pour le cours choisi.
-     * @param subscriptions
-     */
-    private hasSubscriptionForDanceClass(subscriptions: Array<SubscriptionDto>): boolean {
-        if (!subscriptions || subscriptions.length === 0) {
-            return false;
-        }
-        if (this.danceClass().online) {
-            return subscriptions.some(subscription => subscription.school!.id === this.danceClass().school!.id
-                && (subscription.type === TypeEnum.NumberOnline || subscription.type === TypeEnum.TrialOnline));
-        }
-        return subscriptions.some(subscription => subscription.school!.id === this.danceClass().school!.id
-            && (subscription.type === TypeEnum.Number || subscription.type === TypeEnum.Trial));
+                bookAction.bookResult = bookResult;
+                return bookAction;
+            })
+        );
     }
 
     private toBean(): BookListDto {

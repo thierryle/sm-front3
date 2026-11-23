@@ -3,24 +3,20 @@
         <ng-template #subtitle>Vos réservations</ng-template>
         @if (validationSuccess) {
             <!-- Paiement -->
-            <p>Le paiement a &eacute;t&eacute; r&eacute;alis&eacute; avec succ&egrave;s.</p>
-            <p><strong>R&eacute;capitulatif</strong></p>
-            <hr />
-            Ecole : {{cart!.school!.name}}<br />
-            {{cart!.cartItems![0].name}} : {{cart!.cartItems![0].amount}} &euro;<br />
-            @if (cart!.administrationFee && cart!.administrationFee > 0) {
-                Frais d'adh&eacute;sion : {{cart!.administrationFee}} &euro;<br />
+            <p>Le paiement a été réalisé avec succès.</p>
+            <h6>Récapitulatif</h6>
+            Ecole : {{cart()!.school!.name}}<br />
+            {{cart()!.cartItems![0].name}} : {{cart()!.cartItems![0].amount}} &euro;<br />
+            @if (cart()!.administrationFee && cart()!.administrationFee! > 0) {
+                Frais d'adhésion : {{cart()!.administrationFee}} &euro;<br />
             }
-            Total : {{cart!.amount}} &euro;
+            Total : {{cart()!.amount}} &euro;
         } @else if (userState) {
             <!-- Réservation d'un événement -->
             @switch (userState) {
                 @case ("REGISTERED") {
                     <p-message severity="success">Vous avez bien été inscrit.</p-message>
                 }
-<!--                @case ("REGISTERED_SERVICE") {-->
-<!--                    <p-message severity="success">Vous avez bien été inscrit.</p-message>-->
-<!--                }-->
                 @case ("WAITING_LIST") {
                     <p-message severity="warn">Vous êtes inscrit en liste d'attente.</p-message>
                 }
@@ -38,11 +34,41 @@
                 <p-message severity="warn">Vous avez déjà réservé ce(s) cours.</p-message>
             }
         }
+        @if (bookingInfo()) {
+            @if (bookingInfo()!.classInstances && bookingInfo()!.classInstances!.length > 0) {
+                <h6>Mes cours</h6>
+                <ul style="list-style-type: square; padding-inline-start: 40px;">
+                    @for (classInstance of bookingInfo()!.classInstances; track classInstance.id) {
+                        <li>{{classInstance.danceClass! | danceClass2:'name level'}} le {{classInstance.date | date:'dd/MM/yyyy'}}</li>
+                    }
+                </ul>
+            }
+            @if (bookingInfo()!.registrations && bookingInfo()!.registrations!.length > 0) {
+                <h6 class="mt-3">Mes événements</h6>
+                <ul style="list-style-type: square; padding-inline-start: 40px;">
+                    @for (registration of bookingInfo()!.registrations; track registration) {
+                        <li>
+                            {{registration.event?.name}} le {{registration.event?.startDate | date:'dd/MM/yyyy HH:mm'}}
+                            @if (registration.status === 'PENDING') {
+                                (liste d'attente)
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+            @if (bookingInfo()!.subscriptions && bookingInfo()!.subscriptions!.length > 0) {
+                <h6 class="mt-3">Mes abonnements</h6>
+                <ul style="list-style-type: square; padding-inline-start: 40px;">
+                    @for (subscription of bookingInfo()!.subscriptions; track subscription.id) {
+                        <li>{{subscription.type! | subscriptionType}} ({{subscription.number}}) chez {{subscription.school?.name}}</li>
+                    }
+                </ul>
+            }
+        }
         <ng-template #footer>
             <div class="flex gap-4 mt-1">
-<!--                <p-button label="Save" class="w-full" styleClass="w-full" />-->
-                @if (schoolId) {
-                    <a [routerLink]="'/' + structurePath + '/' + schoolId" pButton>
+                @if (schoolId()) {
+                    <a [routerLink]="'/' + structurePath + '/' + schoolId()" pButton>
                         <span pButtonLabel>Faire une autre réservation</span>
                     </a>
                 }

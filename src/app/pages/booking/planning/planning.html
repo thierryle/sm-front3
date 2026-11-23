@@ -26,9 +26,10 @@
                                         @if (hasRegistrationOnlyPrices()) {
                                             <div class="text-right mb-2">
                                                 @if (nbDaysLeft() && nbDaysLeft() <= 30 && nbDaysLeft() > 0) {
-                                                    Votre adhésion expire bientôt. Vous pouvez renouveler votre adhésion <a class="text-primary" [routerLink]="['../register-with-fee']">en cliquant ici</a>
+                                                    Votre adhésion expire bientôt. Vous pouvez renouveler votre adhésion <a class="text-primary" routerLink="register-with-fee">en cliquant ici</a>
                                                 } @else if (!nbDaysLeft() || nbDaysLeft() <= 0) {
-                                                    Pour adhérer à l'association et bénéficier du tarif adhérent, <a class="text-primary" [routerLink]="['../register-with-fee']">cliquez ici</a>
+<!--                                                    Pour adhérer à l'association et bénéficier du tarif adhérent, <a class="text-primary" [routerLink]="['../register-with-fee']">cliquez ici</a>-->
+                                                    Pour adhérer à l'association et bénéficier du tarif adhérent, <a class="text-primary" routerLink="register-with-fee">cliquez ici</a>
                                                 }
                                             </div>
                                         }

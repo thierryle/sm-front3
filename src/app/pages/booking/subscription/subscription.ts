@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, inject, input, OnInit, signal} from '@angular/core';
 import {
     BookListDto,
     CartDto,
@@ -11,16 +11,16 @@ import {
     SessionIdDto,
     StripeControllerService
 } from "sm-swagger-client";
-import {ActivatedRoute, Router} from "@angular/router";
 import {FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
 import {InputFrame} from "@/pages/common/input-frame/input-frame";
 import {Select} from "primeng/select";
 import {Button} from "primeng/button";
 import {Card} from "primeng/card";
 import {ReferentielService, STRUCTURE_PATH} from "@/services/referentiel-service";
-import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 import {Checkbox} from "primeng/checkbox";
+import {BaseForm} from "@/pages/common/base-form";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 
 interface Price {
     id: number,
@@ -44,26 +44,32 @@ interface Price {
     styleUrl: './subscription.scss',
     standalone: true
 })
-export class Subscription {
-    private router = inject(Router);
-    private route = inject(ActivatedRoute);
+export class Subscription extends BaseForm implements OnInit {
+    // private router = inject(Router);
+    // private route = inject(ActivatedRoute);
     private danceClassControllerService = inject(DanceClassControllerService);
     private stripeControllerService = inject(StripeControllerService);
     private referentielService = inject(ReferentielService);
 
-    school = signal<SchoolWithPricesAndClosedDatesDto>(this.route.parent!.snapshot.data['school']);
-    bookList: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
+    // school = signal<SchoolWithPricesAndClosedDatesDto>(this.route.parent!.snapshot.data['school']);
+    // bookList: BookListDto = this.router.currentNavigation()?.extras?.state?.['bookList'];
+    school = input.required<SchoolWithPricesAndClosedDatesDto>();
+    bookList: BookListDto = history.state?.['bookList'];
 
     danceClasses?: Array<DanceClassWithTeachersDto>;
     danceClassPrices?: DanceClassPricesDto;
     prices?: Array<Price>;
 
-    form: FormGroup;
+    form?: FormGroup;
     formBuilder = inject(FormBuilder);
-    submitted: boolean = false;
+    // submitted: boolean = false;
     isTrial = signal<boolean>(true);
 
-    constructor() {
+    // constructor() {
+    //     super();
+    // }
+
+    ngOnInit(): void {
         if (this.bookList) {
             this.danceClassControllerService.getDanceClassAdministrationFee(this.bookList.danceClassId).subscribe((result: DanceClassPricesDto) => {
                 this.prices = result.prices!.map(price => ({
@@ -87,21 +93,13 @@ export class Subscription {
     }
 
     validate() {
-        if (this.form.valid) {
-            const priceId: number = this.form.get('price')!.value.id;
+        if (this.form!.valid) {
+            const priceId: number = this.form!.get('price')!.value.id;
             const seletedPrice: PriceDto | undefined = this.danceClassPrices!.prices!.find(price => price.id === priceId);
             if (seletedPrice) {
                 this.prepareCardPayment(seletedPrice);
             }
         }
-    }
-
-    isInvalid(form: FormGroup, controlName: string): boolean {
-        const control = form.get(controlName);
-        if (!control) {
-            return false;
-        }
-        return control.invalid && (control.touched || this.submitted);
     }
 
     private prepareCardPayment(selectedPrice: PriceDto) {
@@ -136,7 +134,7 @@ export class Subscription {
         }
 
         this.stripeControllerService.createSession(cartDto).subscribe((sessionIdDto: SessionIdDto) => {
-            console.log('URL Stripe : ' + sessionIdDto.url);
+            // console.log('URL Stripe : ' + sessionIdDto.url);
             window.location.href = sessionIdDto.url!;
         });
     }

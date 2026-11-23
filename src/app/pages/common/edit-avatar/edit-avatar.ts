@@ -12,7 +12,6 @@ import {Subject} from "rxjs";
     imports: [
         FileUpload,
         Button,
-        NgForOf,
         ImageCropperComponent
     ],
     templateUrl: './edit-avatar.html',

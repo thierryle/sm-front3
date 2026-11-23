@@ -1,4 +1,4 @@
-import {Component, computed, inject} from '@angular/core';
+import {Component, computed, inject, input} from '@angular/core';
 import {ActivatedRoute} from "@angular/router";
 import {SecurityService} from "@/security/security-service";
 import {
@@ -59,7 +59,9 @@ export class RegisterWithFee extends BaseForm{
     // Resolver
     // school: SchoolWithPricesAndClosedDatesDto = this.route.parent!.snapshot.data['school'];
     // prices: PriceDto[] | undefined;
-    school = toSignal(this.route.parent!.data.pipe(map(data => data['school'] as SchoolWithPricesAndClosedDatesDto)));
+    // school = toSignal(this.route.parent!.data.pipe(map(data => data['school'] as SchoolWithPricesAndClosedDatesDto)));
+    user = input<UserPrincipal | null>(null);
+    school = input.required<SchoolWithPricesAndClosedDatesDto>();
     prices = computed(() => this.school()?.prices?.filter(price => price.subscriptionType === 'REGISTRATION_ONLY'));
     renewPrices = computed(() => this.school()?.prices?.filter(price => (price.newcomer === undefined || !price.newcomer) && price.subscriptionType === 'REGISTRATION_ONLY'));
 
@@ -67,15 +69,14 @@ export class RegisterWithFee extends BaseForm{
     renewForm: FormGroup | undefined;
     authError: boolean = false;
 
-    user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
+    // user: UserPrincipal | null = this.route.parent!.snapshot.data['user'];
     person: PersonDetailDto | undefined;
-
 
     readonly genders: CodeLabel[] = genders;
 
     constructor() {
         super();
-        if (this.user) {
+        if (this.user()) {
             this.personControllerService.findConnectedPerson().subscribe((person: PersonDetailDto)=> {
                 this.person = person;
                 this.renewForm = this.registrationFormService.newRenew(person);

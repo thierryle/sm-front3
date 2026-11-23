@@ -24,12 +24,11 @@ import {Footer} from "@/pages/common/footer/footer";
 import {Toast} from "primeng/toast";
 import {Image} from "primeng/image";
 import {SendMail} from "@/pages/common/send-mail/send-mail";
-import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurator";
 
 @Component({
     selector: 'app-topbar',
     standalone: true,
-    imports: [RouterModule, CommonModule, StyleClassModule, Button, Avatar, Toast, Image, AppFloatingConfigurator],
+    imports: [RouterModule, CommonModule, StyleClassModule, Button, Avatar, Toast, Image],
     providers: [DialogService, MessageService],
     template: `
     <p-toast />
@@ -87,7 +86,7 @@ import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurat
 <!--                    </button>-->
 <!--                    <app-configurator />-->
 <!--                </div>-->
-                <app-floating-configurator [float]="false" [hidden]="true" />
+<!--                <app-floating-configurator [float]="false" [hidden]="true" />-->
             </div>
 
             <button class="layout-topbar-menu-button layout-topbar-action" pStyleClass="@next" enterFromClass="hidden" enterActiveClass="animate-scalein" leaveToClass="hidden" leaveActiveClass="animate-fadeout" [hideOnOutsideClick]="true">

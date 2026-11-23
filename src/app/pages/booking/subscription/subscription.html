@@ -1,36 +1,38 @@
 <div class="pt-8 md:px-64">
     <p-card header="Abonnement">
         <div class="md:px-64 py-4">
-            <form [formGroup]="form" (ngSubmit)="validate()">
-                @if (!bookList) {
-                    <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(form, 'danceClass')" class="mb-4">
-                        <p-select formControlName="danceClassId" inputId="danceClassId" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClassId')" optionValue="id" fluid (onChange)="onDanceClassChange($event.value)">
-                            <ng-template #item let-danceClass>
-                                {{danceClass | danceClass2:'name level place'}}
-                            </ng-template>
-                            <ng-template #selectedItem let-danceClass>
-                                {{danceClass | danceClass2:'name level place'}}
-                            </ng-template>
-                        </p-select>
-                    </app-input-frame>
-                }
-                @if (prices) {
-                    <app-input-frame for="price" label="Abonnement" [invalid]="isInvalid(form, 'price')">
-                        <p-select formControlName="price" inputId="price" [options]="prices" [invalid]="isInvalid(form, 'price')" optionLabel="name" fluid (onChange)="onPriceChange($event.value)" />
-                    </app-input-frame>
-                }
-                @if (danceClassPrices && danceClassPrices!.administrationFee && danceClassPrices!.administrationFee! > 0 && !isTrial()) {
-                    <p>+ Frais d'adhésion : {{danceClassPrices!.administrationFee}} &euro;</p>
-                }
-                @if (school().cgvAddress) {
-                    <div class="mt-4">
-                        <p-checkbox formControlName="cgvChecked" inputId="cgv" [binary]="true" />
-                        <label for="cgvChecked" class="ml-2">En cochant cette case, vous acceptez les <a [href]="school().cgvAddress" target="_blank" style="text-decoration: underline">conditions générales de vente</a>.</label>
-                    </div>
-                }
+            @if (form) {
+                <form [formGroup]="form" (ngSubmit)="validate()">
+                    @if (!bookList) {
+                        <app-input-frame for="danceClassId" label="Cours" [invalid]="isInvalid(form, 'danceClass')" class="mb-4">
+                            <p-select formControlName="danceClassId" inputId="danceClassId" [options]="danceClasses" [invalid]="isInvalid(form, 'danceClassId')" optionValue="id" fluid (onChange)="onDanceClassChange($event.value)">
+                                <ng-template #item let-danceClass>
+                                    {{danceClass | danceClass2:'name level place'}}
+                                </ng-template>
+                                <ng-template #selectedItem let-danceClass>
+                                    {{danceClass | danceClass2:'name level place'}}
+                                </ng-template>
+                            </p-select>
+                        </app-input-frame>
+                    }
+                    @if (prices) {
+                        <app-input-frame for="price" label="Abonnement" [invalid]="isInvalid(form, 'price')">
+                            <p-select formControlName="price" inputId="price" [options]="prices" [invalid]="isInvalid(form, 'price')" optionLabel="name" fluid (onChange)="onPriceChange($event.value)" />
+                        </app-input-frame>
+                    }
+                    @if (danceClassPrices && danceClassPrices!.administrationFee && danceClassPrices!.administrationFee! > 0 && !isTrial()) {
+                        <p>+ Frais d'adhésion : {{danceClassPrices!.administrationFee}} &euro;</p>
+                    }
+                    @if (school().cgvAddress) {
+                        <div class="mt-4">
+                            <p-checkbox formControlName="cgvChecked" inputId="cgv" [binary]="true" />
+                            <label for="cgvChecked" class="ml-2">En cochant cette case, vous acceptez les <a [href]="school().cgvAddress" target="_blank" style="text-decoration: underline">conditions générales de vente</a>.</label>
+                        </div>
+                    }
 
-                <p-button type="submit" [disabled]="!form!.valid || submitted" label="Valider" styleClass="mt-8" fluid></p-button>
-            </form>
+                    <p-button type="submit" [disabled]="!form!.valid || submitted" label="Valider" styleClass="mt-8" fluid></p-button>
+                </form>
+            }
         </div>
     </p-card>
 </div>

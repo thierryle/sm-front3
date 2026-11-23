@@ -2,9 +2,6 @@ import {Component, inject, input} from '@angular/core';
 import {ActivatedRoute, RouterLink, RouterOutlet} from "@angular/router";
 import {ButtonDirective, ButtonLabel} from "primeng/button";
 import {Ripple} from "primeng/ripple";
-import {StyleClass} from "primeng/styleclass";
-import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurator";
-import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
 import {SchoolWithPricesAndClosedDatesDto} from "sm-swagger-client";
 import {Image} from "primeng/image";
@@ -19,7 +16,6 @@ import {STRUCTURE_PATH} from "@/services/referentiel-service";
         ButtonDirective,
         Ripple,
         RouterLink,
-        AppFloatingConfigurator,
         ButtonLabel,
         Image,
         ProgressSpinner

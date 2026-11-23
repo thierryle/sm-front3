@@ -18,7 +18,6 @@ export interface DanceClassesOfADay {
     danceClasses: Array<DanceClassWithTeachersDto>;
 }
 
-
 @Injectable({
   providedIn: 'root'
 })

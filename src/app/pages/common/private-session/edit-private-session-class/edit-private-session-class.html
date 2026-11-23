@@ -1,0 +1,36 @@
+<form [formGroup]="form">
+    <div class="flex flex-col gap-6 mb-32 mt-2">
+        <!-- Nom et salle -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="name" label="Nom" [invalid]="isInvalid(form, 'name')">
+                    <input type="text" pInputText id="name" formControlName="name" [invalid]="isInvalid(form, 'name')" fluid />
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="roomId" label="Salle" [invalid]="isInvalid(form, 'roomId')" [errors]="getError(form, 'roomId')">
+                    <p-select formControlName="roomId" inputId="roomId" [options]="rooms()" [invalid]="isInvalid(form, 'roomId')" optionLabel="name" optionValue="id" [showClear]="true" fluid />
+                </app-input-frame>
+            </div>
+        </div>
+
+        <!-- Durée et prix -->
+        <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-6">
+                <app-input-frame for="price" label="Prix" [invalid]="isInvalid(form, 'price')">
+                    <p-inputnumber inputId="price" formControlName="price" [invalid]="isInvalid(form, 'price')" mode="decimal" [showButtons]="true" suffix=" €" [minFractionDigits]="0" [maxFractionDigits]="2" fluid></p-inputnumber>
+                </app-input-frame>
+            </div>
+            <div class="col-span-6">
+                <app-input-frame for="duration" label="Durée" [invalid]="isInvalid(form, 'duration')">
+                    <p-inputnumber inputId="duration" formControlName="duration" [invalid]="isInvalid(form, 'duration')" [showButtons]="true" fluid></p-inputnumber>
+                </app-input-frame>
+            </div>
+        </div>
+
+        <!-- Informations -->
+        <app-input-frame for="infoEmail" label="Information à envoyer à la réservation" [invalid]="isInvalid(form, 'infoEmail')">
+            <textarea pInputText id="infoEmail" formControlName="infoEmail" [invalid]="isInvalid(form, 'infoEmail')" fluid></textarea>
+        </app-input-frame>
+    </div>
+</form>

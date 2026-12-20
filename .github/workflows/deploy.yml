@@ -40,7 +40,7 @@ jobs:
               run: npx ng build sm-swagger-client
 
             - name: Build Angular application
-              run: npx ng build sm-front3 --configuration production --base-href="/${{ github.event.repository.name }}/"
+              run: npx ng build sakai-ng --configuration production --base-href="/${{ github.event.repository.name }}/"
 
             - name: Locate Angular output
               id: output

@@ -1,0 +1,60 @@
+name: Deploy Angular 21 to GitHub Pages
+
+on:
+    push:
+        branches:
+            - master
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build Angular
+              run: npm run build -- --configuration production --base-href="/${{ github.event.repository.name }}/"
+
+            - name: Locate Angular output
+              id: output
+              run: |
+                  INDEX=$(find dist -name index.html -print -quit)
+                  if [ -z "$INDEX" ]; then
+                    echo "Angular build output not found"
+                    exit 1
+                  fi
+                  echo "path=$(dirname "$INDEX")" >> "$GITHUB_OUTPUT"
+
+            - name: Upload artifact
+              uses: actions/upload-pages-artifact@v3
+              with:
+                  path: ${{ steps.output.outputs.path }}
+
+    deploy:
+        needs: build
+        runs-on: ubuntu-latest
+
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+
+        steps:
+            - name: Deploy
+              id: deployment
+              uses: actions/deploy-pages@v4

@@ -1,11 +1,11 @@
-import { Routes } from '@angular/router';
-import { AppLayout } from '@/layout/component/app.layout';
-import { Dashboard } from '@/pages/dashboard/dashboard';
-import { Notfound } from '@/pages/notfound/notfound';
+import {Routes} from '@angular/router';
+import {AppLayout} from '@/layout/component/app.layout';
+import {Notfound} from '@/pages/notfound/notfound';
 import {authGuard} from "@/security/auth-guard";
 import {roleGuard} from "@/security/role-guard";
 import {Error} from "@/pages/common/error/error";
-import {Profile} from "@/pages/profile/profile";
+import {Landing} from "@/pages/landing/landing";
+import {homeResolver} from "@/pages/resolvers/home-resolver";
 
 export const appRoutes: Routes = [
     {
@@ -13,8 +13,18 @@ export const appRoutes: Routes = [
         canActivate: [authGuard],
         component: AppLayout,
         children: [
-            { path: '', component: Dashboard },
-            { path: 'pages', loadChildren: () => import('./app/pages/pages.routes') },
+            // { path: '', component: Dashboard },
+            // { path: '', component: Landing },
+            {
+                path: '',
+                component: Landing,
+                resolve: {
+                    home: homeResolver
+                }
+            },
+            {
+                path: 'pages',
+                loadChildren: () => import('./app/pages/pages.routes') },
             {
                 path: 'admin',
                 canActivate: [roleGuard],
@@ -38,10 +48,6 @@ export const appRoutes: Routes = [
                 canActivate: [roleGuard],
                 data: {role: 'STUDENT'},
                 loadChildren: () => import('./app/pages/student/student.routes')
-            },
-            {
-                path: 'profile',
-                component: Profile
             }
         ]
     },

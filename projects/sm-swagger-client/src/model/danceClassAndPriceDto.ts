@@ -7,15 +7,15 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { DanceClassDto } from './danceClassDto';
 import { PriceDto } from './priceDto';
+import { DanceClassWithTeachersDto } from './danceClassWithTeachersDto';
 
 
 /**
  * Un cours et son prix
  */
 export interface DanceClassAndPriceDto { 
-    danceClass?: DanceClassDto;
+    danceClass?: DanceClassWithTeachersDto;
     price?: PriceDto;
     rank?: number;
 }

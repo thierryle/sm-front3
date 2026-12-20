@@ -1,8 +1,8 @@
 import {Component, effect, inject, input, signal} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {SecurityService} from "@/security/security-service";
 import {UserPrincipal} from "@/security/user-principal";
-import {PersonAndDanceClassesDto, SchoolDetailDto} from "sm-swagger-client";
+import {PersonAndDanceClassesDto, SchoolDetailDto, SchoolWithPricesDto} from "sm-swagger-client";
 import {Card} from "primeng/card";
 import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
 import {Button} from "primeng/button";
@@ -10,7 +10,6 @@ import {Toolbar} from "primeng/toolbar";
 import {SIZE_MD, STRUCTURE_PATH} from "@/services/referentiel-service";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {SelectSchool} from "@/pages/common/school/select-school/select-school";
-import {SchoolWithPricesDto} from "sm-swagger-client";
 import {Subject} from "rxjs";
 import {Footer} from "@/pages/common/footer/footer";
 import {PersonPipe} from "@/pipes/person-pipe";
@@ -30,10 +29,9 @@ import {PersonPipe} from "@/pipes/person-pipe";
     standalone: true
 })
 export class StudentDanceClasses {
-    route = inject(ActivatedRoute);
-    router = inject(Router);
-    dialogService = inject(DialogService);
-    securityService = inject(SecurityService);
+    private router = inject(Router);
+    private dialogService = inject(DialogService);
+    private securityService = inject(SecurityService);
 
     user: UserPrincipal | null = this.securityService.getStoredUser();
     userAndDanceClasses?: PersonAndDanceClassesDto;
@@ -41,7 +39,6 @@ export class StudentDanceClasses {
 
     // Resolvers
     schools = input.required<Array<SchoolDetailDto>>();
-    // bookableSchoolsWithAnnual: Array<SchoolDetailDto> = this.route.snapshot.data['bookableSchoolsWithAnnual'];
     peopleAndDanceClasses = input.required<Array<PersonAndDanceClassesDto>>();
 
     constructor() {
@@ -54,13 +51,6 @@ export class StudentDanceClasses {
                 }
             });
         });
-        // (this.route.snapshot.data['peopleAndDanceClasses'] as Array<PersonAndDanceClassesDto>).forEach((personAndDanceClasses: PersonAndDanceClassesDto) => {
-        //     if (personAndDanceClasses.person!.id === this.user!.id) {
-        //         this.userAndDanceClasses = personAndDanceClasses;
-        //     } else {
-        //         this.childrenAndDanceClasses.push(personAndDanceClasses);
-        //     }
-        // });
     }
 
     onRegister() {

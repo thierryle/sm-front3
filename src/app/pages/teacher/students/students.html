@@ -75,8 +75,7 @@
             <td>{{student.email}}</td>
             <td>{{student.phoneNumber}}</td>
             <td>
-                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(student)" />
-                <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(student)" />
+                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(student)" title="Modifier" />
             </td>
         </tr>
     </ng-template>

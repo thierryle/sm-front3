@@ -10,7 +10,6 @@ import {
     PersonDto,
     SchoolWithPricesDto
 } from "sm-swagger-client";
-import {DanceClassPipe} from "@/pipes/dance-class-pipe";
 import {Button} from "primeng/button";
 import {ConfirmDialog} from "primeng/confirmdialog";
 import {IconField} from "primeng/iconfield";
@@ -28,18 +27,6 @@ import {EditStudent} from "@/pages/common/person/edit-student/edit-student";
 import {Footer} from "@/pages/common/footer/footer";
 import {SendMail} from "@/pages/common/send-mail/send-mail";
 
-export interface Student {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email?: string;
-    phoneNumber?: string;
-    gender?: string;
-    schoolName?: string;
-    danceClassId?: number;
-    danceClassName?: string;
-}
-
 @Component({
     selector: 'app-students',
     imports: [
@@ -55,14 +42,14 @@ export interface Student {
         FormsModule,
         DanceClass2Pipe
     ],
-    providers: [DialogService, MessageService, ConfirmationService, DanceClassPipe],
+    providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './students.html',
     styleUrl: './students.scss',
     standalone: true
 })
 export class Students extends BaseList2<DanceClassWithStudentsDto> {
-    personControllerService = inject(PersonControllerService);
-    danceClassControllerService = inject(DanceClassControllerService);
+    private personControllerService = inject(PersonControllerService);
+    private danceClassControllerService = inject(DanceClassControllerService);
 
     selectedDanceClass = signal<DanceClassWithStudentsDto | undefined>(undefined);
     filteredDanceClasses = signal<Array<DanceClassWithStudentsDto>>([]);
@@ -78,32 +65,6 @@ export class Students extends BaseList2<DanceClassWithStudentsDto> {
             this.filteredDanceClasses.set(this.filterDanceClass(this.objects(), this.selectedSchool()));
         });
     }
-
-    // onCreate() {
-    //     const dialogRef: DynamicDialogRef | null = this.dialogService.open(EditPerson, {
-    //         data: {
-    //             object: signal<PersonDetailDto | undefined>(undefined),
-    //             schools: this.schools,
-    //             submit: new Subject<boolean>(),
-    //             valid: signal<boolean>(false),
-    //             tab: signal<EditTab>(EditTab.Infos),
-    //             role: signal<string>('DIRECTOR')
-    //         },
-    //         focusOnShow: false,
-    //         width: SIZE_MD,
-    //         templates: {
-    //             header: HeaderPerson,
-    //             footer: Footer
-    //         }
-    //     });
-    //
-    //     dialogRef?.onClose.subscribe((updated: boolean) => {
-    //         if (updated) {
-    //             this.messageService.add({severity: 'success', summary: 'Ajout', detail: 'L\'ajout a été effectué avec succès'});
-    //             this.refresh();
-    //         }
-    //     });
-    // }
 
     onGlobalFilter(table: Table, event: Event) {
         table.filterGlobal((event.target as HTMLInputElement).value, 'contains');
@@ -136,20 +97,6 @@ export class Students extends BaseList2<DanceClassWithStudentsDto> {
                     this.refresh();
                 }
             });
-        });
-    }
-
-    onDelete(student: Student) {
-        this.confirmationService.confirm({
-            message: `Etes-vous sûr de vouloir retirer ${student.firstName} ${student.lastName} du cours de ${student.danceClassName} ?`,
-            header: 'Suppression',
-            icon: 'pi pi-exclamation-triangle',
-            accept: () => {
-                this.danceClassControllerService.deleteStudent(student.danceClassId!, student.id).subscribe(() => {
-                    this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                    this.refresh();
-                });
-            }
         });
     }
 

@@ -45,6 +45,11 @@
                                         <app-pack [school]="school()"></app-pack>
                                     </p>
                                 }
+                                @case ('PRIVATE') {
+                                    <p class="m-0 px-16">
+                                        <app-private-session-booking [school]="school()" [privateSessions]="privateSessions()"></app-private-session-booking>
+                                    </p>
+                                }
                             }
                         </p-tabpanel>
                     }

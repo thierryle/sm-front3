@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {Component, effect, inject, input, linkedSignal, signal} from '@angular/core';
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {ConfirmationService, MessageService} from "primeng/api";
 import {Button} from "primeng/button";
@@ -16,6 +16,7 @@ import {Footer} from "@/pages/common/footer/footer";
 import {EditSubscription} from "@/pages/common/subscription/edit-subscription/edit-subscription";
 import {DatePipe} from "@angular/common";
 import {SubscriptionTypePipe} from "@/pipes/subscription-type-pipe";
+import {PersonPipe} from "@/pipes/person-pipe";
 
 @Component({
     selector: 'app-director-subscriptions',
@@ -28,7 +29,8 @@ import {SubscriptionTypePipe} from "@/pipes/subscription-type-pipe";
         Toast,
         ConfirmDialog,
         DatePipe,
-        SubscriptionTypePipe
+        SubscriptionTypePipe,
+        PersonPipe
     ],
     providers: [DialogService, MessageService, ConfirmationService],
     templateUrl: './director-subscriptions.html',
@@ -36,23 +38,24 @@ import {SubscriptionTypePipe} from "@/pipes/subscription-type-pipe";
     standalone: true
 })
 export class DirectorSubscriptions {
-    subscriptionControllerService = inject(SubscriptionControllerService);
-    route = inject(ActivatedRoute);
-    dialogService = inject(DialogService);
-    messageService = inject(MessageService);
-    confirmationService = inject(ConfirmationService);
+    private subscriptionControllerService = inject(SubscriptionControllerService);
+    private route = inject(ActivatedRoute);
+    private dialogService = inject(DialogService);
+    private messageService = inject(MessageService);
+    private confirmationService = inject(ConfirmationService);
 
     // Resolvers
-    schools: Array<SchoolWithPricesDto> = this.route.snapshot.data['schools'];
+    schools = input.required<Array<SchoolWithPricesDto>>();
+    selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
 
-    selectedSchool?: SchoolWithPricesDto;
     subscriptions?: Array<SubscriptionDto>;
 
     constructor() {
-        if (this.schools && this.schools.length > 0) {
-            this.selectedSchool = this.schools[0]!;
-            this.onSchoolChange(this.selectedSchool);
-        }
+        effect(() => {
+            if (this.selectedSchool()) {
+                this.refresh(this.selectedSchool()!);
+            }
+        });
     }
 
     onCreate() {
@@ -60,7 +63,7 @@ export class DirectorSubscriptions {
             header: 'Nouvel abonnement',
             data: {
                 object: signal<SubscriptionDto | undefined>(undefined),
-                school: signal<SchoolWithPricesDto>(this.selectedSchool!),
+                school: this.selectedSchool,
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false)
             },
@@ -73,7 +76,7 @@ export class DirectorSubscriptions {
 
         dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
-                this.refresh();
+                this.refresh(this.selectedSchool()!);
             }
         });
     }
@@ -83,7 +86,7 @@ export class DirectorSubscriptions {
             header: 'Modification',
             data: {
                 object: signal<SubscriptionDto | undefined>(subscription),
-                school: signal<SchoolWithPricesDto>(this.selectedSchool!),
+                school: this.selectedSchool,
                 submit: new Subject<boolean>(),
                 valid: signal<boolean>(false)
             },
@@ -97,7 +100,7 @@ export class DirectorSubscriptions {
         dialogRef?.onClose.subscribe((updated: boolean) => {
             if (updated) {
                 this.messageService.add({severity: 'success', summary: 'Mise à jour', detail: 'La mise à jour a été effectuée avec succès'});
-                this.refresh();
+                this.refresh(this.selectedSchool()!);
             }
         });
     }
@@ -110,19 +113,15 @@ export class DirectorSubscriptions {
             accept: () => {
                 this.subscriptionControllerService.deleteSubscriptionById(subscription.id!).subscribe(() => {
                     this.messageService.add({severity: 'success', summary: 'Suppression', detail: 'La suppression a été effectuée avec succès'});
-                    this.refresh();
+                    this.refresh(this.selectedSchool()!);
                 });
             }
         });
     }
 
-    onSchoolChange(school: SchoolWithPricesDto) {
+    private refresh(school: SchoolWithPricesDto) {
         this.subscriptionControllerService.findSubscriptionsBySchoolId(school.id!).subscribe((result: Array<SubscriptionDto>) => {
             this.subscriptions = result;
         });
-    }
-
-    private refresh() {
-        this.onSchoolChange(this.selectedSchool!);
     }
 }

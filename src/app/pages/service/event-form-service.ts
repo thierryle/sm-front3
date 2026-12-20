@@ -8,12 +8,14 @@ import {
     ImageDetailDto,
     PersonDto
 } from "sm-swagger-client";
+import {DateUtil} from "@/services/date-util";
 
 @Injectable({
   providedIn: 'root'
 })
 export class EventFormService {
-    formBuilder = inject(FormBuilder);
+    private formBuilder = inject(FormBuilder);
+    private dateUtil = inject(DateUtil);
 
     new(schoolId?: number, event?: EventWithTeachersDto): FormGroup {
         const teacherFormArray: FormGroup[] = event?.teachers ? event.teachers.map(teacher => this.newTeacherForm(teacher)) : [];
@@ -22,10 +24,10 @@ export class EventFormService {
         const timeFormArray: FormGroup[] = event?.times ? event.times.map(time => this.newTimeForm(time)) : [];
 
         const startDate: Date | undefined = event?.startDate ? new Date(event!.startDate) : undefined;
-        const startTime: string | undefined = startDate ? this.getTime(startDate) : undefined;
+        const startTime: string | undefined = startDate ? this.dateUtil.getTime(startDate) : undefined;
 
         const endDate: Date | undefined = event?.endDate ? new Date(event!.endDate) : undefined;
-        const endTime: string | undefined = endDate ? this.getTime(endDate) : undefined;
+        const endTime: string | undefined = endDate ? this.dateUtil.getTime(endDate) : undefined;
 
         const bookingDeadline: Date | undefined = event?.bookingDeadline ? new Date(event!.bookingDeadline) : undefined;
 
@@ -108,9 +110,9 @@ export class EventFormService {
             room: form.get('roomId')?.value ? {id: form.get('roomId')?.value} : undefined,
             address: form.get('address')?.value,
             description: form.get('description')?.value,
-            startDate: this.getDateAndTime(form.get('startDate')?.value, form.get('startTime')?.value),
-            endDate: this.getDateAndTime(form.get('endDate')?.value, form.get('endTime')?.value),
-            bookingDeadline: form.get('bookingDeadline')?.value ? this.getDate(form.get('bookingDeadline')?.value) : undefined,
+            startDate: this.dateUtil.getDateAndTime(form.get('startDate')?.value, form.get('startTime')?.value),
+            endDate: this.dateUtil.getDateAndTime(form.get('endDate')?.value, form.get('endTime')?.value),
+            bookingDeadline: form.get('bookingDeadline')?.value ? this.dateUtil.getDateAndTime(form.get('bookingDeadline')?.value) : undefined,
             price: form.get('price')?.value,
             subscriberPrice: form.get('subscriberPrice')?.value,
             maxStudents: form.get('maxStudents')?.value,
@@ -144,24 +146,24 @@ export class EventFormService {
         }
     }
 
-    private getDateAndTime(date: Date, time: string): string {
-        const tokens: number[] = time.split(':').map(token => +token);
-
-        const result = new Date();
-        result.setUTCFullYear(date.getFullYear());
-        result.setUTCMonth(date.getMonth(), date.getDate());
-        result.setUTCHours(tokens[0], tokens[1], 0);
-        return result.toISOString();
-    }
-
-    private getTime(date: Date): string {
-        return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
-    }
-
-    private getDate(date: Date): string {
-        const result = new Date();
-        result.setUTCFullYear(date.getFullYear());
-        result.setUTCMonth(date.getMonth(), date.getDate());
-        return result.toISOString();
-    }
+    // private getDateAndTime(date: Date, time: string): string {
+    //     const tokens: number[] = time.split(':').map(token => +token);
+    //
+    //     const result = new Date();
+    //     result.setUTCFullYear(date.getFullYear());
+    //     result.setUTCMonth(date.getMonth(), date.getDate());
+    //     result.setUTCHours(tokens[0], tokens[1], 0);
+    //     return result.toISOString();
+    // }
+    //
+    // private getTime(date: Date): string {
+    //     return date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0');
+    // }
+    //
+    // private getDate(date: Date): string {
+    //     const result = new Date();
+    //     result.setUTCFullYear(date.getFullYear());
+    //     result.setUTCMonth(date.getMonth(), date.getDate());
+    //     return result.toISOString();
+    // }
 }

@@ -15,6 +15,7 @@ import {Summary} from "@/pages/booking/summary/summary";
 import {Empty} from "@/pages/empty/empty";
 import {schoolRedirectGuard} from "@/pages/booking/school-redirect-guard";
 import {childrenResolver} from "@/pages/resolvers/children-resolver";
+import {privateSessionsOfSchoolResolver} from "@/pages/resolvers/private-sessions-of-school-resolver";
 
 export default [
     {
@@ -44,8 +45,8 @@ export default [
                 resolve: {
                     danceClasses: danceClassesOfSchoolResolver,
                     events: futureEventOfSchoolsResolver,
-                    nbDaysLeft: nbDaysLeftResolver
-                    // privateSessions: PrivateSessionsOfSchoolResolver
+                    nbDaysLeft: nbDaysLeftResolver,
+                    privateSessions: privateSessionsOfSchoolResolver
                 }
             },
             {

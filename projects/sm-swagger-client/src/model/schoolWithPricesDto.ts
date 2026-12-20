@@ -15,7 +15,7 @@ import { PriceDto } from './priceDto';
  */
 export interface SchoolWithPricesDto { 
     id?: number;
-    name: string;
+    name?: string;
     email?: string;
     address?: string;
     administrationFee?: number;

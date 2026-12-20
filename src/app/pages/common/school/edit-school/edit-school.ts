@@ -49,9 +49,9 @@ import {Checkbox} from "primeng/checkbox";
     styleUrl: './edit-school.scss'
 })
 export class EditSchool extends BaseEdit<SchoolWithPricesAndClosedDatesDto> {
-    schoolControllerService = inject(SchoolControllerService);
-    imageControllerService = inject(ImageControllerService);
-    schoolFormService = inject(SchoolFormService);
+    private schoolControllerService = inject(SchoolControllerService);
+    private imageControllerService = inject(ImageControllerService);
+    private schoolFormService = inject(SchoolFormService);
 
     readonly cardSubscriptionTypes: CodeLabel[] = cardSubscriptionTypes;
     readonly trialSubscriptionTypes: CodeLabel[] = trialSubscriptionTypes;

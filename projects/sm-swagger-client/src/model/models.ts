@@ -1,3 +1,4 @@
+export * from './aiRequestDto';
 export * from './archiveAwardDto';
 export * from './archiveCategoryDto';
 export * from './archiveCategoryLinkDto';
@@ -56,9 +57,11 @@ export * from './fullArchiveDto';
 export * from './handleFileUploadRequest';
 export * from './homeDto';
 export * from './idDto';
+export * from './idListDto';
 export * from './idNameDto';
 export * from './imageDetailDto';
 export * from './imageDto';
+export * from './laHomeDto';
 export * from './loginDto';
 export * from './musicDetailDto';
 export * from './musicDto';

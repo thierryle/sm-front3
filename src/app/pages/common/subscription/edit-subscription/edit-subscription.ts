@@ -32,11 +32,10 @@ import {InputText} from "primeng/inputtext";
     standalone: true
 })
 export class EditSubscription extends BaseEdit<SubscriptionDto> {
-    subscriptionControllerService = inject(SubscriptionControllerService);
-    personControllerService = inject(PersonControllerService);
-    subscriptionFormService = inject(SubscriptionFormService);
+    private subscriptionControllerService = inject(SubscriptionControllerService);
+    private personControllerService = inject(PersonControllerService);
+    private subscriptionFormService = inject(SubscriptionFormService);
 
-    // readonly subscriptionTypes: CodeLabel[] = subscriptionTypes;
     schoolSubscriptionTypes?: CodeLabel[];
 
     school: WritableSignal<SchoolWithPricesDto> = this.dialogConfig.data.school;
@@ -81,7 +80,7 @@ export class EditSubscription extends BaseEdit<SubscriptionDto> {
         this.filteredStudents = this.students!.filter(student => student.name!.includes(event.query));
     }
 
-    save(): Observable<boolean> {
+    override save(): Observable<boolean> {
         const subscription: SubscriptionDto = this.subscriptionFormService.toBean(this.form);
         if (this.object() === undefined) {
             return this.subscriptionControllerService.createSubscription(subscription).pipe(

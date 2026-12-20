@@ -1,8 +1,10 @@
 import {Component, computed, inject, input, OnInit, signal} from '@angular/core';
 import {
     DanceClassWithTeachersDto,
-    EventWithTeachersDto, PersonDto,
+    EventWithTeachersDto,
+    PersonDto,
     PriceDto,
+    PrivateSessionWithTeacherAndClassesDto,
     SchoolWithPricesAndClosedDatesDto
 } from "sm-swagger-client";
 import {RouterLink} from "@angular/router";
@@ -15,10 +17,11 @@ import {TabInfo} from "@/services/referentiel-service";
 import {AnnualPlanning} from "@/pages/common/dance-class/annual-planning/annual-planning";
 import {Pack} from "@/pages/common/pack/pack";
 import {EventService} from "@/services/event.service";
-import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 import {PersonPipe} from "@/pipes/person-pipe";
 import {Select} from "primeng/select";
 import {FormsModule} from "@angular/forms";
+import {PrivateSessionBooking} from "@/pages/common/private-session/private-session-booking/private-session-booking";
+import SubscriptionTypeEnum = PriceDto.SubscriptionTypeEnum;
 
 @Component({
     selector: 'app-planning',
@@ -36,14 +39,14 @@ import {FormsModule} from "@angular/forms";
         Pack,
         PersonPipe,
         Select,
-        FormsModule
+        FormsModule,
+        PrivateSessionBooking
     ],
     templateUrl: './planning.html',
     standalone: true,
     styleUrl: './planning.scss'
 })
 export class Planning implements OnInit {
-    // private route = inject(ActivatedRoute);
     private eventService = inject(EventService);
 
     // Resolvers parents
@@ -54,6 +57,7 @@ export class Planning implements OnInit {
     danceClasses = input.required<Array<DanceClassWithTeachersDto>>();
     events = input.required<Array<EventWithTeachersDto>>();
     nbDaysLeft = input.required<number>();
+    privateSessions = input.required<Array<PrivateSessionWithTeacherAndClassesDto>>();
 
     // Search parameters
     tab = input<string | undefined>(undefined);
@@ -98,6 +102,14 @@ export class Planning implements OnInit {
             this.tabsInfos.push({
                 code: 'PACK',
                 title: 'Packs',
+                index: this.tabsInfos.length
+            });
+        }
+        if (this.privateSessions() && this.privateSessions().length > 0) {
+            // Cours particuliers
+            this.tabsInfos.push({
+                code: 'PRIVATE',
+                title: 'Cours particuliers',
                 index: this.tabsInfos.length
             });
         }

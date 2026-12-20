@@ -7,13 +7,14 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { NominationWithNomineesDto } from './nominationWithNomineesDto';
-import { PersonStatDto } from './personStatDto';
 
 
+/**
+ * Informations pour la page d\'accueil
+ */
 export interface HomeDto { 
-    nominations?: Array<NominationWithNomineesDto>;
-    stats?: Array<PersonStatDto>;
-    totalNominations?: number;
+    nbSubscriptions?: number;
+    nbBookings?: number;
+    nbEvents?: number;
 }
 

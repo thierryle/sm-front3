@@ -25,6 +25,7 @@ import {map} from "rxjs/operators";
 import {PersonFormService} from "@/pages/service/person-form-service";
 import {BaseEdit} from "@/pages/common/base-edit";
 import {DanceClass2Pipe} from "@/pipes/dance-class2-pipe";
+import {SecurityService} from "@/security/security-service";
 
 @Component({
     selector: 'app-edit-person',
@@ -49,6 +50,7 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
     private imageControllerService = inject(ImageControllerService);
     private danceClassControllerService = inject(DanceClassControllerService);
     private personFormService = inject(PersonFormService);
+    private securityService = inject(SecurityService);
 
     readonly schoolRoles: CodeLabel[] = schoolRoles;
     readonly roles: CodeLabel[] = roles;
@@ -136,6 +138,12 @@ export class EditPerson extends BaseEdit<PersonDetailDto> {
                     );
                 }
                 return this.imageControllerService.setPersonAvatar1(this.object()!.id!, image).pipe(
+                    tap(result => {
+                        if (this.role() === 'STUDENT') {
+                            // Profil
+                            this.securityService.avatarData.set(`data:${result.contentType};base64,${result.data}`);
+                        }
+                    }),
                     map(() => true)
                 );
             case EditTab.Password:

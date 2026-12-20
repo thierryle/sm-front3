@@ -1,75 +1,77 @@
 <p-toast />
 <p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
-<p-tabs value="0">
-    <p-tablist>
-        @for (tabInfo of tabsInfos; track tabInfo.index) {
-            <p-tab value="{{tabInfo.index}}">{{tabInfo.title}}</p-tab>
-        }
-    </p-tablist>
-    <p-tabpanels>
-        @for (tabInfo of tabsInfos; track tabInfo.index) {
-            <p-tabpanel value="{{tabInfo.index}}">
-                <p class="m-0 px-4">
-                    @switch (tabInfo.code) {
-                        @case ('CLASS_INSTANCE') {
-                            @for (classInstance of teacherBookingInfo.classInstances; track classInstance.id) {
-                                <p-card class="mb-2">
-                                    <ng-template #title>{{classInstance.danceClass! | danceClass2:'name level'}} du {{classInstance.date | date:'dd/MM/yyyy'}}</ng-template>
-                                    <ng-template #subtitle>{{classInstance.danceClass! | danceClass2:'place - startTime'}}</ng-template>
 
-                                    <ul style="list-style-type: square; padding-inline-start: 40px;">
-                                        @for (presence of classInstance.presences; track presence) {
-                                            <li>{{presence.person!.firstName}} {{presence.person!.lastName}} <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" [rounded]="true" (click)="onDeleteStudent(classInstance, presence.person!)" /></li>
-                                        }
-                                    </ul>
-                                    <div class="mt-2">
-                                        Total : {{classInstance.presences?.length}}
-                                    </div>
+<p-card header="Réservations">
+    <p-tabs value="0">
+        <p-tablist>
+            @for (tabInfo of tabsInfos; track tabInfo.index) {
+                <p-tab value="{{tabInfo.index}}">{{tabInfo.title}}</p-tab>
+            }
+        </p-tablist>
+        <p-tabpanels>
+            @for (tabInfo of tabsInfos; track tabInfo.index) {
+                <p-tabpanel value="{{tabInfo.index}}">
+                    <p class="m-0 px-4">
+                        @switch (tabInfo.code) {
+                            @case ('CLASS_INSTANCE') {
+                                @for (classInstance of teacherBookingInfo().classInstances; track classInstance.id) {
+                                    <p-card class="mb-2">
+                                        <ng-template #title>{{classInstance.danceClass! | danceClass2:'name level'}} du {{classInstance.date | date:'dd/MM/yyyy'}}</ng-template>
+                                        <ng-template #subtitle>{{classInstance.danceClass! | danceClass2:'place - startTime'}}</ng-template>
 
-                                    <ng-template #footer>
-                                        <p-button label="Annuler ce cours" [text]="true" [rounded]="true" size="small" (click)="cancelClassInstance(classInstance)" />
-                                        <p-button label="Ajouter un élève" [text]="true" [rounded]="true" size="small" styleClass="ml-2" (click)="addStudent(classInstance)" />
-                                    </ng-template>
-                                </p-card>
+                                        <ul style="list-style-type: square; padding-inline-start: 40px;">
+                                            @for (presence of classInstance.presences; track presence) {
+                                                <li>{{presence.person! | person:'completeName'}} <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" [rounded]="true" (click)="onDeleteStudent(classInstance, presence.person!)" /></li>
+                                            }
+                                        </ul>
+                                        <div class="mt-2">
+                                            Total : {{classInstance.presences?.length}}
+                                        </div>
+
+                                        <ng-template #footer>
+                                            <p-button label="Annuler ce cours" [text]="true" [rounded]="true" size="small" (click)="cancelClassInstance(classInstance)" />
+                                            <p-button label="Ajouter un élève" [text]="true" [rounded]="true" size="small" styleClass="ml-2" (click)="addStudent(classInstance)" />
+                                        </ng-template>
+                                    </p-card>
+                                }
+                            }
+                            @case ('EVENT') {
+                                @for (event of teacherBookingInfo().events; track event.id) {
+                                    <p-card class="mb-2">
+                                        <ng-template #title>{{event.name}} du {{event.startDate | date:'dd/MM/yyyy'}}</ng-template>
+                                        <ng-template #subtitle>{{event | event:'place'}} - {{event.startDate | date: 'HH:mm'}}</ng-template>
+
+                                        <ul style="list-style-type: square; padding-inline-start: 40px;">
+                                            @for (registration of event.registrations; track registration) {
+                                                <li>
+                                                    {{registration.person!.firstName}} {{registration.person!.lastName}}
+                                                    @if (registration.status === 'PENDING') {
+                                                        (liste d'attente)
+                                                    }
+                                                    @if (registration.nbStudents) {
+                                                        ({{registration.nbStudents}})
+                                                    }
+                                                    @if (registration.option) {
+                                                        ({{registration.option.description}})
+                                                    }
+                                                    <p-button icon="pi pi-info-circle" severity="info" [text]="true" size="small" [rounded]="true" pTooltip="{{registration.person!.email}} - {{registration.person!.phoneNumber}}" />
+                                                </li>
+                                            }
+                                        </ul>
+                                        <div class="mt-2">
+                                            Total : {{event | event:'count'}}
+                                        </div>
+
+                                        <ng-template #footer>
+                                            <p-button label="Annuler cet événement" [text]="true" [rounded]="true" size="small" (click)="cancelEvent(event)" />
+                                        </ng-template>
+                                    </p-card>
+                                }
                             }
                         }
-                        @case ('EVENT') {
-                            @for (event of teacherBookingInfo.events; track event.id) {
-                                <p-card class="mb-2">
-                                    <ng-template #title>{{event.name}} du {{event.startDate | date:'dd/MM/yyyy'}}</ng-template>
-                                    <ng-template #subtitle>{{event | event:'place'}} - {{event.startDate | date: 'HH:mm'}}</ng-template>
-
-                                    <ul style="list-style-type: square; padding-inline-start: 40px;">
-                                        @for (registration of event.registrations; track registration) {
-                                            <li>
-                                                {{registration.person!.firstName}} {{registration.person!.lastName}}
-                                                @if (registration.status === 'PENDING') {
-                                                    (liste d'attente)
-                                                }
-                                                @if (registration.nbStudents) {
-                                                    ({{registration.nbStudents}})
-                                                }
-                                                @if (registration.option) {
-                                                    ({{registration.option.description}})
-                                                }
-                                                <p-button icon="pi pi-info-circle" severity="info" [text]="true" size="small" [rounded]="true" pTooltip="{{registration.person!.email}} - {{registration.person!.phoneNumber}}" />
-                                            </li>
-                                        }
-                                    </ul>
-                                    <div class="mt-2">
-                                        Total : {{event | event:'count'}}
-                                    </div>
-
-                                    <ng-template #footer>
-                                        <p-button label="Annuler cet événement" [text]="true" [rounded]="true" size="small" (click)="cancelEvent(event)" />
-                                    </ng-template>
-                                </p-card>
-                            }
-                        }
-                    }
-                </p>
-            </p-tabpanel>
-        }
-    </p-tabpanels>
-</p-tabs>
-
+                    </p>
+                </p-tabpanel>
+            }
+        </p-tabpanels>
+    </p-tabs>
+</p-card>

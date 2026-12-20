@@ -39,12 +39,12 @@ import {UserPrincipal} from "@/security/user-principal";
     styleUrl: './event-detail.scss'
 })
 export class EventDetail {
-    dialogRef = inject(DynamicDialogRef);
-    dialogConfig = inject(DynamicDialogConfig);
-    eventControllerService = inject(EventControllerService);
-    imageControllerService = inject(ImageControllerService);
-    formBuilder = inject(FormBuilder);
-    router = inject(Router);
+    private dialogRef = inject(DynamicDialogRef);
+    private dialogConfig = inject(DynamicDialogConfig);
+    private eventControllerService = inject(EventControllerService);
+    private imageControllerService = inject(ImageControllerService);
+    private formBuilder = inject(FormBuilder);
+    private router = inject(Router);
 
     event: WritableSignal<EventWithTeachersDto> = this.dialogConfig.data.event;
     valid: WritableSignal<boolean> = this.dialogConfig.data.valid;

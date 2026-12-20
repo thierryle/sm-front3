@@ -7,13 +7,7 @@ import {LayoutService} from '../service/layout.service';
 import {SecurityService} from "@/security/security-service";
 import {Button} from "primeng/button";
 import {UserPrincipal} from "@/security/user-principal";
-import {
-    ImageControllerService,
-    ImageDetailDto,
-    PersonControllerService,
-    PersonDetailDto,
-    SchoolControllerService
-} from "sm-swagger-client";
+import {PersonControllerService, PersonDetailDto, SchoolControllerService} from "sm-swagger-client";
 import {Avatar} from "primeng/avatar";
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {EditPerson} from "@/pages/common/person/edit-person/edit-person";
@@ -67,7 +61,7 @@ import {SendMail} from "@/pages/common/send-mail/send-mail";
         <div class="layout-topbar-actions">
             <div class="layout-config-menu">
                 @if (viewAsMode()) {
-                    <p-button label="Stop view as" variant="outlined" severity="danger" (click)="stopViewAs()" />
+                    <p-button label="Stop view as" variant="outlined" severity="danger" (onClick)="stopViewAs()" />
                 }
 <!--                <button type="button" class="layout-topbar-action" (click)="toggleDarkMode()">-->
 <!--                    <i [ngClass]="{ 'pi ': true, 'pi-moon': layoutService.isDarkTheme(), 'pi-sun': !layoutService.isDarkTheme() }"></i>-->
@@ -137,7 +131,7 @@ import {SendMail} from "@/pages/common/send-mail/send-mail";
 })
 export class AppTopbar implements OnInit {
     securityService = inject(SecurityService);
-    imageControllerService = inject(ImageControllerService);
+    // imageControllerService = inject(ImageControllerService);
     personControllerService = inject(PersonControllerService);
     schoolControllerService = inject(SchoolControllerService);
     dialogService = inject(DialogService);
@@ -147,20 +141,19 @@ export class AppTopbar implements OnInit {
     router = inject(Router);
     items!: MenuItem[];
     viewAsMode = computed(() => this.securityService.viewAsMode());
-    avatarData = computed(() => this.layoutService.avatarData());
+    avatarData = computed(() => this.securityService.avatarData());
 
     logoData?: string;
     schoolName: string = APPLICATION_NAME;
 
     ngOnInit(): void {
         const user: UserPrincipal | null = this.securityService.getStoredUser();
-        this.customize(user);
-        this.imageControllerService.findThumbnailByPersonId(user!.id!).subscribe((image: ImageDetailDto) => {
-            if (image) {
-                // this.layoutService.avatarData.set('data:' + image.contentType + ';base64,' + image.data);
-                this.layoutService.avatarData.set(`data:${image.contentType};base64,${image.data}`);
+        if (user) {
+            this.customize(user);
+            if (!this.avatarData()) {
+                this.securityService.getAvatar(user.id!);
             }
-        });
+        }
     }
 
     // toggleDarkMode() {
@@ -223,17 +216,15 @@ export class AppTopbar implements OnInit {
         });
     }
 
-    private customize(user: UserPrincipal | null) {
-        if (user) {
-            const schoolId: number | undefined = user.getMainSchool();
-            if (schoolId) {
-                this.schoolControllerService.findSchoolById(schoolId).subscribe(school => {
-                    this.schoolName = school.name;
-                    if (school.thumbnail) {
-                        this.logoData = `data:image/png;base64,${school.thumbnail.data}`;
-                    }
-                });
-            }
+    private customize(user: UserPrincipal) {
+        const schoolId: number | undefined = user.getMainSchool();
+        if (schoolId) {
+            this.schoolControllerService.findSchoolById(schoolId).subscribe(school => {
+                this.schoolName = school.name!;
+                if (school.thumbnail) {
+                    this.logoData = `data:image/png;base64,${school.thumbnail.data}`;
+                }
+            });
         }
     }
 }

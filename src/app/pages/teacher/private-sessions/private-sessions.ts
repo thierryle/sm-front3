@@ -41,25 +41,27 @@ export class PrivateSessions {
     private privateSessionClassControllerService = inject(PrivateSessionClassControllerService);
     private privateSessionClassInstanceControllerService = inject(PrivateSessionClassInstanceControllerService);
 
-    // Resolver
+    // Resolvers
     schools = input.required<Array<SchoolWithPricesDto>>();
     privateSessionsInput = input.required<Array<PrivateSessionDto>>({alias: 'privateSessions'});
     privateSessions = linkedSignal(() => this.privateSessionsInput());
 
     privateSessionClassesInput = input.required<Array<PrivateSessionClassDto>>({alias: 'privateSessionClasses'});
     privateSessionClasses = linkedSignal(() => this.privateSessionClassesInput());
+    selectedPrivateSessionClasses = computed(() => this.selectedPrivateSession() ? this.privateSessionClasses().filter(privateSessionClass => privateSessionClass.privateSession!.id === this.selectedPrivateSession()!.id) : []);
 
     privateSessionClassInstancesInput = input.required<Array<PrivateSessionClassInstanceDto>>({alias: 'privateSessionClassInstances'});
     privateSessionClassInstances = linkedSignal(() => this.privateSessionClassInstancesInput());
+    selectedPrivateSessionClassInstances = computed(() => this.selectedPrivateSession() ? this.privateSessionClassInstances().filter(privateSessionClassInstance => privateSessionClassInstance.privateSessionClass!.privateSession!.id === this.selectedPrivateSession()!.id) : []);
 
     selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
-    privateSession = computed(() => this.selectedSchool() ? this.privateSessions().find(session => session.school!.id === this.selectedSchool()!.id) : undefined);
+    selectedPrivateSession = computed(() => this.selectedSchool() ? this.privateSessions().find(session => session.school!.id === this.selectedSchool()!.id) : undefined);
 
     tabIndex: string = '0';
 
     constructor() {
         effect(() => {
-            if (this.privateSession()) {
+            if (this.selectedPrivateSession()) {
                 this.tabIndex = '0';
             } else {
                 this.tabIndex = '1';

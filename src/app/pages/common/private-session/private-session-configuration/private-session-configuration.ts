@@ -1,4 +1,4 @@
-import {Component, inject, input, OnInit, output, signal} from '@angular/core';
+import {Component, effect, inject, input, OnInit, output, signal} from '@angular/core';
 import {
     PrivateSessionClassControllerService,
     PrivateSessionClassDto,
@@ -41,7 +41,7 @@ import {ConfirmDialog} from "primeng/confirmdialog";
     templateUrl: './private-session-configuration.html',
     styleUrl: './private-session-configuration.scss'
 })
-export class PrivateSessionConfiguration implements OnInit {
+export class PrivateSessionConfiguration {
     privateSession = input<PrivateSessionDto>();
     school = input.required<SchoolWithPricesDto>();
     privateSessionClasses = input.required<Array<PrivateSessionClassDto>>();
@@ -58,8 +58,10 @@ export class PrivateSessionConfiguration implements OnInit {
     form?: FormGroup;
     submitted: boolean = false;
 
-    ngOnInit(): void {
-        this.form = this.privateSessionConfigurationFormService.new(this.school().id!, this.privateSession());
+    constructor() {
+        effect(() => {
+            this.form = this.privateSessionConfigurationFormService.new(this.school().id!, this.privateSession());
+        });
     }
 
     get days(): FormArray {

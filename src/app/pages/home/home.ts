@@ -1,8 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {ButtonDirective, ButtonLabel} from "primeng/button";
 import {Ripple} from "primeng/ripple";
-import {ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet} from "@angular/router";
-import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurator";
+import {NavigationEnd, Router, RouterLink, RouterOutlet} from "@angular/router";
 
 @Component({
   selector: 'app-home',
@@ -11,7 +10,6 @@ import {AppFloatingConfigurator} from "@/layout/component/app.floatingconfigurat
         Ripple,
         RouterLink,
         ButtonLabel,
-        AppFloatingConfigurator,
         RouterOutlet
     ],
   templateUrl: './home.html',

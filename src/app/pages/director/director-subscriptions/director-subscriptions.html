@@ -6,7 +6,7 @@
         <p-button label="Ajouter" icon="pi pi-plus" severity="secondary" class="mr-2" (onClick)="onCreate()" />
     </ng-template>
     <ng-template #end>
-        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools" optionLabel="name" fluid (onChange)="onSchoolChange($event.value)" />
+        <p-select [(ngModel)]="selectedSchool" inputId="school" [options]="schools()" optionLabel="name" fluid />
     </ng-template>
 </p-toolbar>
 
@@ -20,33 +20,29 @@
         <ng-template #header>
             <tr>
                 <th pSortableColumn="person.firstName" style="min-width: 16rem">
-                    Elève
-                    <p-sortIcon field="person.firstName" />
+                    Elève <p-sortIcon field="person.firstName" />
                 </th>
                 <th pSortableColumn="type" style="min-width: 16rem">
-                    Type d'abonnement
-                    <p-sortIcon field="type" />
+                    Type d'abonnement <p-sortIcon field="type" />
                 </th>
                 <th pSortableColumn="number" style="min-width: 16rem">
-                    Nombre de cours
-                    <p-sortIcon field="number" />
+                    Nombre de cours <p-sortIcon field="number" />
                 </th>
                 <th pSortableColumn="endDate" style="min-width: 16rem">
-                    Date limite
-                    <p-sortIcon field="endDate" />
+                    Date limite <p-sortIcon field="endDate" />
                 </th>
                 <th style="min-width: 12rem"></th>
             </tr>
         </ng-template>
         <ng-template #body let-subscription>
             <tr>
-                <td>{{subscription.person.firstName}} {{subscription.person.lastName}}</td>
+                <td>{{subscription.person | person:'completeName'}}</td>
                 <td>{{subscription.type | subscriptionType}}</td>
                 <td>{{subscription.number}}</td>
                 <td>{{subscription.endDate | date:'dd/MM/yyyy'}}</td>
                 <td>
-                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEdit(subscription)" />
-                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(subscription)" />
+                    <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEdit(subscription)" title="Modifier" />
+                    <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(subscription)" title="Supprimer" />
                 </td>
             </tr>
         </ng-template>

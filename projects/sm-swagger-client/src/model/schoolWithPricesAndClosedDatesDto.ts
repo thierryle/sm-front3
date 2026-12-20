@@ -17,7 +17,7 @@ import { ImageDetailDto } from './imageDetailDto';
  */
 export interface SchoolWithPricesAndClosedDatesDto { 
     id?: number;
-    name: string;
+    name?: string;
     email?: string;
     address?: string;
     administrationFee?: number;

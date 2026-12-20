@@ -23,7 +23,10 @@ export class UserPrincipal {
         user.email = payload.email;
         user.status = payload.status;
         if (payload.scopes) {
-            user.authorities = payload.scopes.map((scope: any) => new GrantedAuthority(scope.authority, scope.schoolId));
+            // user.authorities = payload.scopes.map((scope: any) => new GrantedAuthority(scope.authority, scope.schoolId));
+            const roleHierarchy = ['ADMIN', 'DIRECTOR', 'TEACHER', 'STUDENT', 'CONTACT'];
+            const authorities: GrantedAuthority[] = payload.scopes.map((scope: any) => new GrantedAuthority(scope.authority, scope.schoolId));
+            user.authorities = authorities.sort((a, b) => roleHierarchy.indexOf(a.authority) - roleHierarchy.indexOf(b.authority));
         }
         if (payload.exp) {
             user.expirationDate = new Date();
@@ -61,10 +64,15 @@ export class UserPrincipal {
     }
 
     getMainSchool(): number | undefined {
-        const sortedAuthorities = this.authorities?.sort((a, b) => {
-            const roleHierarchy = ['ADMIN', 'DIRECTOR', 'TEACHER', 'STUDENT', 'CONTACT'];
-            return roleHierarchy.indexOf(a.authority) - roleHierarchy.indexOf(b.authority);
-        });
-        return sortedAuthorities?.find((authority: GrantedAuthority) => authority.schoolId !== null)?.schoolId;
+        // const sortedAuthorities = this.authorities?.sort((a, b) => {
+        //     const roleHierarchy = ['ADMIN', 'DIRECTOR', 'TEACHER', 'STUDENT', 'CONTACT'];
+        //     return roleHierarchy.indexOf(a.authority) - roleHierarchy.indexOf(b.authority);
+        // });
+        // return sortedAuthorities?.find((authority: GrantedAuthority) => authority.schoolId !== null)?.schoolId;
+        return this.authorities?.find((authority: GrantedAuthority) => authority.schoolId !== null)?.schoolId;
+    }
+
+    getMainRole(): string | undefined {
+        return this.authorities?.[0].authority;
     }
 }

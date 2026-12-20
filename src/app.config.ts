@@ -1,5 +1,5 @@
 import {provideHttpClient, withFetch, withInterceptors} from '@angular/common/http';
-import {ApplicationConfig, importProvidersFrom, provideAppInitializer} from '@angular/core';
+import {ApplicationConfig, importProvidersFrom, LOCALE_ID, provideAppInitializer} from '@angular/core';
 import {
     provideRouter,
     withComponentInputBinding,
@@ -48,6 +48,7 @@ const apiConfigFactory: () => Configuration = () => {
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        {provide: LOCALE_ID, useValue: 'fr-FR'},
         provideAppInitializer(() => redirectLegacyHashUrl()),
         provideRouter(
             appRoutes,

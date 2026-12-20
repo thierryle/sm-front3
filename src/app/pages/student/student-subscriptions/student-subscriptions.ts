@@ -29,9 +29,9 @@ import {SelectSchool} from "@/pages/common/school/select-school/select-school";
     standalone: true
 })
 export class StudentSubscriptions {
-    route = inject(ActivatedRoute);
-    router = inject(Router);
-    dialogService = inject(DialogService);
+    private route = inject(ActivatedRoute);
+    private router = inject(Router);
+    private dialogService = inject(DialogService);
 
     subscriptions = input.required<Array<SubscriptionDto>>();
     registrationsOnly = input.required<Array<RegistrationOnlyDto>>();

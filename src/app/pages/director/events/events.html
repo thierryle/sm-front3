@@ -66,10 +66,10 @@
             <td>{{event.startDate | date:'dd/MM/yyyy'}}</td>
             <td>{{event | event:'teachers'}}</td>
             <td>
-                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(event.id!)" />
-                <p-button icon="pi pi-users" class="ml-2" [rounded]="true" [outlined]="true" (click)="onViewRegistrations(event)" />
-                <p-button icon="pi pi-clone" class="ml-2" [rounded]="true" [outlined]="true" (click)="onClone(event)" />
-                <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(event)" />
+                <p-button icon="pi pi-pencil" [rounded]="true" [outlined]="true" (click)="onEdit(event.id!)" title="Modifier" />
+                <p-button icon="pi pi-users" class="ml-2" [rounded]="true" [outlined]="true" (click)="onViewRegistrations(event)" title="Inscrits" />
+                <p-button icon="pi pi-clone" class="ml-2" [rounded]="true" [outlined]="true" (click)="onClone(event)" title="Copier" />
+                <p-button icon="pi pi-trash" class="ml-2" severity="danger" [rounded]="true" [outlined]="true" (click)="onDelete(event)" title="Supprimer" />
             </td>
         </tr>
     </ng-template>

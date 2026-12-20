@@ -1,7 +1,7 @@
 import {inject, Injectable, signal} from '@angular/core';
 import {
     AuthControllerService, BirthdateVerificationDto,
-    IdDto,
+    IdDto, ImageControllerService, ImageDetailDto,
     LoginDto,
     PersonDto,
     RegisterDto,
@@ -19,12 +19,14 @@ import {AuthResult} from "@/security/auth-result";
 })
 export class SecurityService {
     // user: BehaviorSubject<UserPrincipal | null> = new BehaviorSubject<UserPrincipal | null>(null);
-    authControllerService: AuthControllerService = inject(AuthControllerService);
+    private authControllerService: AuthControllerService = inject(AuthControllerService);
+    private imageControllerService = inject(ImageControllerService);
 
     private key: string = 'auth_app_token';
     private backupKey: string = 'backup_auth_app_token';
     // backupToken?: string;
     viewAsMode = signal<boolean>(localStorage.getItem(this.backupKey) !== null);
+    avatarData = signal<string | undefined>(undefined);
 
     authenticate(loginDto: LoginDto): Observable<AuthResult> {
         return this.authControllerService.login(loginDto, 'response').pipe(
@@ -115,12 +117,14 @@ export class SecurityService {
         const userPrincipal: UserPrincipal = UserPrincipal.fromToken(response.body.token);
         if (userPrincipal.status === PersonDto.StatusEnum.Active) {
             localStorage.setItem(this.key, JSON.stringify(userPrincipal));
+            this.getAvatar(userPrincipal.id!);
             return new AuthResult(true, response.status);
         }
         return new AuthResult(false, response.status, 'Personne non-active');
     }
 
     logout() {
+        this.avatarData.set(undefined);
         localStorage.removeItem(this.key);
         // this.user.next(null);
     }
@@ -158,5 +162,13 @@ export class SecurityService {
         return this.authControllerService.refreshToken(tokenDto, 'response').pipe(
             map((reponse: HttpResponse<TokenDto>) => this.handleResponse(reponse)),
             catchError(error => of(this.handleErrorResponse(error))));
+    }
+
+    getAvatar(userId: number) {
+        this.imageControllerService.findThumbnailByPersonId(userId).subscribe((image: ImageDetailDto) => {
+            if (image) {
+                this.avatarData.set(`data:${image.contentType};base64,${image.data}`);
+            }
+        });
     }
 }

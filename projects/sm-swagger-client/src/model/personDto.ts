@@ -16,8 +16,8 @@ import { ImageDetailDto } from './imageDetailDto';
 export interface PersonDto { 
     id?: number;
     gender?: PersonDto.GenderEnum;
-    firstName: string;
-    lastName: string;
+    firstName?: string;
+    lastName?: string;
     email?: string;
     phoneNumber?: string;
     address?: string;

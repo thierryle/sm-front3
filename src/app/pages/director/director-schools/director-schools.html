@@ -1,5 +1,6 @@
 <p-toast />
 <p-confirmdialog [style]="{width: '450px'}"></p-confirmdialog>
+
 <p-table
     #dt
     [value]="objects"
@@ -15,16 +16,13 @@
     <ng-template #header>
         <tr>
             <th pSortableColumn="name" style="min-width: 16rem">
-                Nom
-                <p-sortIcon field="name" />
+                Nom <p-sortIcon field="name" />
             </th>
             <th pSortableColumn="address" style="min-width: 16rem">
-                Adresse
-                <p-sortIcon field="address" />
+                Adresse <p-sortIcon field="address" />
             </th>
             <th pSortableColumn="email" style="min-width: 10rem">
-                E-mail
-                <p-sortIcon field="email" />
+                E-mail <p-sortIcon field="email" />
             </th>
             <th style="min-width: 12rem"></th>
         </tr>
@@ -35,9 +33,9 @@
             <td>{{school.address }}</td>
             <td>{{school.email}}</td>
             <td>
-                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEditSchool(school)" />
-                <p-button icon="pi pi-chart-bar" class="mr-2" [rounded]="true" [outlined]="true" (click)="onSchoolStats(school)" />
-                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDeleteSchool(school)" />
+                <p-button icon="pi pi-pencil" class="mr-2" [rounded]="true" [outlined]="true" (click)="onEditSchool(school)" title="Modifier" />
+                <p-button icon="pi pi-chart-bar" class="mr-2" [rounded]="true" [outlined]="true" (click)="onSchoolStats(school)" title="Stats" />
+                <p-button icon="pi pi-trash" severity="danger" [rounded]="true" [outlined]="true" (click)="onDeleteSchool(school)" title="Supprimer" />
             </td>
         </tr>
     </ng-template>

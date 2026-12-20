@@ -27,7 +27,7 @@ import {EventColor} from 'calendar-utils';
 import {adapterFactory} from 'angular-calendar/date-adapters/date-fns';
 import {Subject} from "rxjs";
 import {NgClass} from "@angular/common";
-import {addDays, addHours, endOfMonth, isSameDay, isSameMonth, startOfDay, subDays,} from 'date-fns';
+import {isSameDay, isSameMonth,} from 'date-fns';
 import {DialogService, DynamicDialogRef} from "primeng/dynamicdialog";
 import {SIZE_MD} from "@/services/referentiel-service";
 import {Footer} from "@/pages/common/footer/footer";
@@ -43,15 +43,15 @@ import {Toast} from "primeng/toast";
 const colors: Record<string, EventColor> = {
     red: {
         primary: '#ad2121',
-        secondary: '#FAE3E3',
+        secondary: '#FAE3E3'
     },
     blue: {
         primary: '#1e90ff',
-        secondary: '#D1E8FF',
+        secondary: '#D1E8FF'
     },
     yellow: {
         primary: '#e3bc08',
-        secondary: '#FDF1BA',
+        secondary: '#FDF1BA'
     },
 };
 

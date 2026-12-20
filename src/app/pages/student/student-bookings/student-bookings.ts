@@ -30,8 +30,8 @@ import {BaseList2} from "@/pages/common/base-list2";
     standalone: true
 })
 export class StudentBookings extends BaseList2<ClassInstanceDto>{
-    router = inject(Router);
-    classInstanceControllerService = inject(ClassInstanceControllerService);
+    private router = inject(Router);
+    private classInstanceControllerService = inject(ClassInstanceControllerService);
 
     private today: Date = new Date();
 

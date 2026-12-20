@@ -81,8 +81,6 @@ export class LayoutService {
 
     transitionComplete = signal<boolean>(false);
 
-    avatarData = signal<string | undefined>(undefined);
-
     private initialized = false;
 
     constructor() {

@@ -1,0 +1,27 @@
+{{privateSessionClass().name}}
+
+@if (availableHours()) {
+    <p-accordion [value]="0">
+        @for (day of availableHours(); track day.day; let i = $index) {
+            <p-accordion-panel [value]="i">
+                <p-accordion-header>
+                    <span class="first-letter:uppercase">{{day.day | date: 'EEEE d MMMM'}}</span>
+                </p-accordion-header>
+                <p-accordion-content>
+                    <div class="flex flex-wrap gap-2">
+                        @for (hour of day.hours; track $index) {
+                            <p-button [label]="hour" (onClick)="selectHour(day.day!, hour)" raised />
+                        }
+                    </div>
+                </p-accordion-content>
+            </p-accordion-panel>
+        }
+    </p-accordion>
+
+    @if (selectedDateAndTime) {
+        <p>
+            Vous avez sélectionné {{selectedDateAndTime  | date: 'EEEE d MMMM HH:mm'}}. Veuiller valider.
+        </p>
+    }
+}
+

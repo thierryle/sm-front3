@@ -1,0 +1,17 @@
+@for (privateSession of privateSessions(); track privateSession.id) {
+    @for (privateSessionClass of privateSession.privateSessionClasses; track privateSessionClass.id) {
+        <p-card [header]="privateSessionClass.name" class="m-2">
+            @if (privateSession.teacher) {
+                {{privateSession.teacher | person:'completeName'}} -
+            }
+            {{privateSessionClass.duration}} mn / {{privateSessionClass.price}} &euro;
+            <div class="mt-4">
+                <p-button label="Réserver" (onClick)="viewAvailableHours(privateSessionClass)"></p-button>
+            </div>
+        </p-card>
+    }
+}
+
+
+
+

@@ -18,6 +18,6 @@ export abstract class BaseList2<T> {
     objectsInput = input.required<Array<T>>({alias: 'objects'});
     objects = linkedSignal(() => this.objectsInput());
 
-    readonly schools = input.required<Array<SchoolWithPricesDto>>();
+    schools = input.required<Array<SchoolWithPricesDto>>();
     selectedSchool = linkedSignal<SchoolWithPricesDto | undefined>(() => this.schools().length > 0 ? this.schools()[0] : undefined);
 }

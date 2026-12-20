@@ -6,7 +6,6 @@ import {FormArray, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {Observable} from "rxjs";
 import {map} from "rxjs/operators";
 import {
-    DanceClassControllerService,
     DanceClassDto,
     PersonControllerService,
     PersonDetailAndDanceClassesDto,
@@ -36,20 +35,16 @@ import {DatePicker} from "primeng/datepicker";
     standalone: true
 })
 export class EditStudent extends BaseEdit<PersonDetailDto> {
-    personControllerService = inject(PersonControllerService);
-    danceClassControllerService = inject(DanceClassControllerService);
-    personFormService = inject(PersonFormService);
+    private personControllerService = inject(PersonControllerService);
+    private personFormService = inject(PersonFormService);
 
-    // readonly schoolRoles: CodeLabel[] = schoolRoles;
-    // readonly roles: CodeLabel[] = roles;
     readonly genders: CodeLabel[] = genders;
-    // readonly personStatuses: CodeLabel[] = personStatuses;
 
     schools: Signal<Array<SchoolDetailDto>> = this.dialogConfig.data.schools;
     allDanceClasses: Signal<Array<DanceClassDto>> = this.dialogConfig.data.allDanceClasses;
     personDanceClasses: Signal<Array<DanceClassDto>> = this.dialogConfig.data.personDanceClasses;
 
-    // Formulaires
+    // Formulaire
     form: FormGroup = this.personFormService.new(this.object());
 
     constructor() {
@@ -64,7 +59,7 @@ export class EditStudent extends BaseEdit<PersonDetailDto> {
         this.form.statusChanges.subscribe(status => this.valid.set(status === 'VALID'));
     }
 
-    save(): Observable<boolean> {
+    override save(): Observable<boolean> {
         if (this.object() === undefined) {
             return this.createPerson().pipe(
                 map(() => false)
@@ -84,18 +79,6 @@ export class EditStudent extends BaseEdit<PersonDetailDto> {
         const personDetailAndDanceClassesDto: PersonDetailAndDanceClassesDto = this.personFormService.toBeanWithDanceClasses(this.form);
         return this.personControllerService.updatePersonWithDanceClasses(personDetailAndDanceClassesDto);
     }
-
-    // get schoolRelations(): FormArray {
-    //     return this.form.get('schoolRelations') as FormArray;
-    // }
-    //
-    // addSchoolRelation() {
-    //     this.schoolRelations.push(this.personFormService.newSchoolRelationForm());
-    // }
-    //
-    // deleteSchoolRelation(index: number) {
-    //     this.schoolRelations.removeAt(index);
-    // }
 
     get danceClasses(): FormArray {
         return this.form.get('danceClasses') as FormArray;

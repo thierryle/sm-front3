@@ -26,5 +26,6 @@ function mapLegacyPathToNewPath(legacyPath: string): string {
     if (match) {
         return `/structure/${match[1]}/registration`;
     }
-    return legacyPath;
+    // return legacyPath;
+    return '';
 }

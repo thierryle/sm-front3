@@ -39,12 +39,12 @@ import UserStateEnum = EventWithTeachersDto.UserStateEnum;
     providers: [DialogService, MessageService]
 })
 export class EventPlanning {
-    router = inject(Router);
-    dialogService = inject(DialogService);
-    stripeControllerService = inject(StripeControllerService);
-    securityService = inject(SecurityService);
-    messageService = inject(MessageService);
-    eventControllerService = inject(EventControllerService);
+    private router = inject(Router);
+    private dialogService = inject(DialogService);
+    private stripeControllerService = inject(StripeControllerService);
+    private securityService = inject(SecurityService);
+    private messageService = inject(MessageService);
+    private eventControllerService = inject(EventControllerService);
 
     user = input<UserPrincipal | null>(null);
     events = input.required<Array<EventWithTeachersDto>>();

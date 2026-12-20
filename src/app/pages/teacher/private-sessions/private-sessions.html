@@ -15,13 +15,13 @@
             </p-tablist>
             <p-tabpanels>
                 <p-tabpanel value="0">
-                    @if (privateSession()) {
-                        <app-private-session-planning [privateSession]="privateSession()!" [privateSessionClasses]="privateSessionClasses()" [privateSessionClassInstances]="privateSessionClassInstances()" (refresh)="refresh()" />
+                    @if (selectedPrivateSession()) {
+                        <app-private-session-planning [privateSession]="selectedPrivateSession()!" [privateSessionClasses]="selectedPrivateSessionClasses()" [privateSessionClassInstances]="selectedPrivateSessionClassInstances()" (refresh)="refresh()" />
                     }
                 </p-tabpanel>
                 <p-tabpanel value="1">
                     @if (selectedSchool()) {
-                        <app-private-session-configuration [privateSession]="privateSession()" [privateSessionClasses]="privateSessionClasses()" [school]="selectedSchool()!" (refresh)="refresh()"></app-private-session-configuration>
+                        <app-private-session-configuration [privateSession]="selectedPrivateSession()" [privateSessionClasses]="selectedPrivateSessionClasses()" [school]="selectedSchool()!" (refresh)="refresh()"></app-private-session-configuration>
                     }
                 </p-tabpanel>
             </p-tabpanels>

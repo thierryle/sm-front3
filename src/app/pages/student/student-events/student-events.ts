@@ -26,10 +26,10 @@ import {EventService} from "@/services/event.service";
     standalone: true
 })
 export class StudentEvents {
-    route = inject(ActivatedRoute);
-    securityService = inject(SecurityService);
-    eventControllerService = inject(EventControllerService);
-    eventService = inject(EventService);
+    private route = inject(ActivatedRoute);
+    private securityService = inject(SecurityService);
+    private eventControllerService = inject(EventControllerService);
+    private eventService = inject(EventService);
 
     // Resolvers
     objectsInput = input.required<Array<EventWithTeachersDto>>({alias: 'objects'});

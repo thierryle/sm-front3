@@ -34,6 +34,7 @@ export interface EventWithTeachersDto {
     price?: number;
     subscriberPrice?: number;
     bookingDeadline?: string;
+    unsubscriptionDeadline?: string;
     status?: EventWithTeachersDto.StatusEnum;
     restriction?: EventWithTeachersDto.RestrictionEnum;
     thumbnail?: ImageDetailDto;

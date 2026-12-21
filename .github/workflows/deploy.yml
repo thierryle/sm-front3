@@ -52,6 +52,11 @@ jobs:
                   fi
                   echo "path=$(dirname "$INDEX")" >> "$GITHUB_OUTPUT"
 
+            - name: Configure SPA routing
+              run: |
+                  cp "${{ steps.output.outputs.path }}/index.html" \
+                    "${{ steps.output.outputs.path }}/404.html"
+
             - name: Upload artifact
               uses: actions/upload-pages-artifact@v3
               with:

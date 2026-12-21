@@ -29,6 +29,7 @@ export interface EventDto {
     price?: number;
     subscriberPrice?: number;
     bookingDeadline?: string;
+    unsubscriptionDeadline?: string;
     status?: EventDto.StatusEnum;
     restriction?: EventDto.RestrictionEnum;
     thumbnail?: ImageDetailDto;
